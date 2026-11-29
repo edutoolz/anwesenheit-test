@@ -108,7 +108,10 @@
   .bdg{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;border:1px solid;line-height:1.5;cursor:pointer;white-space:nowrap}
   .bdg.lv{background:#eef2f0;border-color:#cdd6d2;color:var(--ink-soft)}
   .bdg.lv4{background:#e3f1f3;border-color:var(--accent);color:var(--accent-d)}
-  .bdg.aw{background:#fff7e6;border-color:#e6cd8a;color:#7a5a12}
+  .bdg.aw{background:#e3f4ea;border-color:#9fd3b5;color:#1d7a4c}
+  .awi{width:1.2em;height:1.2em;vertical-align:-.25em;color:#1d9a5e;flex:none}
+  .bdg .awi{width:1.15em;height:1.15em}
+  .off .awi,.bdg.aw.off .awi{color:#999}
   .bdg.aw.off{background:#f3f3f3;border-color:#ccc;color:#888;text-decoration:line-through}
   .bdg.nt{background:#fff;border-color:#d9c27a;color:#7a5a12}
   .bdg.nt.pin{border-color:var(--accent);color:var(--accent-d)}
@@ -380,7 +383,7 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_8", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_9", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
@@ -396,6 +399,8 @@ const A_ICON={gruen:"☀️",gelb:"⛅",rot:"⛈️"};
 const ZEITEN=[["z1","1./2."],["z2","3./4."],["z3","5."],["z4","7."]];
 const aFarbe=s=>s===1?"rot":s<=5?"gelb":"gruen";
 const PIP_OK="documentPictureInPicture" in window;
+// Freizeitausweis: eigenes grünes Ticket-Symbol statt des gelben Emojis
+const AW_ICON=`<svg class="awi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.4a2.6 2.6 0 0 0 0 5.2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.4a2.6 2.6 0 0 0 0-5.2Z"/><path d="M15 6.5v11" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 2"/></svg>`;
 const KATS=["Info","Abholung","Pausenverbot","Vorfall"];
 
 /* ===== Hilfen ===== */
@@ -549,7 +554,7 @@ function badges(p){
   const S=STUFEN[p.stufe]; let h="";
   if(S.level&&p.level) h+=`<span class="bdg lv lv${p.level}" data-open="${p.id}" title="Level ${p.level}">L${p.level}</span>`;
   const ban=hasBan(p.id);
-  if(S.ausweis&&p.ausweis) h+=`<span class="bdg aw ${ban?"off":""}" data-open="${p.id}" title="${ban?"Freizeitausweis ausgesetzt (Pausenverbot)":"hat Freizeitausweis"}">🎫${ban?" ausgesetzt":""}</span>`;
+  if(S.ausweis&&p.ausweis) h+=`<span class="bdg aw ${ban?"off":""}" data-open="${p.id}" title="${ban?"Freizeitausweis ausgesetzt (Pausenverbot)":"hat Freizeitausweis"}">${AW_ICON}${ban?" ausgesetzt":""}</span>`;
   if(ban) h+=`<span class="bdg nt warn" data-open="${p.id}">Pausenverbot</span>`;
   const other=notesOf(p.id).filter(n=>n.kat!=="Pausenverbot"&&!n.pin);   // angeheftete stehen als Info-Zeile unter dem Namen
   if(other.length) h+=`<span class="bdg nt" data-open="${p.id}" title="${other.length} Notiz(en)">📝 ${other.length}</span>`;
@@ -654,7 +659,7 @@ function renderHeute(){
   if(neu.length) h+=`<div class="sec newbox"><div class="sech"><h3>Neu seit deinem letzten Besuch (${neu.length})</h3><button class="linkbtn" id="seenBtn">Gelesen ✓</button></div>${neu.map(n=>noteHtml(n,{name:true})).join("")}</div>`;
 
   { const {jetzt}=psDaten(d);
-    if(jetzt.length) h+=`<div class="sec"><div class="sech"><h3>⛈️ Gerade in der Pädagogischen Station (${jetzt.length})</h3></div>${jetzt.map(psRowHtml).join("")}</div>`; }
+    if(jetzt.length) h+=`<div class="sec"><div class="sech"><h3>⛈️ Gerade in der Pädagogischen Station (${jetzt.length})</h3></div>${jetzt.map(x=>psRowHtml(x)).join("")}</div>`; }
 
   stufen.forEach(s=>{
     const S=STUFEN[s];
@@ -693,7 +698,7 @@ function renderHeute(){
 
     if(S.ausweis){
       const aw=db.personen.filter(p=>aktiv(p)&&p.stufe===s&&p.ausweis).sort((a,b)=>(klasseOf(a.id)?.name||"").localeCompare(klasseOf(b.id)?.name||"","de",{numeric:true})||byName(a,b));
-      h+=`<div class="sec"><div class="sech"><h3>🎫 Freizeitausweis (${aw.length})</h3></div><div class="chips">${aw.map(p=>{ const ban=hasBan(p.id); return `<button class="pchip ${ban?"off":""}" data-open="${p.id}" title="${ban?"ausgesetzt wegen Pausenverbot":""}">${esc(pname(p))} <span class="kl">${esc(klasseOf(p.id)?.name||"")}</span></button>`; }).join("")||`<span class="muted">Niemand.</span>`}</div></div>`;
+      h+=`<div class="sec"><div class="sech"><h3>${AW_ICON} Freizeitausweis (${aw.length})</h3></div><div class="chips">${aw.map(p=>{ const ban=hasBan(p.id); return `<button class="pchip ${ban?"off":""}" data-open="${p.id}" title="${ban?"ausgesetzt wegen Pausenverbot":""}">${esc(pname(p))} <span class="kl">${esc(klasseOf(p.id)?.name||"")}</span></button>`; }).join("")||`<span class="muted">Niemand.</span>`}</div></div>`;
     }
     if(S.level){
       h+=`<div class="sec"><div class="sech"><h3>Level</h3></div>`;
@@ -1061,7 +1066,7 @@ function studentDialog(pid,presetK){
       <div class="field" style="flex:1"><label for="sdU2">2. Unterstützerklasse</label><select id="sdU2">${ukOpt((p.uk||[])[1])}</select></div></div>
     <div id="sdBps" class="pc-line" style="gap:22px;align-items:flex-start;margin-bottom:12px">
       <div class="grp"><span class="grp-label">Level</span><div class="seg" id="sdLv">${[1,2,3,4].map(n=>`<button class="opt" type="button" data-lv="${n}" aria-pressed="${p.level===n}">${n}</button>`).join("")}</div></div>
-      <div class="grp"><span class="grp-label">Freizeitausweis</span><label class="ck"><input type="checkbox" id="sdAw" ${p.ausweis?"checked":""}> 🎫 hat Ausweis</label></div></div>
+      <div class="grp"><span class="grp-label">Freizeitausweis</span><label class="ck"><input type="checkbox" id="sdAw" ${p.ausweis?"checked":""}> ${AW_ICON} hat Ausweis</label></div></div>
     <div id="sdWarn"></div>
     <div class="mbtns">${neu?"":`<button class="exp" id="sdAb" style="margin-right:auto;color:#a3271f">Abmelden …</button>`}<button class="exp" id="sdNo">Abbrechen</button><button class="prim" id="sdOk">${neu?"Anlegen":"Speichern"}</button></div>`,"wide");
   let lv=p.level;
@@ -1397,8 +1402,8 @@ function renderCard(){
       ?`<div class="seg lvl">${[1,2,3,4].map(n=>`<button class="opt" data-lv="${n}" aria-pressed="${p.level===n}">${n}</button>`).join("")}</div>`
       :`<b>${p.level?"Level "+p.level:"–"}</b>`}</div>`;
     if(S.ausweis) h+=`<div class="grp"><span class="grp-label">Freizeitausweis</span>${kolleg
-      ?`<button class="chip aus" id="awBtn" aria-pressed="${!!p.ausweis}">${p.ausweis?"🎫 hat Ausweis":"kein Ausweis"}</button>`
-      :`<b>${p.ausweis?"🎫 hat Ausweis":"kein Ausweis"}</b>`}${p.ausweis&&ban?`<span class="subinfo" style="color:#a3271f">ausgesetzt wegen Pausenverbot</span>`:""}</div>`;
+      ?`<button class="chip aus" id="awBtn" aria-pressed="${!!p.ausweis}">${p.ausweis?AW_ICON+" hat Ausweis":"kein Ausweis"}</button>`
+      :`<b>${p.ausweis?AW_ICON+" hat Ausweis":"kein Ausweis"}</b>`}${p.ausweis&&ban?`<span class="subinfo" style="color:#a3271f">ausgesetzt wegen Pausenverbot</span>`:""}</div>`;
     h+=`</div>`;
   }
   // Notizen
