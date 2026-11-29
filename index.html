@@ -140,6 +140,7 @@
   .days{display:flex;gap:6px;flex-wrap:wrap;flex:2 1 260px}
   .day{height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--u);background:var(--u-bg);color:var(--u);font-weight:700;font-size:.82rem}
   .day.exc{border-color:var(--e);background:var(--e-bg);color:#3f5a86}
+  .day.fsd{display:inline-flex;align-items:center;height:30px;font-weight:600;font-size:.78rem}
   .day[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
   .day[aria-pressed=true]::before{content:"✓ "}
 
@@ -261,6 +262,41 @@
   .svrow .svuk{color:var(--ink-soft);font-size:.78rem}
   .svrow .svgo{margin-left:auto;color:var(--accent);font-size:.82rem;font-weight:600}
   .band-btn.ps-btn{border-color:#e3a59e}
+  .lk-kz{font-weight:800;min-width:48px}
+  .plan-pills{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .plan-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+  .plan-title{font:inherit;font-size:1.15rem;font-weight:700;color:var(--ink);border:1px solid transparent;border-radius:8px;padding:5px 8px;background:transparent;flex:1 1 220px;min-width:0}
+  .plan-title:hover{border-color:var(--line);background:#fff}
+  .plan-tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .plan-tools .exp{padding:7px 11px;font-size:.8rem}
+  .pboard{display:flex;border:1px solid #c9d3cf;border-radius:10px;background:#fff;overflow-x:auto;align-items:stretch}
+  .pcol{flex:1 0 150px;min-width:150px;border-right:1px solid var(--line);display:flex;flex-direction:column}
+  .pcol:last-child{border-right:0}
+  .pcol.pool{flex:0 0 170px;background:#f8faf9}
+  .pcol.drop{background:var(--a-bg);box-shadow:inset 0 0 0 2px var(--accent)}
+  .ph{background:#eef2f0;border-bottom:1px solid #c9d3cf;padding:4px 6px 6px;min-height:86px;box-sizing:border-box}
+  .ph .pt{font-weight:700;font-size:.88rem;padding:20px 2px 6px}
+  .ph .etkf{width:100%;padding:5px 6px;font-size:.8rem}
+  .pk-line{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+  .pk-line b{font-size:1rem}
+  .pk-lk{flex:1;min-width:0;padding:4px 6px;font-size:.82rem}
+  .ph .pbz{width:100%;box-sizing:border-box;padding:4px 6px;font-size:.82rem;border:1px solid transparent;background:transparent;border-radius:6px}
+  .ph .pbz:hover,.ph .pbz:focus{background:#fff;border-color:var(--line)}
+  .pc-acts{display:flex;justify-content:flex-end;gap:2px;height:16px}
+  .pc-acts button{border:0;background:none;color:#8a9a95;font-size:.68rem;padding:0 4px;line-height:16px}
+  .pc-acts .cdel:hover{color:var(--u)}
+  @media (hover:hover){ .pc-acts{opacity:0;transition:opacity .15s} .pcol:hover .pc-acts{opacity:1} }
+  .pb{flex:1;min-height:60px;padding:2px 0}
+  .pn{display:flex;align-items:center;gap:3px;padding:5px 6px 5px 2px;font-size:.88rem;border-bottom:1px solid #f0f3f1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;background:#fff}
+  .pool .pn{background:transparent}
+  .pn:hover{background:#f2f7f6}
+  .pn .grip{color:#b3bfba;font-size:.85rem}
+  .pn .nm{flex:1;min-width:0;font-weight:600}
+  .pn.drag-ghost{border:1px solid var(--line);border-radius:8px;background:#fff}
+  .pf{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px;border-top:1px solid #c9d3cf;background:#f8faf9;font-size:.8rem}
+  .pf .mk{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:7px;padding:4px 8px;font-size:.76rem;font-weight:600}
+  .pf .mk:disabled{opacity:.4}
+  .pf-link{font-size:.74rem;color:var(--accent);padding:0 6px 6px;background:#f8faf9}
   .frow .ps-back{padding:6px 10px;font-size:.82rem}
   .ps-stufen{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 4px}
   .ps-st{display:flex;align-items:center;gap:8px;border:1px solid rgba(0,0,0,.1);border-radius:10px;padding:10px 12px;font-weight:700;font-size:.9rem;color:var(--ink);text-align:left}
@@ -344,14 +380,14 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_6", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_8", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
   bs: {label:"Basisstufe",        bereiche:["heute","klasse","ampel","schueler"], level:false, ausweis:false, mitarbeit:false},
-  bps:{label:"Berufspraxisstufe", bereiche:["heute","klasse","ampel","foerderband","ag","praxistag","sport","schueler"], level:true, ausweis:true, mitarbeit:true}
+  bps:{label:"Berufspraxisstufe", bereiche:["heute","klasse","ampel","foerderband","ag","praxistag","sport","einteilung","schueler"], level:true, ausweis:true, mitarbeit:true}
 };
-const BEREICH_LABEL={heute:"Heute",klasse:"Klasse",ampel:"Ampel",foerderband:"Förderbänder",ag:"AGs",praxistag:"Praxistag",sport:"Sport",schueler:"Schüler"};
+const BEREICH_LABEL={heute:"Heute",klasse:"Klasse",ampel:"Ampel",foerderband:"Förderbänder",ag:"AGs",praxistag:"Praxistag",sport:"Sport",einteilung:"Einteilung",schueler:"Verwaltung"};
 
 /* Verhaltensampel (Chancensystem): 10 Stufen, von unten 1 = PS (rot), 2–5 gelb, 6–10 grün; Start jeden Tag auf 7 */
 const AMPEL_START=7, AMPEL_STUFEN=[10,9,8,7,6,5,4,3,2,1], AMPEL_TAGE=28;
@@ -455,7 +491,11 @@ function seed(){
   [...k8,...k9].forEach(pid=>{ const a=ampel[`${T}|${pid}`]; asnap[`${T}|${pid}`]={z1:pid===k8[2]?6:pid===k9[2]?5:(a?Math.min(a.s+1,10):7)}; });
   const KL={"8a":["STE"],"9a":["MÜL"],"10a":["KAY"],"2a":["BER"],"3a":["ÖZT","WEB"]};
   listen.filter(l=>l.bereich==="klasse").forEach(l=>{ l.kl=KL[l.name]||[]; });
-  return {v:1,personen,listen,eintraege,notizen,visits:{},ampel,alog,asnap,akrone:{}};
+  const lehrkraefte=[["STE","","Lehrkraft"],["MÜL","Frau Müller","Lehrkraft"],["KAY","Herr Kaya","Lehrkraft"],["BER","Frau Berger","Lehrkraft"],["ÖZT","Frau Öztürk","Lehrkraft"],["WEB","Herr Weber","Lehrkraft"],["SCH","Frau Schmitz","Päd. Station"],["Anna","Anna","OGS"]].map(([kz,name,rolle])=>({kz,name,rolle}));
+  const sp=[["STE","Zahlenraum bis 100"],["MÜL","Grundrechenarten"],["KAY","Prozent und Geld"]].map(([kz,bez],i)=>({id:"s"+(i+1),kz,bez}));
+  const zu={}; [k8[0],k8[3],k9[4],k10[2]].forEach(p=>zu[p]="s1"); [k8[1],k8[5],k9[2],k9[3]].forEach(p=>zu[p]="s2"); [k9[1],k10[0],k10[3]].forEach(p=>zu[p]="s3");
+  const einteilungen=[{id:"e1",titel:"Förderband Mathe 26/27",spalten:sp,zu}];
+  return {v:1,personen,listen,eintraege,notizen,visits:{},ampel,alog,asnap,akrone:{},lehrkraefte,einteilungen};
 }
 
 /* ===== Speicher ===== */
@@ -466,6 +506,7 @@ function load(){
   db.notizen=db.notizen.filter(isActive);   // abgelaufene Notizen löschen
   ["ampel","asnap","akrone"].forEach(k=>{ db[k]=db[k]||{}; });
   db.alog=db.alog||[];
+  db.lehrkraefte=db.lehrkraefte||KUERZEL.map(kz=>({kz,name:"",rolle:"Lehrkraft"})); db.einteilungen=db.einteilungen||[];
   const alt=addDays(todayStr(),-AMPEL_TAGE);  // Ampel-Verlauf nach 4 Wochen löschen
   ["ampel","asnap","akrone"].forEach(k=>Object.keys(db[k]).forEach(x=>{ if(x.split("|")[0]<alt) delete db[k][x]; }));
   db.alog=db.alog.filter(x=>x.d>=alt);
@@ -519,7 +560,7 @@ function pinInfo(p){
 }
 
 /* ===== Zustand ===== */
-const st={bereich:"heute", listId:{}, datum:todayStr(), view:"erf", edit:false, manage:false, preset:null, von:null, bis:null, fzSel:new Set(), cardPid:null, aView:"amp", aSel:null, svTab:"sus", svKf:"all", svQ:"", svAb:false};
+const st={bereich:"heute", listId:{}, datum:todayStr(), view:"erf", edit:false, manage:false, preset:null, von:null, bis:null, fzSel:new Set(), cardPid:null, aView:"amp", aSel:null, svTab:"sus", svKf:"all", svQ:"", svAb:false, etId:null, etKf:"all"};
 function ensureRange(){ if(!st.von){ st.preset=currentHalf(); const r=semester(st.preset); st.von=r.von; st.bis=r.bis; } }
 
 /* ===== Anmeldung (Prototyp: ohne Passwort) ===== */
@@ -536,7 +577,7 @@ function renderLogin(rolle){
   }
   const og=rolle==="ogs";
   v.innerHTML=`<div class="login"><h1>${og?"OGS":"Kollegium"}</h1><p class="sub">${og?"Wie heißt du? Der Name steht dann unter deinen Notizen.":"Dein Kürzel – es steht dann unter deinen Notizen."} Dieses Gerät merkt es sich.</p>
-    ${og?"":`<div class="kzs">${KUERZEL.map(k=>`<button class="band-btn kz" type="button">${k}</button>`).join("")}</div>`}
+    ${og?"":`<div class="kzs">${kzListe().map(k=>`<button class="band-btn kz" type="button">${esc(k)}</button>`).join("")}</div>`}
     <div class="field"><label for="kzIn">${og?"Vorname":"Kürzel"}</label><input id="kzIn" type="text" maxlength="20" placeholder="${og?"z. B. Anna":"z. B. STE"}"></div>
     <button class="btn" id="kzGo" disabled>Los geht's</button>
     <p style="text-align:center;margin:12px 0 0"><button class="linkbtn" id="kzBack" type="button">← zurück</button></p></div>`;
@@ -549,6 +590,7 @@ function renderLogin(rolle){
   go.onclick=()=>{
     const kz=og?cap(inp.value.trim()):inp.value.trim().toUpperCase();
     who={rolle, kz, stufe:"bps"}; saveWho();
+    if(!og&&!db.lehrkraefte.some(x=>x.kz===kz)){ db.lehrkraefte.push({kz,name:"",rolle:"Lehrkraft"}); save(); }
     if(!db.visits[kz]){ db.visits[kz]=new Date(Date.now()-36*3600e3).toISOString(); save(); }
     st.bereich="heute"; render();
   };
@@ -574,7 +616,7 @@ function renderNav(){
 }
 function renderContent(){
   $("selBar").classList.add("hidden"); document.body.classList.remove("has-sel");
-  if(st.bereich==="heute") renderHeute(); else if(st.bereich==="ampel") renderAmpel(); else if(st.bereich==="schueler") renderSchueler(); else renderList();
+  if(st.bereich==="heute") renderHeute(); else if(st.bereich==="ampel") renderAmpel(); else if(st.bereich==="schueler") renderSchueler(); else if(st.bereich==="einteilung") renderEinteilung(); else renderList();
 }
 function wireDate(){ const di=$("dateInput"); if(di) di.onchange=()=>{ if(di.value){ st.datum=di.value; renderContent(); } }; }
 
@@ -887,6 +929,20 @@ function wireRange(again){
   $("von").onchange=e=>{ if(e.target.value){ st.von=e.target.value; st.preset=null; again(); } };
   $("bis").onchange=e=>{ if(e.target.value){ st.bis=e.target.value; st.preset=null; again(); } };
 }
+/* Fehlstunde = in einer Gruppe (Förderband, AG …) als fehlend eingetragen, in der Klasse am selben Tag aber anwesend.
+   Fehlt das Kind den ganzen Tag, ist das ein Fehltag (Klassenliste) und zählt nicht zusätzlich. */
+const mitGruppen=s=>STUFEN[s].bereiche.some(b=>!["heute","klasse","ampel","einteilung","schueler"].includes(b));
+function fehlstunden(pid,von,bis){
+  const kl=klasseOf(pid), out=[];
+  for(const key in db.eintraege){
+    const [lid,d,p]=key.split("|"); if(p!==pid||d<von||d>bis) continue;
+    const e=db.eintraege[key]; if(e.a!=="f") continue;
+    const l=L(lid); if(!l||l.bereich==="klasse") continue;
+    const ke=kl&&entry(kl.id,d,pid); if(ke&&ke.a==="a") out.push({d,l,e});
+  }
+  return out.sort((a,b)=>a.d.localeCompare(b.d)||a.l.name.localeCompare(b.l.name,"de"));
+}
+const fsText=fs=>{ const u=fs.filter(x=>!x.e.e).length; return `${fs.length}${u?` <small style="color:var(--u)">(${u} unent.)</small>`:""}`; };
 function entriesInRange(l){
   const out={}; const pre=l.id+"|";
   for(const k in db.eintraege){ if(!k.startsWith(pre)) continue; const [,d,pid]=k.split("|"); if(d<st.von||d>st.bis) continue; (out[pid]=out[pid]||[]).push({d,e:db.eintraege[k]}); }
@@ -894,15 +950,16 @@ function entriesInRange(l){
 }
 function renderUeb(l){
   ensureRange();
-  const b=$("body"), S=STUFEN[l.stufe], showM=S.mitarbeit&&l.bereich!=="klasse", by=entriesInRange(l);
-  let h=rangeHtml()+`<div class="tblwrap"><table><thead><tr><th>Name</th><th class="num">Anwesend</th><th class="num">Fehlt</th><th class="num">davon entsch.</th><th class="num">Verspätet</th><th class="num">Anwesenheit</th>${showM?`<th class="num">Ø Mitarbeit</th>`:""}</tr></thead><tbody>`;
+  const b=$("body"), S=STUFEN[l.stufe], showM=S.mitarbeit&&l.bereich!=="klasse", by=entriesInRange(l), showFs=l.bereich==="klasse"&&mitGruppen(l.stufe);
+  let h=rangeHtml()+`<div class="tblwrap"><table><thead><tr><th>Name</th><th class="num">Anwesend</th><th class="num">Fehlt</th><th class="num">davon entsch.</th>${showFs?`<th class="num" title="In der Klasse da, aber im Förderband, in der AG … gefehlt">Fehlstunden</th>`:""}<th class="num">Verspätet</th><th class="num">Anwesenheit</th>${showM?`<th class="num">Ø Mitarbeit</th>`:""}</tr></thead><tbody>`;
   members(l).forEach(p=>{
     const arr=by[p.id]||[]; let a=0,f=0,fe=0,late=0,ms=[];
     arr.forEach(({e})=>{ if(e.a==="a"){ a++; if(e.v) late++; } if(e.a==="f"){ f++; if(e.e) fe++; } if(e.m) ms.push(e.m); });
     const q=a+f?Math.round(a/(a+f)*100)+" %":"–";
-    h+=`<tr><td><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button>${badges(p)}</td><td class="num">${a}</td><td class="num">${f}</td><td class="num">${fe}</td><td class="num">${late}</td><td class="num">${q}</td>${showM?`<td class="num">${ms.length?(ms.reduce((x,y)=>x+y,0)/ms.length).toFixed(1).replace(".",","):"–"}</td>`:""}</tr>`;
+    h+=`<tr><td><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button>${badges(p)}</td><td class="num">${a}</td><td class="num">${f}</td><td class="num">${fe}</td>${showFs?`<td class="num">${fsText(fehlstunden(p.id,st.von,st.bis))}</td>`:""}<td class="num">${late}</td><td class="num">${q}</td>${showM?`<td class="num">${ms.length?(ms.reduce((x,y)=>x+y,0)/ms.length).toFixed(1).replace(".",","):"–"}</td>`:""}</tr>`;
   });
   h+=`</tbody></table></div>`;
+  if(showFs) h+=`<p class="legend"><b>Fehlt</b> = ganze Fehltage laut Klassenliste (zählen für die Mahnung). <b>Fehlstunden</b> = in der Klasse da, aber im Förderband, in der AG, beim Praxistag oder Sport gefehlt – entschuldigt wird das in der jeweiligen Gruppe.</p>`;
   b.innerHTML=h; wireRange(()=>renderUeb(l));
 }
 function renderFz(l){
@@ -919,6 +976,13 @@ function renderFz(l){
     h+=`<div class="row"><div class="namecol"><div class="nmline"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button>${badges(p)}</div><div class="subinfo">${days.length} ${days.length===1?"Fehltag":"Fehltage"}, davon ${u} unentschuldigt</div></div>
       <div class="days">${days.map(x=>{ const k=p.id+"|"+x.d; return `<button class="day ${x.e.e?"exc":""}" data-k="${k}" aria-pressed="${st.fzSel.has(k)}">${wt(x.d)} ${shortDE(x.d)}</button>`; }).join("")}</div></div>`;
   });
+  if(l.bereich==="klasse"&&mitGruppen(l.stufe)){
+    const fr=members(l).map(p=>({p,fs:fehlstunden(p.id,st.von,st.bis)})).filter(x=>x.fs.length);
+    h+=`<div class="sec" style="margin-top:22px"><div class="sech"><h3>Fehlstunden in Gruppen (${fr.reduce((n,x)=>n+x.fs.length,0)})</h3></div>
+      <p class="muted" style="margin:0 0 8px">In der Klasse anwesend, aber im Förderband, in der AG, beim Praxistag oder Sport gefehlt. Entschuldigt wird das in der jeweiligen Gruppe (Reiter „Fehltage“ dort).</p>
+      ${fr.map(({p,fs})=>{ const u=fs.filter(x=>!x.e.e).length; return `<div class="row"><div class="namecol"><div class="nmline"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button></div><div class="subinfo">${fs.length} ${fs.length===1?"Fehlstunde":"Fehlstunden"}, davon ${u} unentschuldigt</div></div>
+        <div class="days">${fs.map(x=>`<span class="day fsd ${x.e.e?"exc":""}">${wt(x.d)} ${shortDE(x.d)} · ${esc(x.l.name)}</span>`).join("")}</div></div>`; }).join("")||`<div class="empty" style="padding:14px">Keine Fehlstunden in diesem Zeitraum.</div>`}</div>`;
+  }
   b.innerHTML=h; wireRange(()=>renderFz(l));
   b.querySelectorAll(".day").forEach(x=>x.onclick=()=>{ const k=x.dataset.k; st.fzSel.has(k)?st.fzSel.delete(k):st.fzSel.add(k); renderFz(l); });
   const apply=val=>{ st.fzSel.forEach(k=>{ const [pid,d]=k.split("|"); setEntry(l.id,d,pid,{e:val}); }); const c=st.fzSel.size; st.fzSel.clear(); renderFz(l); toast(val?`${c} ${c===1?"Tag":"Tage"} entschuldigt`:"Zurückgenommen"); };
@@ -948,8 +1012,9 @@ function goSchueler(kf,tab){ st.bereich="schueler"; st.svTab=tab||"sus"; st.svKf
 function renderSchueler(){
   const c=$("content"), s=who.stufe, kls=klassenOf(s);
   if(!["all","none"].includes(st.svKf)&&!kls.some(k=>k.id===st.svKf)) st.svKf="all";
-  let h=`<div class="tabs">${[["sus","Schüler"],["kl","Klassen"]].map(([v,t])=>`<button class="tab" data-sv="${v}" aria-pressed="${st.svTab===v}">${t}</button>`).join("")}</div>`;
+  let h=`<div class="tabs">${[["sus","Schüler"],["kl","Klassen"],["lk","Lehrkräfte"]].map(([v,t])=>`<button class="tab" data-sv="${v}" aria-pressed="${st.svTab===v}">${t}</button>`).join("")}</div>`;
   if(st.svTab==="kl"){ c.innerHTML=h+klassenHtml(kls); wireSvTabs(c); wireKlassen(kls); return; }
+  if(st.svTab==="lk"){ c.innerHTML=h+lehrkraefteHtml(); wireSvTabs(c); wireLehrkraefte(); return; }
   const alle=db.personen.filter(p=>p.stufe===s);
   const ab=alle.filter(p=>!aktiv(p)), akt=alle.filter(aktiv);
   h+=`<div class="controls">
@@ -1044,7 +1109,7 @@ function klassenHtml(kls){
     ${kls.map(l=>`<div class="gm-row" data-g="${l.id}"><span class="nm">${esc(l.name)}</span><span class="muted">${l.mitglieder.length} Schüler</span>
       <button class="exp gm-kl" type="button" style="padding:6px 10px" title="Klassenlehrkraft ändern">👤 ${esc(klTxt(l)||"Klassenlehrkraft")}</button>
       <button class="exp gm-ren" type="button" style="padding:6px 10px">Umbenennen</button><button class="del gm-del" type="button" title="Klasse löschen">✕</button></div>`).join("")||`<p class="muted">Noch keine Klasse.</p>`}
-    <div class="addbar"><input id="newGrp" type="text" maxlength="40" placeholder="Neue Klasse, z. B. 7b"><select id="newKl" aria-label="Klassenlehrkraft" style="width:auto"><option value="">Klassenlehrkraft …</option>${KUERZEL.map(k=>`<option ${k===who.kz?"":""}>${k}</option>`).join("")}</select><button class="prim" id="addGrp" type="button">Anlegen</button></div>
+    <div class="addbar"><input id="newGrp" type="text" maxlength="40" placeholder="Neue Klasse, z. B. 7b"><select id="newKl" aria-label="Klassenlehrkraft" style="width:auto"><option value="">Klassenlehrkraft …</option>${kzListe().map(k=>`<option>${esc(k)}</option>`).join("")}</select><button class="prim" id="addGrp" type="button">Anlegen</button></div>
     <div class="nhint">Nach dem Anlegen kannst du gleich alle Namen der Klasse auf einmal eingeben.</div></div>`;
 }
 function wireKlassen(kls){
@@ -1060,7 +1125,7 @@ function wireKlassen(kls){
     const l=L(row.dataset.g);
     row.querySelector(".gm-kl").onclick=()=>{
       const m=openModal(`<h3>Klassenlehrkraft ${esc(l.name)}</h3><p>Eine oder zwei Lehrkräfte ankreuzen.</p>
-        <div class="chips" style="margin-bottom:10px">${[...new Set([...KUERZEL,...(l.kl||[])])].map(k=>`<label class="ck pchip"><input type="checkbox" value="${esc(k)}" ${(l.kl||[]).includes(k)?"checked":""}> ${esc(k)}</label>`).join("")}</div>
+        <div class="chips" style="margin-bottom:10px">${[...new Set([...kzListe(),...(l.kl||[])])].map(k=>`<label class="ck pchip"><input type="checkbox" value="${esc(k)}" ${(l.kl||[]).includes(k)?"checked":""}> ${esc(k)}${lkName(k)?` <span class="kl">${esc(lkName(k))}</span>`:""}</label>`).join("")}</div>
         <div class="mbtns"><button class="exp" id="klNo">Abbrechen</button><button class="prim" id="klOk">Speichern</button></div>`);
       $("klNo").onclick=()=>m.remove();
       $("klOk").onclick=()=>{ l.kl=[...m.querySelectorAll("input:checked")].map(x=>x.value); save(); m.remove(); renderSchueler(); toast("Klassenlehrkraft gespeichert"); };
@@ -1157,6 +1222,160 @@ function renderAnzeigePS(root,isPip){
   });
 }
 
+/* ===== Lehrkräfte und Kollegium (Reiter in der Verwaltung) ===== */
+const ROLLEN=["Lehrkraft","Päd. Station","Schulsozialarbeit","OGS","Sonstige"];
+const LK=()=>(db.lehrkraefte||[]).slice().sort((a,b)=>a.kz.localeCompare(b.kz,"de"));
+const kzListe=()=>LK().filter(x=>x.rolle!=="OGS").map(x=>x.kz);
+const lkName=kz=>{ const x=(db.lehrkraefte||[]).find(y=>y.kz===kz); return x&&x.name?x.name:""; };
+function lehrkraefteHtml(){
+  const kl=kz=>klassenOf(null).filter(k=>(k.kl||[]).includes(kz)).map(k=>k.name);
+  return `<div class="panel"><div style="font-weight:700;margin-bottom:4px">Kollegium</div>
+    <p class="muted" style="margin:0 0 8px">Wer hier steht, kann beim Anmelden sein Kürzel antippen und als Klassenlehrkraft oder in der Einteilung ausgewählt werden.</p>
+    ${LK().map(x=>`<div class="gm-row" data-kz="${esc(x.kz)}"><span class="lk-kz">${esc(x.kz)}</span><span class="nm">${esc(x.name||"")}<span class="muted" style="font-weight:500"> · ${esc(x.rolle)}${kl(x.kz).length?` · Klassenlehrkraft ${esc(kl(x.kz).join(", "))}`:""}</span></span>
+      <button class="exp lk-ed" type="button" style="padding:6px 10px">Ändern</button><button class="del lk-del" type="button" title="Entfernen">✕</button></div>`).join("")||`<p class="muted">Noch niemand eingetragen.</p>`}
+    <div class="addbar lk-add"><input id="lkKz" type="text" maxlength="5" placeholder="Kürzel" style="flex:0 0 90px;text-transform:uppercase"><input id="lkNm" type="text" maxlength="40" placeholder="Name, z. B. Frau Berger"><select id="lkRo" style="width:auto">${ROLLEN.map(r=>`<option>${r}</option>`).join("")}</select><button class="prim" id="lkAdd" type="button">Anlegen</button></div>
+    <div class="nhint">Später kommt hier die Schul-E-Mail dazu – darüber läuft dann die Anmeldung.</div></div>`;
+}
+function wireLehrkraefte(){
+  const kzI=$("lkKz"), add=()=>{
+    const kz=kzI.value.trim().toUpperCase(); if(!kz){ kzI.focus(); return; }
+    if((db.lehrkraefte||[]).some(x=>x.kz===kz)){ toast(`Das Kürzel ${kz} gibt es schon`); return; }
+    db.lehrkraefte.push({kz,name:$("lkNm").value.trim(),rolle:$("lkRo").value}); save(); renderSchueler(); toast(`${kz} angelegt`);
+  };
+  $("lkAdd").onclick=add; [kzI,$("lkNm")].forEach(i=>i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); add(); } });
+  document.querySelectorAll(".gm-row[data-kz]").forEach(row=>{
+    const x=db.lehrkraefte.find(y=>y.kz===row.dataset.kz);
+    row.querySelector(".lk-ed").onclick=()=>{
+      const m=openModal(`<h3>${esc(x.kz)} ändern</h3>
+        <div class="field"><label for="leNm">Name</label><input id="leNm" type="text" maxlength="40" value="${esc(x.name||"")}"></div>
+        <div class="field"><label for="leRo">Aufgabe</label><select id="leRo">${ROLLEN.map(r=>`<option ${r===x.rolle?"selected":""}>${r}</option>`).join("")}</select></div>
+        <div class="mbtns"><button class="exp" id="leNo">Abbrechen</button><button class="prim" id="leOk">Speichern</button></div>`);
+      $("leNo").onclick=()=>m.remove();
+      $("leOk").onclick=()=>{ x.name=$("leNm").value.trim(); x.rolle=$("leRo").value; save(); m.remove(); renderSchueler(); toast("Gespeichert"); };
+    };
+    row.querySelector(".lk-del").onclick=async()=>{
+      const kls=klassenOf(null).filter(k=>(k.kl||[]).includes(x.kz));
+      if(!await askConfirm(`${x.kz} entfernen?`,`${esc(x.kz)} steht dann nicht mehr zur Auswahl.${kls.length?` Als Klassenlehrkraft von ${esc(kls.map(k=>k.name).join(", "))} wird ${esc(x.kz)} ausgetragen.`:""} Notizen und Einträge mit diesem Kürzel bleiben.`,"Entfernen")) return;
+      db.lehrkraefte=db.lehrkraefte.filter(y=>y!==x); kls.forEach(k=>{ k.kl=k.kl.filter(z=>z!==x.kz); }); save(); renderSchueler(); toast("Entfernt");
+    };
+  });
+}
+
+/* ===== Einteilung (BPS): Spalten wie in der Word-Tabelle, die Namen kommen aus der zentralen Schülerliste ===== */
+const ET=()=>db.einteilungen||(db.einteilungen=[]);
+const etAkt=()=>ET().find(e=>e.id===st.etId)||ET()[0]||null;
+const etName=p=>{ const k=klasseOf(p.id); return `${esc(p.vn)} ${esc(p.nk)}${k?`<span class="kl">${esc(k.name)}</span>`:""}`; };
+const klSort=(a,b)=>(klasseOf(a.id)?.name||"~").localeCompare(klasseOf(b.id)?.name||"~","de",{numeric:true})||byName(a,b);
+function renderEinteilung(){
+  const c=$("content"), e=etAkt(); if(e) st.etId=e.id;
+  let h=`<div class="plan-pills">${ET().map(x=>`<button class="band-btn" data-et="${x.id}" aria-pressed="${e&&x.id===e.id}">${esc(x.titel)}</button>`).join("")}<button class="exp" id="etNew" type="button">+ Neue Einteilung</button></div>`;
+  if(!e){ c.innerHTML=h+`<div class="empty">Noch keine Einteilung.<br>Lege mit „+ Neue Einteilung“ die erste an, z. B. „Förderband Mathe“.</div>`; $("etNew").onclick=etNeu; return; }
+  const alle=db.personen.filter(p=>aktiv(p)&&p.stufe==="bps");
+  const colIds=new Set(e.spalten.map(s=>s.id));
+  const inCol=id=>alle.filter(p=>e.zu[p.id]===id).sort(klSort);
+  const pool=alle.filter(p=>!colIds.has(e.zu[p.id])).sort(klSort);
+  const kls=klassenOf("bps"); if(st.etKf!=="all"&&!kls.some(k=>k.id===st.etKf)) st.etKf="all";
+  const poolF=st.etKf==="all"?pool:pool.filter(p=>klasseOf(p.id)?.id===st.etKf);
+  const chip=p=>`<div class="pn" data-pid="${p.id}"><span class="grip">⠿</span><span class="nm">${etName(p)}</span></div>`;
+  let board=`<div class="pcol pool" data-col=""><div class="ph"><div class="pt">Nicht zugeordnet <b>${pool.length}</b></div>
+      <select id="etKf" class="etkf" aria-label="Klasse"><option value="all">alle Klassen</option>${kls.map(k=>`<option value="${k.id}" ${st.etKf===k.id?"selected":""}>${esc(k.name)} (${pool.filter(p=>klasseOf(p.id)?.id===k.id).length})</option>`).join("")}</select></div>
+    <div class="pb">${poolF.map(chip).join("")}</div></div>`;
+  e.spalten.forEach((s,i)=>{
+    const ns=inCol(s.id), gl=s.lid&&L(s.lid);
+    board+=`<div class="pcol" data-col="${s.id}"><div class="ph">
+      <div class="pc-acts"><button class="mv" data-d="-1" type="button" title="nach links">◀</button><button class="mv" data-d="1" type="button" title="nach rechts">▶</button><button class="cdel" type="button" title="Spalte löschen">✕</button></div>
+      <div class="pk-line"><b>${String.fromCharCode(65+i)}</b><select class="pk-lk" aria-label="Lehrkraft"><option value="">Lehrkraft …</option>${kzListe().map(k=>`<option ${k===s.kz?"selected":""}>${k}</option>`).join("")}</select></div>
+      <input class="pbz" type="text" maxlength="40" placeholder="Bezeichnung" value="${esc(s.bez||"")}"></div>
+      <div class="pb">${ns.map(chip).join("")}</div>
+      <div class="pf"><span>Anzahl <b>${ns.length}</b></span><button class="mk" type="button" ${ns.length?"":"disabled"}>${gl?"Liste aktualisieren":"Liste erstellen"}</button></div>
+      ${gl?`<div class="pf-link">→ ${esc(BEREICH_LABEL[gl.bereich])}: ${esc(gl.name)}</div>`:""}</div>`;
+  });
+  h+=`<div class="plan-head"><input class="plan-title" id="etTitle" value="${esc(e.titel)}" aria-label="Name der Einteilung">
+      <div class="plan-tools"><button class="exp" id="etCol" type="button">+ Spalte</button><button class="exp" id="etPrint" type="button">Drucken (A4 quer)</button><button class="linkbtn" id="etDel" type="button" style="color:var(--u)">Einteilung löschen</button></div></div>
+    <p class="legend" style="margin:0 2px 8px">${alle.length} Schüler:innen der Berufspraxisstufe · ${pool.length} noch nicht zugeordnet. Die Namen kommen aus „Verwaltung → Schüler“ – neue Schüler erscheinen hier automatisch.</p>
+    <div class="pboard" id="pboard">${board}</div>
+    <p class="legend">Namen in eine Spalte ziehen (am Handy kurz gedrückt halten, dann ziehen), zurück nach „Nicht zugeordnet“ zum Entfernen. „Liste erstellen“ macht aus einer Spalte eine Anwesenheitsliste, z. B. ein Förderband.</p>`;
+  c.innerHTML=h;
+  c.querySelectorAll("[data-et]").forEach(b=>b.onclick=()=>{ st.etId=b.dataset.et; renderEinteilung(); });
+  $("etNew").onclick=etNeu;
+  $("etTitle").onchange=ev=>{ e.titel=ev.target.value.trim()||"Einteilung"; save(); renderEinteilung(); };
+  $("etTitle").onkeydown=ev=>{ if(ev.key==="Enter") ev.target.blur(); };
+  $("etKf").onchange=ev=>{ st.etKf=ev.target.value; renderEinteilung(); };
+  $("etCol").onclick=()=>{ e.spalten.push({id:uid("s"),kz:"",bez:""}); save(); renderEinteilung(); const b=$("pboard"); b.scrollLeft=b.scrollWidth; };
+  $("etPrint").onclick=()=>etDruck(e);
+  $("etDel").onclick=async()=>{
+    if(!await askConfirm("Einteilung löschen?",`„${esc(e.titel)}“ wird gelöscht. Die Schüler und schon erstellte Anwesenheitslisten bleiben.`,"Löschen")) return;
+    db.einteilungen=ET().filter(x=>x!==e); st.etId=null; save(); renderEinteilung(); toast("Einteilung gelöscht");
+  };
+  c.querySelectorAll(".pcol[data-col]").forEach(col=>{
+    const s=e.spalten.find(x=>x.id===col.dataset.col); if(!s) return;
+    col.querySelector(".pk-lk").onchange=ev=>{ s.kz=ev.target.value; save(); };
+    col.querySelector(".pbz").onchange=ev=>{ s.bez=ev.target.value.trim(); save(); };
+    col.querySelector(".pbz").onkeydown=ev=>{ if(ev.key==="Enter") ev.target.blur(); };
+    col.querySelectorAll(".mv").forEach(b=>b.onclick=()=>{ const i=e.spalten.indexOf(s), j=i+(+b.dataset.d); if(j<0||j>=e.spalten.length) return; [e.spalten[i],e.spalten[j]]=[e.spalten[j],e.spalten[i]]; save(); renderEinteilung(); });
+    col.querySelector(".cdel").onclick=async()=>{
+      const n=alle.filter(p=>e.zu[p.id]===s.id).length;
+      if(!await askConfirm("Spalte löschen?",`Die Spalte wird gelöscht.${n?` Die ${n} Namen kommen zurück nach „Nicht zugeordnet“.`:""}`,"Löschen")) return;
+      e.spalten=e.spalten.filter(x=>x!==s); Object.keys(e.zu).forEach(pid=>{ if(e.zu[pid]===s.id) delete e.zu[pid]; }); save(); renderEinteilung();
+    };
+    col.querySelector(".mk").onclick=()=>etListe(e,s);
+  });
+  c.querySelectorAll(".pn[data-pid]").forEach(ch=>wireDrag(ch,{t:"#pboard .pcol",drop:col=>{ const id=col.dataset.col||null; if(id) e.zu[ch.dataset.pid]=id; else delete e.zu[ch.dataset.pid]; save(); renderEinteilung(); }}));
+}
+function etNeu(){
+  const m=openModal(`<h3>Neue Einteilung</h3><div class="field"><label for="etN">Name</label><input id="etN" type="text" maxlength="60" value="Förderband Mathe"></div>
+    <div class="field"><label for="etS">Anzahl Spalten</label><select id="etS" style="width:auto">${[2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===4?"selected":""}>${n}</option>`).join("")}</select></div>
+    <div class="mbtns"><button class="exp" id="etNo">Abbrechen</button><button class="prim" id="etOk">Anlegen</button></div>`);
+  const i=$("etN"); i.focus(); i.select();
+  $("etNo").onclick=()=>m.remove();
+  const ok=()=>{ const t=i.value.trim(); if(!t) return;
+    const e={id:uid("e"),titel:t,spalten:Array.from({length:+$("etS").value},()=>({id:uid("s"),kz:"",bez:""})),zu:{}};
+    ET().push(e); st.etId=e.id; save(); m.remove(); renderEinteilung(); };
+  $("etOk").onclick=ok; i.onkeydown=ev=>{ if(ev.key==="Enter") ok(); };
+}
+function etListe(e,s){
+  const pids=db.personen.filter(p=>aktiv(p)&&e.zu[p.id]===s.id).map(p=>p.id), gl=s.lid&&L(s.lid);
+  if(gl){
+    const neu=pids.filter(id=>!gl.mitglieder.includes(id)), weg=gl.mitglieder.filter(id=>!pids.includes(id));
+    const m=openModal(`<h3>${esc(gl.name)} aktualisieren</h3>
+      <p>${neu.length?`${neu.length} kommen dazu: ${neu.map(id=>esc(pname(P(id)))).join(", ")}.`:"Niemand kommt neu dazu."}</p>
+      ${weg.length?`<label class="ck"><input type="checkbox" id="elWeg"> ${weg.length} aus der Liste nehmen, die nicht mehr in der Spalte stehen: ${weg.map(id=>esc(pname(P(id)))).join(", ")}</label>`:""}
+      <p class="nhint">Bisherige Anwesenheits-Einträge bleiben erhalten.</p>
+      <div class="mbtns"><button class="exp" id="elNo">Abbrechen</button><button class="prim" id="elOk" ${neu.length||weg.length?"":"disabled"}>Übernehmen</button></div>`);
+    $("elNo").onclick=()=>m.remove();
+    $("elOk").onclick=()=>{ gl.mitglieder.push(...neu); if($("elWeg")&&$("elWeg").checked) gl.mitglieder=gl.mitglieder.filter(id=>!weg.includes(id)); save(); m.remove(); renderEinteilung(); toast(`${gl.name} aktualisiert`); };
+    return;
+  }
+  const def=[e.titel,s.bez].filter(Boolean).join(": ");
+  const m=openModal(`<h3>Anwesenheitsliste erstellen</h3><p>${pids.length} Schüler:innen aus Spalte „${esc(s.bez||"ohne Namen")}“ werden eine eigene Liste.</p>
+    <div class="field"><label for="elB">Bereich</label><select id="elB">${["foerderband","ag","praxistag","sport"].map(b=>`<option value="${b}">${BEREICH_LABEL[b]}</option>`).join("")}</select></div>
+    <div class="field"><label for="elN">Name der Liste</label><input id="elN" type="text" maxlength="60" value="${esc(def)}"></div>
+    <div id="elW"></div>
+    <div class="mbtns"><button class="exp" id="elNo">Abbrechen</button><button class="prim" id="elOk">Erstellen</button></div>`);
+  const chk=()=>{ const n=$("elN").value.trim().toLowerCase(), b=$("elB").value, x=db.listen.find(l=>l.stufe==="bps"&&l.bereich===b&&l.name.toLowerCase()===n);
+    $("elW").innerHTML=x?`<div class="notice">„${esc(x.name)}“ gibt es schon – die Namen werden dort ergänzt.</div>`:""; };
+  $("elN").oninput=chk; $("elB").onchange=chk; chk();
+  $("elNo").onclick=()=>m.remove();
+  $("elOk").onclick=()=>{
+    const n=$("elN").value.trim(), b=$("elB").value; if(!n) return;
+    let l=db.listen.find(x=>x.stufe==="bps"&&x.bereich===b&&x.name.toLowerCase()===n.toLowerCase());
+    if(!l){ l={id:uid("l"),name:n,stufe:"bps",bereich:b,mitglieder:[]}; db.listen.push(l); }
+    pids.forEach(id=>{ if(!l.mitglieder.includes(id)) l.mitglieder.push(id); });
+    s.lid=l.id; save(); m.remove(); renderEinteilung(); toast(`Liste „${l.name}“ unter ${BEREICH_LABEL[b]} angelegt`);
+  };
+}
+function etDruck(e){
+  const alle=db.personen.filter(p=>aktiv(p)&&p.stufe==="bps");
+  const cols=e.spalten.map((s,i)=>({s,i,ns:alle.filter(p=>e.zu[p.id]===s.id).sort(klSort)}));
+  const max=Math.max(1,...cols.map(c=>c.ns.length));
+  const w=window.open("","_blank"); if(!w){ toast("Bitte Pop-ups erlauben"); return; }
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(e.titel)}</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:system-ui,sans-serif;font-size:11pt}h1{font-size:15pt;margin:0 0 8px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #444;padding:3px 6px;text-align:left;vertical-align:top}th{background:#eee}tfoot td{font-weight:bold}</style>
+    <h1>${esc(e.titel)}</h1><table><thead><tr>${cols.map(c=>`<th>${String.fromCharCode(65+c.i)}${c.s.kz?" / "+esc(c.s.kz):""}<br><span style="font-weight:normal">${esc(c.s.bez||"")}</span></th>`).join("")}</tr></thead>
+    <tbody>${Array.from({length:max},(_,r)=>`<tr>${cols.map(c=>{ const p=c.ns[r]; return `<td>${p?`${esc(p.vn)} ${esc(p.nk)} ${esc(klasseOf(p.id)?.name||"")}`:""}</td>`; }).join("")}</tr>`).join("")}</tbody>
+    <tfoot><tr>${cols.map(c=>`<td>Anzahl ${c.ns.length}</td>`).join("")}</tr></tfoot></table>${"<scr"+"ipt>"}print()${"</scr"+"ipt>"}`);
+  w.document.close();
+}
+
 /* ===== Personenkarte ===== */
 function openCard(pid){
   const old=$("cardBack"); if(old) old.remove();
@@ -1205,7 +1424,10 @@ function renderCard(){
   if(kl){
     const r=semester(currentHalf()); let f=0,u=0;
     for(const k in db.eintraege){ const [lid,dd,pid]=k.split("|"); if(lid===kl.id&&pid===p.id&&dd>=r.von&&dd<=r.bis&&db.eintraege[k].a==="f"){ f++; if(!db.eintraege[k].e) u++; } }
-    h+=`<div class="pc-sec"><span class="grp-label">Fehltage in der Klasse (${currentHalf()==="h1"?"1.":"2."} Halbjahr)</span><div>${f} ${f===1?"Tag":"Tage"}, davon <b style="color:${u?"var(--u)":"inherit"}">${u} unentschuldigt</b></div></div>`;
+    h+=`<div class="pc-sec"><span class="grp-label">Fehlzeiten (${currentHalf()==="h1"?"1.":"2."} Halbjahr)</span><div>${f} ${f===1?"Tag":"Tage"}, davon <b style="color:${u?"var(--u)":"inherit"}">${u} unentschuldigt</b></div>`;
+    if(mitGruppen(p.stufe)){ const fs=fehlstunden(p.id,r.von,r.bis), fu=fs.filter(x=>!x.e.e).length;
+      h+=`<div style="margin-top:6px">Fehlstunden in Gruppen: ${fs.length}${fs.length?`, davon <b style="color:${fu?"var(--u)":"inherit"}">${fu} unentschuldigt</b>`:""}</div>${fs.length?`<div class="subinfo">${fs.slice(-5).reverse().map(x=>`${wt(x.d)} ${shortDE(x.d)} ${esc(x.l.name)}${x.e.e?" (entsch.)":""}`).join(" · ")}${fs.length>5?" …":""}</div>`:""}`; }
+    h+=`</div>`;
   }
   h+=`</div>`;
   const box=$("pcard"); const sc=box.scrollTop; box.innerHTML=h; box.scrollTop=sc;
@@ -1316,15 +1538,17 @@ function renderSelbar(k){
    Maus: ziehen ab 6 px Bewegung. Finger: erst nach kurzem Halten (260 ms), sonst wird normal gescrollt. */
 let aDrag=null, aDragZeit=0;
 function wireAmpelDrag(root,k){
-  root.querySelectorAll("[data-ap]").forEach(ch=>{
-    ch.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse"&&e.button===0) aDragPrep(ch,k,e.clientX,e.clientY,"mouse"); });
-    ch.addEventListener("touchstart",e=>{ if(e.touches.length!==1){ aDragEnd(); return; } const t=e.touches[0]; aDragPrep(ch,k,t.clientX,t.clientY,"touch"); },{passive:true});
-    ch.addEventListener("contextmenu",e=>e.preventDefault());
-  });
+  root.querySelectorAll("[data-ap]").forEach(ch=>wireDrag(ch,{t:".ladder.ctl .ar",drop:row=>moveTo(ch.dataset.ap,+row.dataset.s,k)}));
 }
-function aDragPrep(ch,k,x,y,kind){
+// ctx.t = wohin man ablegen kann (CSS-Selektor), ctx.drop(ziel) = was beim Ablegen passiert
+function wireDrag(ch,ctx){
+  ch.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse"&&e.button===0) aDragPrep(ch,ctx,e.clientX,e.clientY,"mouse"); });
+  ch.addEventListener("touchstart",e=>{ if(e.touches.length!==1){ aDragEnd(); return; } const t=e.touches[0]; aDragPrep(ch,ctx,t.clientX,t.clientY,"touch"); },{passive:true});
+  ch.addEventListener("contextmenu",e=>e.preventDefault());
+}
+function aDragPrep(ch,ctx,x,y,kind){
   aDragEnd();
-  aDrag={ch,k,pid:ch.dataset.ap,x0:x,y0:y,x,y,kind,active:false,timer:null,row:null,scroll:0,raf:null};
+  aDrag={ch,ctx,x0:x,y0:y,x,y,kind,active:false,timer:null,row:null,scroll:0,raf:null};
   if(kind==="touch") aDrag.timer=setTimeout(aDragStart,260);
 }
 function aDragStart(){
@@ -1338,7 +1562,8 @@ function aDragMove(x,y){
   const d=aDrag; if(!d) return; d.x=x; d.y=y;
   if(!d.active) return;
   d.g.style.transform=`translate(${x}px,${y}px) translate(-50%,${d.kind==="touch"?"-140%":"-50%"}) scale(1.08)`;
-  const el=document.elementFromPoint(x,y), row=el&&el.closest(".ladder.ctl .ar");
+  const el=document.elementFromPoint(x,y), row=el&&el.closest(d.ctx.t);
+  const bd=d.ctx.t.includes("pboard")&&$("pboard"); if(bd){ const r=bd.getBoundingClientRect(); if(x<r.left+50) bd.scrollLeft-=12; else if(x>r.right-50) bd.scrollLeft+=12; }
   if(d.row&&d.row!==row) d.row.classList.remove("drop");
   if(row) row.classList.add("drop"); d.row=row;
   const edge=70; d.scroll=y<edge?-1:y>innerHeight-edge?1:0;   // am Rand mitscrollen
@@ -1353,7 +1578,7 @@ function aDragDrop(){
   const d=aDrag; if(!d) return;
   if(!d.active){ aDragEnd(); return; }          // war nur ein Antippen
   const row=d.row; aDragEnd(); aDragZeit=Date.now();
-  if(row) moveTo(d.pid,+row.dataset.s,d.k);
+  if(row) d.ctx.drop(row);
 }
 function aDragEnd(){
   const d=aDrag; if(!d) return; aDrag=null;
