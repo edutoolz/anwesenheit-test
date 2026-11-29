@@ -164,6 +164,45 @@
   .pchip:hover{border-color:var(--accent)}
   .pchip.off{text-decoration:line-through;color:#999}
   .lvrow{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+  /* Heute: kompakte Zeilen zum Aufklappen */
+  .hacc{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+  .htile{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--ink);font:inherit;cursor:pointer}
+  .htile:hover{border-color:#b9c7c2}
+  .htile.open{border-color:var(--accent);border-radius:10px 10px 0 0}
+  .ht1{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem}
+  .htt{flex:1;display:flex;align-items:center;gap:6px}
+  .hn{font-size:.95rem;min-width:18px;text-align:right}
+  .hn.alarm{color:var(--u)}
+  .htile.leer .hn,.htile.leer .htt{color:var(--ink-soft);font-weight:600}
+  .hchev{color:#9aaaa5;font-weight:400;font-size:1.1rem;line-height:1;transition:transform .15s}
+  .htile.open .hchev{transform:rotate(90deg)}
+  .ht2{font-size:.8rem;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ht2 i{font-style:normal;opacity:.8}
+  .hneu{font-size:.7rem;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px}
+  .hpanel{background:#fff;border:1px solid var(--accent);border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:-7px;padding:2px 0;overflow:hidden}
+  .hrow{display:flex;align-items:baseline;gap:6px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #f0f3f1;padding:8px 12px;font:inherit;font-size:.88rem;color:var(--ink);cursor:pointer}
+  .hrow:last-child{border-bottom:0}
+  .hrow:hover{background:#f6f9f8}
+  .hrow .kl{margin-left:0}
+  .hrow .hx{margin-left:auto;padding-left:8px;color:var(--ink-soft);font-size:.8rem;text-align:right}
+  .hu{color:#b2382f} .he{color:#4a6894} .hw{color:#8a6400}
+  .hnote{flex-direction:column;align-items:stretch;gap:2px}
+  .hl1{display:flex;align-items:baseline;gap:6px;min-width:0}
+  .hk{font-size:.7rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+  .hm{margin-left:auto;font-size:.74rem;color:var(--ink-soft);white-space:nowrap}
+  .hl2{font-size:.84rem;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hdot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;flex:none;align-self:center}
+  .hbar{display:flex;align-items:center;gap:8px;padding:5px 12px;border-bottom:1px solid #f0f3f1;font-size:.82rem}
+  .hbar .linkbtn{margin-left:auto}
+  .hleer{padding:8px 12px;color:var(--ink-soft);font-size:.84rem}
+  .hnames{display:flex;flex-wrap:wrap;gap:2px 14px;padding:8px 12px}
+  .hname{background:none;border:0;padding:2px 0;font:inherit;font-size:.86rem;font-weight:600;color:var(--ink);cursor:pointer}
+  .hname:hover{color:var(--accent)}
+  .hname.off{text-decoration:line-through;color:#999}
+  .hlv{display:flex;gap:4px;align-items:baseline;padding-left:12px;border-bottom:1px solid #f0f3f1}
+  .hlv:last-child{border-bottom:0}
+  .hlv b{min-width:26px;font-size:.84rem}
+  .hlv .hnames{padding:6px 12px 6px 4px}
   .lvrow b{min-width:62px;font-size:.85rem}
   .search{position:relative}
   .qres{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
@@ -383,7 +422,7 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_9", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_10", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
@@ -565,7 +604,7 @@ function pinInfo(p){
 }
 
 /* ===== Zustand ===== */
-const st={bereich:"heute", listId:{}, datum:todayStr(), view:"erf", edit:false, manage:false, preset:null, von:null, bis:null, fzSel:new Set(), cardPid:null, aView:"amp", aSel:null, svTab:"sus", svKf:"all", svQ:"", svAb:false, etId:null, etKf:"all"};
+const st={bereich:"heute", listId:{}, datum:todayStr(), view:"erf", edit:false, manage:false, preset:null, von:null, bis:null, fzSel:new Set(), cardPid:null, aView:"amp", aSel:null, svTab:"sus", svKf:"all", svQ:"", svAb:false, etId:null, etKf:"all", hOpen:null};
 function ensureRange(){ if(!st.von){ st.preset=currentHalf(); const r=semester(st.preset); st.von=r.von; st.bis=r.bis; } }
 
 /* ===== Anmeldung (Prototyp: ohne Passwort) ===== */
@@ -647,69 +686,76 @@ function when(am){
   if(ds===addDays(T,-1)) return "gestern "+t;
   return `${wt(ds)} ${shortDE(ds)}`;
 }
+/* Heute: kompakte Übersicht. Pro Thema eine Zeile mit Zahl und Vorschau (max. 2 Zeilen),
+   Antippen klappt die Liste auf, Antippen eines Namens öffnet die Personenkarte. */
 function renderHeute(){
   const c=$("content"), d=st.datum, T=todayStr();
   const stufen=who.rolle==="ogs"?["bs","bps"]:[who.stufe];
+  const last=db.visits[who.kz]||"";
+  const isNeu=n=>n.am>last&&!(n.von===who.kz&&n.rolle===who.rolle);
+  const klN=p=>esc(klasseOf(p.id)?.name||"");
+  const hrow=(p,txt)=>`<button class="hrow" data-open="${p.id}"><b>${esc(pname(p))}</b><span class="kl">${klN(p)}</span><span class="hx">${txt||""}</span></button>`;
+  const leer=t=>`<div class="hleer">${t}</div>`;
+  const noteRow=n=>{ const p=P(n.pid); return `<button class="hrow hnote" data-open="${p.id}"><span class="hl1">${isNeu(n)?`<span class="hdot" title="neu"></span>`:""}<b>${esc(pname(p))}</b><span class="kl">${klN(p)}</span><span class="hk">${n.pin?"📌 ":""}${esc(n.kat)}</span><span class="hm">${esc(n.von)} · ${when(n.am)}</span></span><span class="hl2">${esc(n.text)}</span></button>`; };
   let h=`<div class="controls">
     <div class="grp" style="flex:1 1 240px"><span class="grp-label">Schüler suchen</span><div class="search"><input type="text" id="q" placeholder="Name eingeben …" autocomplete="off"><div id="qres" class="qres"></div></div></div>
     <div class="grp date-field"><span class="grp-label">Datum</span><input type="date" id="dateInput" value="${d}"></div></div>`;
 
-  const last=db.visits[who.kz]||"";
-  const neu=db.notizen.filter(n=>isActive(n)&&canSee(n)&&n.am>last&&!(n.von===who.kz&&n.rolle===who.rolle)&&P(n.pid)&&stufen.includes(P(n.pid).stufe)).sort(noteSort);
-  if(neu.length) h+=`<div class="sec newbox"><div class="sech"><h3>Neu seit deinem letzten Besuch (${neu.length})</h3><button class="linkbtn" id="seenBtn">Gelesen ✓</button></div>${neu.map(n=>noteHtml(n,{name:true})).join("")}</div>`;
-
-  { const {jetzt}=psDaten(d);
-    if(jetzt.length) h+=`<div class="sec"><div class="sech"><h3>⛈️ Gerade in der Pädagogischen Station (${jetzt.length})</h3></div>${jetzt.map(x=>psRowHtml(x)).join("")}</div>`; }
-
   stufen.forEach(s=>{
-    const S=STUFEN[s];
+    const S=STUFEN[s], tiles=[];
     if(stufen.length>1) h+=`<h2 class="stufe-h">${S.label}</h2>`;
     const lists=db.listen.filter(l=>l.stufe===s);
-    // wer fehlt
+
+    // Wer fehlt
     const map=new Map();
     lists.forEach(l=>l.mitglieder.forEach(pid=>{ const e=entry(l.id,d,pid); if(e&&e.a==="f"){ if(!map.has(pid)) map.set(pid,[]); map.get(pid).push({l,e}); } }));
-    const rows=[...map.entries()].map(([pid,arr])=>({p:P(pid),arr})).filter(x=>x.p)
-      .sort((a,b)=>(klasseOf(a.p.id)?.name||"").localeCompare(klasseOf(b.p.id)?.name||"","de",{numeric:true})||byName(a.p,b.p));
-    h+=`<div class="sec"><div class="sech"><h3>${d===T?"Fehlt heute":"Fehlt am "+formatDE(d)} (${rows.length})</h3></div>`;
-    if(!rows.length) h+=`<p class="muted">Bisher ist niemand als fehlend eingetragen.</p>`;
-    rows.forEach(({p,arr})=>{
-      const kl=klasseOf(p.id), ke=kl?entry(kl.id,d,p.id):null;
-      const warn=ke&&ke.a==="a"?`<span class="st warn">⚠ in der Klasse anwesend</span>`:"";
-      h+=`<div class="frow"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0">${esc(kl?kl.name:"")}</span>${badges(p)}
-        ${arr.map(({l,e})=>`<span class="st ${e.e?"e":""}">${esc(shortLabel(l))}: ${e.e?"entschuldigt":"unentschuldigt"}</span>`).join("")}${warn}</div>`;
-    });
-    const offen=lists.filter(l=>l.bereich==="klasse"&&!l.mitglieder.some(pid=>entry(l.id,d,pid)?.a));
-    if(offen.length) h+=`<p class="muted" style="margin-top:8px">Noch nicht erfasst: ${offen.map(l=>"Klasse "+esc(l.name)).join(", ")}</p>`;
-    h+=`</div>`;
+    const rows=[...map.entries()].map(([pid,arr])=>({p:P(pid),arr})).filter(x=>aktiv(x.p)).sort((a,b)=>klSort(a.p,b.p));
+    const offen=lists.filter(l=>l.bereich==="klasse"&&l.mitglieder.length&&!l.mitglieder.some(pid=>entry(l.id,d,pid)?.a));
+    tiles.push({k:"fehlt",t:d===T?"Fehlt heute":"Fehlt am "+shortDE(d),n:rows.length,
+      prev:(rows.map(({p})=>`${esc(p.vn)} ${klN(p)}`).join(" · ")||"niemand")+(offen.length?` · <i>noch nicht erfasst: ${offen.map(l=>esc(l.name)).join(", ")}</i>`:""),
+      body:rows.map(({p,arr})=>{ const kl=klasseOf(p.id), ke=kl?entry(kl.id,d,p.id):null;
+        return hrow(p,arr.map(({l,e})=>`<span class="${e.e?"he":"hu"}">${esc(shortLabel(l))} ${e.e?"entsch.":"unentsch."}</span>`).join(", ")+(ke&&ke.a==="a"?` <span class="hw">· in der Klasse da</span>`:"")); }).join("")
+        +(offen.length?leer(`Noch nicht erfasst: ${offen.map(l=>"Klasse "+esc(l.name)).join(", ")}`):"")||leer("Bisher ist niemand als fehlend eingetragen.")});
 
-    // Ampel: wer ist gerade nicht in der eigenen Klasse
-    const unterwegs=Object.keys(db.ampel).filter(x=>x.startsWith(d+"|")).map(x=>({p:P(x.split("|")[1]),a:db.ampel[x]}))
+    // Pädagogische Station (Kinder dieser Stufe)
+    const ps=psDaten(d).jetzt.filter(x=>x.p.stufe===s);
+    tiles.push({k:"ps",t:"Päd. Station",n:ps.length,alarm:ps.length>0,prev:ps.map(({p})=>`${esc(p.vn)} ${klN(p)}`).join(" · ")||"niemand",
+      body:ps.map(x=>hrow(x.p,`${x.seit?"seit "+timeOf(x.seit):""}${x.wer?" · "+esc(x.wer):""}`)).join("")||leer("Gerade ist niemand in der Pädagogischen Station.")});
+
+    // Unterstützerklasse
+    const uk=Object.keys(db.ampel).filter(x=>x.startsWith(d+"|")).map(x=>({p:P(x.split("|")[1]),a:db.ampel[x]}))
       .filter(x=>aktiv(x.p)&&x.p.stufe===s&&x.a.ort&&!fehltInKlasse(x.p.id,d)).sort((a,b)=>byName(a.p,b.p));
-    if(unterwegs.length){
-      h+=`<div class="sec"><div class="sech"><h3>Ampel: gerade in einer Unterstützerklasse (${unterwegs.length})</h3></div>`;
-      unterwegs.forEach(({p,a})=>{ h+=`<div class="frow"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0">${esc(klasseOf(p.id)?.name||"")}</span>
-        <span class="st e">in Unterstützerklasse ${esc(L(a.ort)?.name||"")}</span>${a.s===1?`<span class="st">Pädagogische Station</span>`:""}</div>`; });
-      h+=`</div>`;
-    }
+    tiles.push({k:"uk",t:"Unterstützerklasse",n:uk.length,prev:uk.map(({p,a})=>`${esc(p.vn)} → ${esc(L(a.ort)?.name||"")}`).join(" · ")||"niemand",
+      body:uk.map(({p,a})=>hrow(p,`gerade in ${esc(L(a.ort)?.name||"")}`)).join("")||leer("Gerade ist niemand in einer Unterstützerklasse.")});
 
-    // aktuelle Notizen
-    const ns=db.notizen.filter(n=>isActive(n)&&canSee(n)&&P(n.pid)?.stufe===s).sort(noteSort);
-    h+=`<div class="sec"><div class="sech"><h3>Aktuelle Notizen (${ns.length})</h3></div>${ns.length?ns.map(n=>noteHtml(n,{name:true})).join(""):`<p class="muted">Keine aktuellen Notizen.</p>`}</div>`;
+    // Notizen
+    const ns=db.notizen.filter(n=>isActive(n)&&canSee(n)&&aktiv(P(n.pid))&&P(n.pid).stufe===s).sort((a,b)=>isNeu(b)-isNeu(a)||noteSort(a,b));
+    const nNeu=ns.filter(isNeu).length;
+    tiles.push({k:"no",t:"Notizen",n:ns.length,neu:nNeu,prev:ns.length?ns.slice(0,2).map(n=>`${esc(P(n.pid).vn)}: ${esc(n.kat)}`).join(" · ")+(ns.length>2?" …":""):"keine",
+      body:(nNeu?`<div class="hbar"><span class="muted">${nNeu} neu seit deinem letzten Besuch</span><button class="linkbtn" data-seen>Gelesen ✓</button></div>`:"")+(ns.map(noteRow).join("")||leer("Keine aktuellen Notizen."))});
 
+    // Freizeitausweis
     if(S.ausweis){
-      const aw=db.personen.filter(p=>aktiv(p)&&p.stufe===s&&p.ausweis).sort((a,b)=>(klasseOf(a.id)?.name||"").localeCompare(klasseOf(b.id)?.name||"","de",{numeric:true})||byName(a,b));
-      h+=`<div class="sec"><div class="sech"><h3>${AW_ICON} Freizeitausweis (${aw.length})</h3></div><div class="chips">${aw.map(p=>{ const ban=hasBan(p.id); return `<button class="pchip ${ban?"off":""}" data-open="${p.id}" title="${ban?"ausgesetzt wegen Pausenverbot":""}">${esc(pname(p))} <span class="kl">${esc(klasseOf(p.id)?.name||"")}</span></button>`; }).join("")||`<span class="muted">Niemand.</span>`}</div></div>`;
+      const aw=db.personen.filter(p=>aktiv(p)&&p.stufe===s&&p.ausweis).sort(klSort), ab=aw.filter(p=>hasBan(p.id));
+      tiles.push({k:"aw",t:"Freizeitausweis",icon:AW_ICON,n:aw.length,prev:ab.length?`${ab.length} ausgesetzt: ${ab.map(p=>esc(p.vn)).join(", ")}`:"alle gültig",
+        body:`<div class="hnames">${aw.map(p=>`<button class="hname ${hasBan(p.id)?"off":""}" data-open="${p.id}" title="${hasBan(p.id)?"ausgesetzt wegen Pausenverbot":""}">${esc(pname(p))} <span class="kl">${klN(p)}</span></button>`).join("")||"<span class='muted'>Niemand.</span>"}</div>`});
     }
+    // Level
     if(S.level){
-      h+=`<div class="sec"><div class="sech"><h3>Level</h3></div>`;
-      [4,3,2,1].forEach(lv=>{ const ps=db.personen.filter(p=>aktiv(p)&&p.stufe===s&&p.level===lv).sort(byName);
-        h+=`<div class="lvrow"><b>Level ${lv}</b><div class="chips">${ps.map(p=>`<button class="pchip" data-open="${p.id}">${esc(pname(p))} <span class="kl">${esc(klasseOf(p.id)?.name||"")}</span></button>`).join("")||`<span class="muted">–</span>`}</div></div>`; });
-      h+=`</div>`;
+      const by=lv=>db.personen.filter(p=>aktiv(p)&&p.stufe===s&&p.level===lv).sort(klSort);
+      tiles.push({k:"lv",t:"Level",n:null,prev:[4,3,2,1].map(lv=>`L${lv}: ${by(lv).length}`).join(" · "),
+        body:[4,3,2,1].map(lv=>`<div class="hlv"><b>L${lv}</b><div class="hnames">${by(lv).map(p=>`<button class="hname" data-open="${p.id}">${esc(pname(p))} <span class="kl">${klN(p)}</span></button>`).join("")||"<span class='muted'>–</span>"}</div></div>`).join("")});
     }
+
+    h+=`<div class="hacc">${tiles.map(t=>{ const key=s+"|"+t.k, open=st.hOpen===key;
+      return `<button class="htile ${open?"open":""} ${t.n===0?"leer":""}" data-h="${key}" aria-expanded="${open}">
+        <span class="ht1"><span class="htt">${t.icon||""}${t.t}</span>${t.neu?`<span class="hneu">${t.neu} neu</span>`:""}${t.n!=null?`<b class="hn ${t.alarm?"alarm":""}">${t.n}</b>`:""}<span class="hchev">›</span></span>
+        <span class="ht2">${t.prev}</span></button>${open?`<div class="hpanel">${t.body}</div>`:""}`; }).join("")}</div>`;
   });
   c.innerHTML=h;
   wireDate();
-  const sb=$("seenBtn"); if(sb) sb.onclick=()=>{ db.visits[who.kz]=new Date().toISOString(); save(); renderHeute(); };
+  c.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{ st.hOpen=st.hOpen===b.dataset.h?null:b.dataset.h; renderHeute(); });
+  c.querySelectorAll("[data-seen]").forEach(b=>b.onclick=()=>{ db.visits[who.kz]=new Date().toISOString(); save(); renderHeute(); });
   const q=$("q"), qr=$("qres");
   q.oninput=()=>{
     const s=q.value.trim().toLowerCase();
