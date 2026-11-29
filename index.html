@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Anwesenheit – Prototyp</title>
+<style>
+  :root{
+    --ink:#16323a; --ink-soft:#46606a; --line:#dfe5e3; --bg:#f4f6f4; --card:#ffffff;
+    --accent:#0f7b8a; --accent-d:#0c6471;
+    --a:#1f9d6b; --u:#d6453d; --e:#5b7aa8; --a-bg:#e7f5ee; --u-bg:#fbe8e6; --e-bg:#e9eef6;
+    --radius:12px; --shadow:0 1px 2px rgba(20,40,46,.06),0 6px 20px rgba(20,40,46,.05);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.45;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer}
+  .hidden{display:none !important}
+
+  header{background:var(--ink);color:#eaf2f1;padding:14px 18px;display:flex;align-items:center;
+    gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+  header .brand{font-weight:700;letter-spacing:.2px;font-size:1.02rem}
+  header .brand small{display:block;font-weight:400;font-size:.74rem;color:#9fc0c2;letter-spacing:.3px;text-transform:uppercase}
+  header .spacer{flex:1}
+  header .who{font-size:.84rem;color:#bcd6d6}
+  header .ghost{background:transparent;border:1px solid #3a5a62;color:#dcebea;border-radius:8px;padding:7px 12px;font-size:.84rem}
+  header .ghost:hover{background:#1d3f48}
+  .protobar{background:#fff7e6;border-bottom:1px solid #f0dcab;color:#7a5a12;font-size:.8rem;padding:6px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .protobar button{background:none;border:0;color:#7a5a12;text-decoration:underline;font-size:.8rem;padding:0}
+
+  main{max-width:880px;margin:0 auto;padding:18px}
+  textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.95rem;background:#fbfdfc;color:var(--ink);resize:vertical}
+  textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+
+  .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .login{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);width:100%;max-width:400px;padding:30px 28px}
+  .login h1{font-size:1.18rem;margin:0 0 4px}
+  .login p.sub{margin:0 0 18px;color:var(--ink-soft);font-size:.9rem}
+  .rolebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rolebtn{background:#fbfdfc;border:1px solid var(--line);border-radius:12px;padding:16px 10px;font-size:1rem;font-weight:700;color:var(--ink)}
+  .rolebtn small{display:block;font-weight:400;font-size:.78rem;color:var(--ink-soft);margin-top:2px}
+  .rolebtn:hover{border-color:var(--accent);background:var(--a-bg)}
+  .kzs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  label{display:block;font-size:.8rem;font-weight:600;color:var(--ink-soft);margin:0 0 6px}
+  input[type=text],input[type=date]{
+    width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;background:#fbfdfc;color:var(--ink)}
+  input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .field{margin-bottom:14px}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:.96rem;font-weight:600;width:100%}
+  .btn:hover{background:var(--accent-d)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .err{background:var(--u-bg);color:#a3271f;border:1px solid #f1c8c4;border-radius:10px;padding:10px 12px;font-size:.86rem;margin-bottom:14px}
+  .notice{background:#fff7e6;border:1px solid #f0dcab;color:#7a5a12;border-radius:10px;padding:12px 14px;font-size:.84rem;margin-bottom:16px}
+
+  .stufen{display:flex;gap:4px;background:#dfe6e3;border-radius:12px;padding:4px;margin-bottom:10px;width:max-content;max-width:100%;flex-wrap:wrap}
+  .stufen .sx{border:0;background:transparent;border-radius:9px;padding:8px 18px;font-size:.92rem;font-weight:700;color:var(--ink-soft)}
+  .stufen .sx[aria-pressed=true]{background:var(--ink);color:#fff}
+  .ogsline{font-size:.85rem;color:var(--ink-soft);margin-bottom:12px}
+  .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+  .bands{display:flex;gap:7px;flex-wrap:wrap}
+  .band-btn{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.88rem;color:var(--ink);font-weight:600}
+  .band-btn[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .date-field{margin-left:auto}
+  .date-field input{padding:8px 10px}
+  .grp-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.6px;color:#9aa8a4;margin-bottom:4px;font-weight:700}
+  .grp{display:flex;flex-direction:column}
+
+  .tabs{display:flex;gap:4px;background:#e8ece9;border-radius:10px;padding:4px;width:max-content;max-width:100%;flex-wrap:wrap;margin-bottom:16px}
+  .tab{border:0;background:transparent;border-radius:7px;padding:7px 16px;font-size:.88rem;font-weight:600;color:var(--ink-soft)}
+  .tab[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .bereiche{display:flex;gap:4px;background:#e8ece9;border-radius:10px;padding:4px;margin-bottom:14px;width:max-content;max-width:100%;flex-wrap:wrap}
+  .bereiche .bx{border:0;background:transparent;border-radius:7px;padding:8px 18px;font-size:.9rem;font-weight:700;color:var(--ink-soft)}
+  .bereiche .bx[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+
+  .row{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .namecol{min-width:150px;flex:1 1 180px}
+  .nmline{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0}
+  .nmbtn{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--ink);text-align:left;text-decoration:underline dotted #b9c6c2;text-underline-offset:4px}
+  .nmbtn:hover{color:var(--accent)}
+  .subinfo{font-size:.76rem;color:var(--ink-soft);margin-top:3px;line-height:1.5}
+  .kl{color:var(--ink-soft);font-size:.78rem;font-weight:600;margin-left:6px}
+  .hint{display:inline-block;margin-right:8px;white-space:nowrap}
+  .hint.a::before{content:"● ";color:var(--a)}
+  .hint.f::before{content:"● ";color:var(--u)}
+  .hint.warn{color:#a3271f;font-weight:600}
+  .seg{display:flex;gap:6px}
+  .seg .opt{height:40px;border:1px solid var(--line);background:#fbfdfc;border-radius:9px;font-weight:700;color:var(--ink-soft);font-size:.9rem;display:grid;place-items:center;padding:0 16px}
+  .seg .opt:hover{border-color:#c5cecb}
+  .opt[data-k=a][aria-pressed=true]{background:var(--a-bg);border-color:var(--a);color:var(--a)}
+  .opt[data-k=f][aria-pressed=true]{background:var(--u-bg);border-color:var(--u);color:var(--u)}
+  .seg.mit .opt{min-width:40px;padding:0 6px}
+  .seg.mit .opt[aria-pressed=true],.seg.lvl .opt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .seg.lvl .opt{min-width:48px;padding:0 8px}
+  .chip{height:40px;border:1px solid var(--line);background:#fbfdfc;border-radius:9px;font-weight:700;color:var(--ink-soft);font-size:.9rem;padding:0 16px}
+  .chip[aria-pressed=true]{background:var(--e-bg);border-color:var(--e);color:#3f5a86}
+  .chip.aus[aria-pressed=true]{background:#fff7e6;border-color:#d9b75a;color:#7a5a12}
+  .saved{font-size:.72rem;color:var(--a);min-width:74px;text-align:right;opacity:0;transition:opacity .2s}
+  .saved.show{opacity:1}
+  .del{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--u);border-radius:8px;width:34px;height:34px;font-size:1rem;line-height:1}
+  .stepper{display:flex;align-items:center;gap:6px;height:40px;border:1px solid var(--line);border-radius:9px;background:#fbfdfc;padding:0 6px}
+  .stepper button{border:0;background:#eef2f0;border-radius:7px;width:30px;height:28px;font-weight:700;color:var(--ink);font-size:.85rem}
+  .st-val{min-width:62px;text-align:center;font-size:.84rem;font-weight:600;color:var(--ink)}
+  .sugg{flex-basis:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f2f6fb;border:1px dashed #9db3d3;border-radius:9px;padding:6px 10px;font-size:.83rem;color:#3f5a86;margin-top:-4px}
+  .sugg button{border:1px solid var(--e);background:#fff;color:#3f5a86;border-radius:7px;padding:4px 10px;font-weight:700;font-size:.8rem}
+
+  .bdg{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;border:1px solid;line-height:1.5;cursor:pointer;white-space:nowrap}
+  .bdg.lv{background:#eef2f0;border-color:#cdd6d2;color:var(--ink-soft)}
+  .bdg.lv4{background:#e3f1f3;border-color:var(--accent);color:var(--accent-d)}
+  .bdg.aw{background:#fff7e6;border-color:#e6cd8a;color:#7a5a12}
+  .bdg.aw.off{background:#f3f3f3;border-color:#ccc;color:#888;text-decoration:line-through}
+  .bdg.nt{background:#fff;border-color:#d9c27a;color:#7a5a12}
+  .bdg.nt.pin{border-color:var(--accent);color:var(--accent-d)}
+  .bdg.nt.warn{background:var(--u-bg);border-color:#f1c8c4;color:#a3271f}
+
+  .lbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .lbar .sp{flex:1}
+  .linkbtn{background:none;border:0;color:var(--accent);font-weight:600;font-size:.85rem;padding:4px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+  .presets{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .preset{background:#fbfdfc;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.85rem;font-weight:600;color:var(--ink)}
+  .preset[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .vonbis{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+  .vonbis .grp input{padding:8px 10px}
+  .exp{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:9px;padding:9px 14px;font-weight:600;font-size:.85rem}
+  .exp:hover{background:var(--a-bg)}
+  .prim{border:0;background:var(--accent);color:#fff;border-radius:9px;padding:9px 14px;font-weight:600;font-size:.85rem}
+  .prim:hover{background:var(--accent-d)}
+  .prim:disabled{opacity:.5;cursor:default}
+  .danger{border:0;background:var(--u);color:#fff;border-radius:9px;padding:9px 14px;font-weight:600;font-size:.85rem}
+  select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fbfdfc;font:inherit;font-size:.88rem;color:var(--ink)}
+
+  .addbox{position:relative;margin-top:6px}
+  .addres{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+  .addopt{text-align:left;background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-weight:600;font-size:.9rem;color:var(--ink)}
+  .addopt:hover{border-color:var(--accent);background:var(--a-bg)}
+  .addopt.new{color:var(--accent);border-style:dashed}
+
+  .days{display:flex;gap:6px;flex-wrap:wrap;flex:2 1 260px}
+  .day{height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--u);background:var(--u-bg);color:var(--u);font-weight:700;font-size:.82rem}
+  .day.exc{border-color:var(--e);background:var(--e-bg);color:#3f5a86}
+  .day[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+  .day[aria-pressed=true]::before{content:"✓ "}
+
+  /* Heute */
+  .sec{margin-bottom:22px}
+  .sech{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .sech h3{font-size:.74rem;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-soft);margin:0;flex:1}
+  .stufe-h{font-size:1.05rem;margin:26px 0 12px;padding-top:14px;border-top:2px solid var(--line)}
+  .stufe-h:first-of-type{border-top:0;padding-top:0;margin-top:6px}
+  .newbox{background:#eef7f8;border:1px solid #bcdde1;border-radius:var(--radius);padding:12px 12px 4px}
+  .frow{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px;display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
+  .frow .st{font-size:.78rem;font-weight:600;border-radius:7px;padding:2px 8px;background:var(--u-bg);color:#a3271f}
+  .frow .st.e{background:var(--e-bg);color:#3f5a86}
+  .frow .st.warn{background:#fff1d6;color:#7a5a12}
+  .muted{color:var(--ink-soft);font-size:.86rem}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .pchip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:.84rem;font-weight:600;color:var(--ink)}
+  .pchip:hover{border-color:var(--accent)}
+  .pchip.off{text-decoration:line-through;color:#999}
+  .lvrow{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+  .lvrow b{min-width:62px;font-size:.85rem}
+  .search{position:relative}
+  .qres{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+  .qres:empty{display:none}
+  .qres button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #f0f3f1;padding:10px 12px;font-size:.92rem;font-weight:600;color:var(--ink)}
+  .qres button:hover{background:var(--a-bg)}
+
+  /* Notizen */
+  .note{background:#fff;border:1px solid var(--line);border-left:4px solid #d9c27a;border-radius:10px;padding:9px 12px;margin-bottom:8px}
+  .note.pin{border-left-color:var(--accent)}
+  .note.k-Pausenverbot,.note.k-Vorfall{border-left-color:var(--u)}
+  .note.k-Abholung{border-left-color:var(--e)}
+  .note .nh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .note .ntext{margin:3px 0 2px;font-size:.94rem}
+  .note .nmeta{font-size:.76rem;color:var(--ink-soft)}
+  .note .nacts{display:flex;gap:6px;margin-top:2px}
+  .note .nacts .linkbtn{font-size:.78rem;padding:2px 4px}
+  .note .nacts .rm{color:var(--u)}
+  .kat{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:1px 7px;border-radius:6px;background:#eef2f0;color:var(--ink-soft)}
+  .kat.ogs{background:#efe9f7;color:#5d4a86}
+  .kat.neu{background:var(--accent);color:#fff}
+  .nform{background:#f7f9f8;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+  .nopts{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .ck{display:flex;align-items:center;gap:6px;margin:0;font-size:.85rem;color:var(--ink);font-weight:500}
+  .nopts .prim{margin-left:auto}
+  .modal .nopts select{width:auto}
+
+  /* Gruppen verwalten + mehrere Namen eingeben */
+  .gm-row{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #f0f3f1}
+  .gm-row .nm{flex:1;font-weight:600}
+  .gm-row .del{margin-left:0}
+  .addbar{display:flex;gap:8px;margin-top:10px}
+  .addbar input{flex:1;padding:9px 12px}
+  .addbar button{white-space:nowrap}
+  .pinfo{display:block;color:var(--accent-d)}
+  .modal.wide{max-width:580px}
+  #bkPrev{max-height:280px;overflow:auto;margin-top:10px}
+  .bk-row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:.9rem;font-weight:500;color:var(--ink);padding:6px 0;border-bottom:1px solid #f0f3f1;margin:0}
+  .bk-row input{align-self:center}
+  .bk-st{font-size:.72rem;font-weight:700;border-radius:6px;padding:1px 7px;white-space:nowrap}
+  .bk-st.ok{background:var(--a-bg);color:var(--a)}
+  .bk-st.neu{background:#e3f1f3;color:var(--accent-d)}
+  .bk-st.warn{background:#fff1d6;color:#7a5a12}
+  .bk-st.err{background:var(--u-bg);color:#a3271f}
+  .bk-st.skip{background:#eef2f0;color:var(--ink-soft)}
+  .bk-txt{color:var(--ink-soft);font-size:.8rem;flex-basis:100%;padding-left:24px}
+  .nhint{font-size:.74rem;color:var(--ink-soft);margin-top:6px}
+
+  /* Dialoge / Personenkarte */
+  .modal-back{position:fixed;inset:0;background:rgba(22,50,58,.45);display:grid;place-items:center;z-index:300;padding:14px}
+  .modal{background:#fff;border-radius:14px;box-shadow:var(--shadow);width:100%;max-width:440px;padding:22px;max-height:calc(100vh - 28px);overflow:auto}
+  .modal h3{margin:0 0 6px;font-size:1.05rem}
+  .modal p{margin:0 0 14px;color:var(--ink-soft);font-size:.88rem}
+  .modal select,.modal input[type=text]{width:100%}
+  .modal .mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .two{display:flex;gap:10px}
+  .two .field:first-child{flex:1}
+  .pcard{max-width:580px;padding:0}
+  .pc-head{display:flex;align-items:flex-start;gap:10px;padding:18px 20px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+  .pc-head h3{margin:0;font-size:1.2rem}
+  .pc-sub{font-size:.84rem;color:var(--ink-soft)}
+  .pc-head .x{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;width:36px;height:36px;font-size:1rem}
+  .pc-body{padding:14px 20px 20px}
+  .pc-sec{margin-bottom:18px}
+  .pc-sec>.grp-label{display:block;margin-bottom:6px}
+  .ct-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #f0f3f1;font-size:.9rem}
+  .ct-row b.a{color:var(--a)} .ct-row b.f{color:var(--u)}
+  .pc-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:.92rem}
+  th{background:#eef2f0;font-size:.74rem;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:0}
+  .tblwrap{overflow-x:auto}
+  .empty{color:var(--ink-soft);background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:22px;text-align:center;font-size:.9rem}
+  .legend{font-size:.78rem;color:var(--ink-soft);margin:12px 2px 0;line-height:1.7}
+  .legend b{color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:.85rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s;z-index:500}
+  .toast.show{opacity:1}
+  @media (max-width:560px){ main{padding:12px} .date-field{margin-left:0} .pc-body{padding:12px 14px 16px} .pc-head{padding:14px} }
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login-wrap hidden"></div>
+
+<div id="appView" class="hidden">
+  <header>
+    <div class="brand">Anwesenheit<small>Basisstufe · Berufspraxisstufe · OGS</small></div>
+    <div class="spacer"></div>
+    <span class="who" id="whoami"></span>
+    <button class="ghost" id="logoutBtn">Abmelden</button>
+  </header>
+  <div class="protobar">Prototyp zum Ausprobieren: alle Namen sind erfunden, Eingaben bleiben nur auf diesem Gerät. Bitte keine echten Schülernamen eintragen. <button id="resetBtn" type="button">Testdaten zurücksetzen</button></div>
+  <main>
+    <div id="nav"></div>
+    <div id="content"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== Einstellungen ===== */
+const STORE="anw_prototyp_1", WHO_KEY="anw_prototyp_1_who";
+const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
+const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
+const STUFEN={
+  bs: {label:"Basisstufe",        bereiche:["heute","klasse"], level:false, ausweis:false, mitarbeit:false},
+  bps:{label:"Berufspraxisstufe", bereiche:["heute","klasse","foerderband","ag","praxistag","sport"], level:true, ausweis:true, mitarbeit:true}
+};
+const BEREICH_LABEL={heute:"Heute",klasse:"Klasse",foerderband:"Förderbänder",ag:"AGs",praxistag:"Praxistag",sport:"Sport"};
+const KATS=["Info","Abholung","Pausenverbot","Vorfall"];
+
+/* ===== Hilfen ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const DAY=864e5;
+function isoOf(d){ const o=d.getTimezoneOffset(); return new Date(d-o*60000).toISOString().slice(0,10); }
+function todayStr(){ return isoOf(new Date()); }
+function addDays(s,n){ const d=new Date(s+"T12:00:00"); d.setDate(d.getDate()+n); return isoOf(d); }
+function iso(y,m,d){ return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
+function formatDE(s){ const [y,m,d]=s.split("-"); return `${d}.${m}.${y}`; }
+function shortDE(s){ const [,m,d]=s.split("-"); return `${d}.${m}.`; }
+const WT=["So","Mo","Di","Mi","Do","Fr","Sa"];
+const wt=s=>WT[new Date(s+"T12:00:00").getDay()];
+const uid=p=>p+Math.random().toString(36).slice(2,9);
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1900); }
+function schoolStartYear(d=new Date()){ return d.getMonth()+1>=8 ? d.getFullYear() : d.getFullYear()-1; }
+function semester(which){
+  const sy=schoolStartYear();
+  if(which==="h1") return {von:iso(sy,8,1),   bis:iso(sy+1,1,31)};
+  if(which==="h2") return {von:iso(sy+1,2,1), bis:iso(sy+1,7,31)};
+  return {von:iso(sy,8,1), bis:iso(sy+1,7,31)};
+}
+const currentHalf=()=>{ const m=new Date().getMonth()+1; return (m>=2&&m<=7)?"h2":"h1"; };
+
+/* ===== Testdaten (erfunden) ===== */
+function seed(){
+  const T=todayStr(), personen=[], listen=[], eintraege={}, notizen=[];
+  const mkP=(vn,nk,stufe,level,ausweis)=>{ const id="p"+(personen.length+1); personen.push({id,vn,nk,stufe,level:level||null,ausweis:!!ausweis}); return id; };
+  const mkL=(name,stufe,bereich,mitglieder)=>{ const l={id:"l"+(listen.length+1),name,stufe,bereich,mitglieder:[...mitglieder]}; listen.push(l); return l; };
+  const k8 =[["Elias","Kl",2],["Mia","Sc",3],["Leon","Ha",1],["Aylin","Ye",2],["Finn","Br",3],["Sara","Ok",2]].map(([v,n,l])=>mkP(v,n,"bps",l,false));
+  const k9 =[["Ben","Kr",3,1],["Lina","Wo",4,1],["Emir","Ça",2,0],["Jana","Pe",3,1],["Luca","Ro",1,0],["Zoe","Ma",4,1]].map(([v,n,l,a])=>mkP(v,n,"bps",l,a));
+  const k10=[["Noah","Fr",4,1],["Elif","Ak",3,1],["Tim","Ba",2,0],["Lea","Gr",4,1],["Mats","He",3,1],["Nele","Do",4,1]].map(([v,n,l,a])=>mkP(v,n,"bps",l,a));
+  const b2 =[["Emma","Lu"],["Paul","Ri"],["Hanna","Sö"],["Ali","De"],["Mila","Ke"]].map(([v,n])=>mkP(v,n,"bs"));
+  const b3 =[["Jonas","We"],["Lara","Bü"],["Yusuf","Ar"],["Ida","No"],["Max","St"]].map(([v,n])=>mkP(v,n,"bs"));
+  const K8=mkL("8a","bps","klasse",k8), K9=mkL("9a","bps","klasse",k9); mkL("10a","bps","klasse",k10);
+  const B2=mkL("2a","bs","klasse",b2); mkL("3a","bs","klasse",b3);
+  const DA=mkL("Deutsch A","bps","foerderband",[k8[0],k8[2],k9[1],k9[4],k10[2]]);
+  const MB=mkL("Mathe B","bps","foerderband",[k8[1],k8[3],k8[4],k9[0],k10[0],k10[4]]);
+  mkL("Fußball-AG","bps","ag",[k8[2],k9[0],k9[2],k10[2],k10[4]]);
+  mkL("Koch-AG","bps","ag",[k8[1],k8[5],k9[3],k10[1],k10[3]]);
+  mkL("Praxistag Gr. 1","bps","praxistag",[k10[0],k10[1],k10[2],k10[3],k9[1],k9[5]]);
+  mkL("Sport 9/10","bps","sport",[k9[0],k9[1],k9[2],k10[0],k10[1],k10[2]]);
+
+  // vergangene Schultage
+  let s=12345; const r=()=>{ s=(s*1664525+1013904223)%4294967296; return s/4294967296; };
+  const days=[]; let d=addDays(T,-1);
+  while(days.length<30){ const w=new Date(d+"T12:00:00").getDay(); if(w>0&&w<6) days.push(d); d=addDays(d,-1); }
+  const meet={foerderband:[1,3],ag:[4],praxistag:[2],sport:[5]};
+  const klStatus={};
+  listen.filter(l=>l.bereich==="klasse").forEach(l=>days.forEach(day=>l.mitglieder.forEach(pid=>{
+    const e = r()<0.08 ? {a:"f", ...(r()<0.6?{e:true}:{})} : {a:"a", ...(r()<0.06?{v:10}:{})};
+    eintraege[`${l.id}|${day}|${pid}`]=e; klStatus[pid+day]=e;
+  })));
+  listen.filter(l=>l.bereich!=="klasse").forEach(l=>days.forEach(day=>{
+    if(!meet[l.bereich].includes(new Date(day+"T12:00:00").getDay())) return;
+    l.mitglieder.forEach(pid=>{
+      const k=klStatus[pid+day];
+      const e = k&&k.a==="f" ? {...k} : (r()<0.03 ? {a:"f"} : {a:"a", m:1+Math.floor(r()*3)});
+      eintraege[`${l.id}|${day}|${pid}`]=e;
+    });
+  }));
+
+  // heute: 8a, 9a und 2a schon erfasst, 10a und 3a noch nicht
+  const put=(l,pid,e)=>{ eintraege[`${l.id}|${T}|${pid}`]=e; };
+  k8.forEach(pid=>put(K8,pid,{a:"a"})); put(K8,k8[3],{a:"f",e:true}); put(K8,k8[2],{a:"a",v:10});
+  k9.forEach(pid=>put(K9,pid,{a:"a"})); put(K9,k9[4],{a:"f"});
+  b2.forEach(pid=>put(B2,pid,{a:"a"})); put(B2,b2[0],{a:"f",e:true});
+  put(MB,k8[4],{a:"f"}); put(MB,k8[1],{a:"a",m:3});   // Finn fehlt im Förderband, ist aber in der Klasse anwesend
+  void DA;
+
+  const ago=(hours)=>new Date(Date.now()-hours*3600e3).toISOString();
+  const N=(pid,kat,text,von,rolle,hours,ogs,pin)=>notizen.push({id:uid("n"),pid,kat,text,von,rolle,am:ago(hours),ogs:!!ogs,pin:!!pin});
+  N(k9[0],"Abholung","Wird heute um 12:00 Uhr von der Oma abgeholt.","MÜL","kollegium",1,true);
+  N(k10[4],"Pausenverbot","Pausenverbot bis einschließlich Freitag (Vorfall auf dem Schulhof). Bleibt in den Pausen bei der Aufsicht.","KAY","kollegium",50,false);
+  N(b2[0],"Info","Hat am Nachmittag über Bauchschmerzen geklagt, Mutter ist informiert.","Anna","ogs",20,true);
+  N(k10[0],"Info","Nussallergie – Notfallset liegt im Lehrerzimmer.","STE","kollegium",24*30,true,true);
+  N(b2[1],"Abholung","Wird diese Woche dienstags vom Vater abgeholt, nicht vom Bus.","BER","kollegium",72,true);
+  N(k9[1],"Info","Praktikumsplatz in der Bäckerei ist bestätigt.","STE","kollegium",24*5,false);
+  N(k10[2],"Info","Diese Notiz ist 9 Tage alt und wird beim Start automatisch gelöscht.","WEB","kollegium",24*9,false);
+  return {v:1,personen,listen,eintraege,notizen,visits:{}};
+}
+
+/* ===== Speicher ===== */
+let db=null, who=null;
+function load(){
+  try{ db=JSON.parse(localStorage.getItem(STORE)); }catch(e){ db=null; }
+  if(!db||db.v!==1) db=seed();
+  db.notizen=db.notizen.filter(isActive);   // abgelaufene Notizen löschen
+  save();
+  try{ who=JSON.parse(localStorage.getItem(WHO_KEY)); }catch(e){ who=null; }
+}
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify(db)); }catch(e){} }
+function saveWho(){ try{ who?localStorage.setItem(WHO_KEY,JSON.stringify(who)):localStorage.removeItem(WHO_KEY); }catch(e){} }
+
+/* ===== Daten-Zugriff ===== */
+const P=id=>db.personen.find(p=>p.id===id);
+const L=id=>db.listen.find(l=>l.id===id);
+const pname=p=>`${p.vn} ${p.nk}`;
+const klasseOf=pid=>db.listen.find(l=>l.bereich==="klasse"&&l.mitglieder.includes(pid));
+const listLabel=l=>l.bereich==="klasse"?"Klasse "+l.name:l.name;
+const shortLabel=l=>l.bereich==="klasse"?"Klasse":l.name;
+const byName=(a,b)=>a.vn.localeCompare(b.vn,"de")||a.nk.localeCompare(b.nk,"de");
+const members=l=>l.mitglieder.map(P).filter(Boolean).sort(byName);
+const entry=(lid,d,pid)=>db.eintraege[`${lid}|${d}|${pid}`]||null;
+function setEntry(lid,d,pid,patch){
+  const k=`${lid}|${d}|${pid}`, cur={...(db.eintraege[k]||{}),...patch};
+  Object.keys(cur).forEach(x=>{ if(cur[x]==null||cur[x]===false) delete cur[x]; });
+  if(Object.keys(cur).length) db.eintraege[k]=cur; else delete db.eintraege[k];
+  save();
+}
+function statusText(e){
+  if(!e||!e.a) return "";
+  if(e.a==="a") return "anwesend"+(e.v?` (${e.v} Min. zu spät)`:"");
+  return e.e?"fehlt (entsch.)":"fehlt";
+}
+
+const ageDays=n=>(Date.now()-new Date(n.am).getTime())/DAY;
+const isActive=n=>n.pin||ageDays(n)<NOTE_DAYS;
+const canSee=n=>who&&(who.rolle==="kollegium"||n.ogs||n.rolle==="ogs");
+const noteSort=(a,b)=>(b.pin-a.pin)||b.am.localeCompare(a.am);
+const notesOf=pid=>db.notizen.filter(n=>n.pid===pid&&isActive(n)&&canSee(n)).sort(noteSort);
+const hasBan=pid=>db.notizen.some(n=>n.pid===pid&&isActive(n)&&n.kat==="Pausenverbot");
+
+function badges(p){
+  const S=STUFEN[p.stufe]; let h="";
+  if(S.level&&p.level) h+=`<span class="bdg lv lv${p.level}" data-open="${p.id}" title="Level ${p.level}">L${p.level}</span>`;
+  const ban=hasBan(p.id);
+  if(S.ausweis&&p.ausweis) h+=`<span class="bdg aw ${ban?"off":""}" data-open="${p.id}" title="${ban?"Freizeitausweis ausgesetzt (Pausenverbot)":"hat Freizeitausweis"}">🎫${ban?" ausgesetzt":""}</span>`;
+  if(ban) h+=`<span class="bdg nt warn" data-open="${p.id}">Pausenverbot</span>`;
+  const other=notesOf(p.id).filter(n=>n.kat!=="Pausenverbot"&&!n.pin);   // angeheftete stehen als Info-Zeile unter dem Namen
+  if(other.length) h+=`<span class="bdg nt" data-open="${p.id}" title="${other.length} Notiz(en)">📝 ${other.length}</span>`;
+  return h;
+}
+function pinInfo(p){
+  return notesOf(p.id).filter(n=>n.pin).map(n=>`<span class="pinfo">📌 ${esc(n.text.length>80?n.text.slice(0,78)+" …":n.text)}</span>`).join("");
+}
+
+/* ===== Zustand ===== */
+const st={bereich:"heute", listId:{}, datum:todayStr(), view:"erf", edit:false, manage:false, preset:null, von:null, bis:null, fzSel:new Set(), cardPid:null};
+function ensureRange(){ if(!st.von){ st.preset=currentHalf(); const r=semester(st.preset); st.von=r.von; st.bis=r.bis; } }
+
+/* ===== Anmeldung (Prototyp: ohne Passwort) ===== */
+function renderLogin(rolle){
+  $("appView").classList.add("hidden");
+  const v=$("loginView"); v.classList.remove("hidden");
+  if(!rolle){
+    v.innerHTML=`<div class="login"><h1>Anwesenheit</h1><p class="sub">Basisstufe · Berufspraxisstufe · OGS</p>
+      <div class="notice">Prototyp: noch ohne Passwort. Geplant ist ein gemeinsames Passwort pro Gruppe. Jedes Gerät meldet sich einmal an und bleibt angemeldet.</div>
+      <label>Ich gehöre zu …</label>
+      <div class="rolebtns"><button class="rolebtn" data-r="kollegium">Kollegium<small>Lehrkräfte</small></button><button class="rolebtn" data-r="ogs">OGS<small>Offener Ganztag</small></button></div></div>`;
+    v.querySelectorAll(".rolebtn").forEach(b=>b.onclick=()=>renderLogin(b.dataset.r));
+    return;
+  }
+  const og=rolle==="ogs";
+  v.innerHTML=`<div class="login"><h1>${og?"OGS":"Kollegium"}</h1><p class="sub">${og?"Wie heißt du? Der Name steht dann unter deinen Notizen.":"Dein Kürzel – es steht dann unter deinen Notizen."} Dieses Gerät merkt es sich.</p>
+    ${og?"":`<div class="kzs">${KUERZEL.map(k=>`<button class="band-btn kz" type="button">${k}</button>`).join("")}</div>`}
+    <div class="field"><label for="kzIn">${og?"Vorname":"Kürzel"}</label><input id="kzIn" type="text" maxlength="20" placeholder="${og?"z. B. Anna":"z. B. STE"}"></div>
+    <button class="btn" id="kzGo" disabled>Los geht's</button>
+    <p style="text-align:center;margin:12px 0 0"><button class="linkbtn" id="kzBack" type="button">← zurück</button></p></div>`;
+  const inp=$("kzIn"), go=$("kzGo");
+  const upd=()=>{ go.disabled=!inp.value.trim(); };
+  inp.oninput=upd;
+  v.querySelectorAll(".kz").forEach(b=>b.onclick=()=>{ inp.value=b.textContent; upd(); });
+  inp.onkeydown=e=>{ if(e.key==="Enter"&&!go.disabled) go.click(); };
+  $("kzBack").onclick=()=>renderLogin();
+  go.onclick=()=>{
+    const kz=og?cap(inp.value.trim()):inp.value.trim().toUpperCase();
+    who={rolle, kz, stufe:"bps"}; saveWho();
+    if(!db.visits[kz]){ db.visits[kz]=new Date(Date.now()-36*3600e3).toISOString(); save(); }
+    st.bereich="heute"; render();
+  };
+  inp.focus();
+}
+
+/* ===== Gerüst ===== */
+function render(){
+  if(!who){ renderLogin(); return; }
+  $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
+  $("whoami").textContent=who.rolle==="ogs"?`OGS · ${who.kz}`:`Kollegium · ${who.kz}`;
+  renderNav(); renderContent();
+}
+function renderNav(){
+  const n=$("nav");
+  if(who.rolle==="ogs"){ st.bereich="heute"; n.innerHTML=`<div class="ogsline">OGS-Ansicht: alle Stufen auf einen Blick – Krankmeldungen und Notizen.</div>`; return; }
+  const S=STUFEN[who.stufe];
+  if(!S.bereiche.includes(st.bereich)) st.bereich="heute";
+  n.innerHTML=`<div class="stufen">${Object.entries(STUFEN).map(([k,s])=>`<button class="sx" data-s="${k}" aria-pressed="${k===who.stufe}">${s.label}</button>`).join("")}</div>
+    <div class="bereiche">${S.bereiche.map(b=>`<button class="bx" data-b="${b}" aria-pressed="${b===st.bereich}">${BEREICH_LABEL[b]}</button>`).join("")}</div>`;
+  n.querySelectorAll(".sx").forEach(b=>b.onclick=()=>{ who.stufe=b.dataset.s; saveWho(); st.edit=false; st.manage=false; st.fzSel.clear(); render(); });
+  n.querySelectorAll(".bx").forEach(b=>b.onclick=()=>{ st.bereich=b.dataset.b; st.edit=false; st.manage=false; st.view="erf"; st.fzSel.clear(); render(); });
+}
+function renderContent(){ if(st.bereich==="heute") renderHeute(); else renderList(); }
+function wireDate(){ const di=$("dateInput"); if(di) di.onchange=()=>{ if(di.value){ st.datum=di.value; renderContent(); } }; }
+
+/* ===== Heute ===== */
+function noteHtml(n,opts={}){
+  const p=P(n.pid); if(!p) return "";
+  const kl=klasseOf(p.id);
+  const mine=n.von===who.kz&&n.rolle===who.rolle;
+  const canEdit=who.rolle==="kollegium"||mine;
+  const left=NOTE_DAYS-ageDays(n);
+  const exp=n.pin?"📌 angeheftet":(left<1?"verschwindet heute":`verschwindet in ${Math.ceil(left)} Tagen`);
+  return `<div class="note k-${n.kat} ${n.pin?"pin":""}">
+    <div class="nh">${opts.name?`<button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0 4px 0 0">${esc(kl?kl.name:"")}</span>`:""}
+      ${opts.neu?`<span class="kat neu">neu</span>`:""}<span class="kat">${esc(n.kat)}</span>${(n.ogs||n.rolle==="ogs")?`<span class="kat ogs">OGS sieht das</span>`:""}</div>
+    <div class="ntext">${esc(n.text)}</div>
+    <div class="nmeta">${esc(n.von)}${n.rolle==="ogs"?" (OGS)":""} · ${when(n.am)} · ${exp}</div>
+    ${opts.actions&&canEdit?`<div class="nacts"><button class="linkbtn" data-pin="${n.id}">${n.pin?"Lösen":"📌 Anheften"}</button><button class="linkbtn rm" data-del="${n.id}">Löschen</button></div>`:""}
+  </div>`;
+}
+function when(am){
+  const d=new Date(am), t=d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}), ds=isoOf(d), T=todayStr();
+  if(ds===T) return "heute "+t;
+  if(ds===addDays(T,-1)) return "gestern "+t;
+  return `${wt(ds)} ${shortDE(ds)}`;
+}
+function renderHeute(){
+  const c=$("content"), d=st.datum, T=todayStr();
+  const stufen=who.rolle==="ogs"?["bs","bps"]:[who.stufe];
+  let h=`<div class="controls">
+    <div class="grp" style="flex:1 1 240px"><span class="grp-label">Schüler suchen</span><div class="search"><input type="text" id="q" placeholder="Name eingeben …" autocomplete="off"><div id="qres" class="qres"></div></div></div>
+    <div class="grp date-field"><span class="grp-label">Datum</span><input type="date" id="dateInput" value="${d}"></div></div>`;
+
+  const last=db.visits[who.kz]||"";
+  const neu=db.notizen.filter(n=>isActive(n)&&canSee(n)&&n.am>last&&!(n.von===who.kz&&n.rolle===who.rolle)&&P(n.pid)&&stufen.includes(P(n.pid).stufe)).sort(noteSort);
+  if(neu.length) h+=`<div class="sec newbox"><div class="sech"><h3>Neu seit deinem letzten Besuch (${neu.length})</h3><button class="linkbtn" id="seenBtn">Gelesen ✓</button></div>${neu.map(n=>noteHtml(n,{name:true})).join("")}</div>`;
+
+  stufen.forEach(s=>{
+    const S=STUFEN[s];
+    if(stufen.length>1) h+=`<h2 class="stufe-h">${S.label}</h2>`;
+    const lists=db.listen.filter(l=>l.stufe===s);
+    // wer fehlt
+    const map=new Map();
+    lists.forEach(l=>l.mitglieder.forEach(pid=>{ const e=entry(l.id,d,pid); if(e&&e.a==="f"){ if(!map.has(pid)) map.set(pid,[]); map.get(pid).push({l,e}); } }));
+    const rows=[...map.entries()].map(([pid,arr])=>({p:P(pid),arr})).filter(x=>x.p)
+      .sort((a,b)=>(klasseOf(a.p.id)?.name||"").localeCompare(klasseOf(b.p.id)?.name||"","de",{numeric:true})||byName(a.p,b.p));
+    h+=`<div class="sec"><div class="sech"><h3>${d===T?"Fehlt heute":"Fehlt am "+formatDE(d)} (${rows.length})</h3></div>`;
+    if(!rows.length) h+=`<p class="muted">Bisher ist niemand als fehlend eingetragen.</p>`;
+    rows.forEach(({p,arr})=>{
+      const kl=klasseOf(p.id), ke=kl?entry(kl.id,d,p.id):null;
+      const warn=ke&&ke.a==="a"?`<span class="st warn">⚠ in der Klasse anwesend</span>`:"";
+      h+=`<div class="frow"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0">${esc(kl?kl.name:"")}</span>${badges(p)}
+        ${arr.map(({l,e})=>`<span class="st ${e.e?"e":""}">${esc(shortLabel(l))}: ${e.e?"entschuldigt":"unentschuldigt"}</span>`).join("")}${warn}</div>`;
+    });
+    const offen=lists.filter(l=>l.bereich==="klasse"&&!l.mitglieder.some(pid=>entry(l.id,d,pid)?.a));
+    if(offen.length) h+=`<p class="muted" style="margin-top:8px">Noch nicht erfasst: ${offen.map(l=>"Klasse "+esc(l.name)).join(", ")}</p>`;
+    h+=`</div>`;
+
+    // aktuelle Notizen
+    const ns=db.notizen.filter(n=>isActive(n)&&canSee(n)&&P(n.pid)?.stufe===s).sort(noteSort);
+    h+=`<div class="sec"><div class="sech"><h3>Aktuelle Notizen (${ns.length})</h3></div>${ns.length?ns.map(n=>noteHtml(n,{name:true})).join(""):`<p class="muted">Keine aktuellen Notizen.</p>`}</div>`;
+
+    if(S.ausweis){
+      const aw=db.personen.filter(p=>p.stufe===s&&p.ausweis).sort((a,b)=>(klasseOf(a.id)?.name||"").localeCompare(klasseOf(b.id)?.name||"","de",{numeric:true})||byName(a,b));
+      h+=`<div class="sec"><div class="sech"><h3>🎫 Freizeitausweis (${aw.length})</h3></div><div class="chips">${aw.map(p=>{ const ban=hasBan(p.id); return `<button class="pchip ${ban?"off":""}" data-open="${p.id}" title="${ban?"ausgesetzt wegen Pausenverbot":""}">${esc(pname(p))} <span class="kl">${esc(klasseOf(p.id)?.name||"")}</span></button>`; }).join("")||`<span class="muted">Niemand.</span>`}</div></div>`;
+    }
+    if(S.level){
+      h+=`<div class="sec"><div class="sech"><h3>Level</h3></div>`;
+      [4,3,2,1].forEach(lv=>{ const ps=db.personen.filter(p=>p.stufe===s&&p.level===lv).sort(byName);
+        h+=`<div class="lvrow"><b>Level ${lv}</b><div class="chips">${ps.map(p=>`<button class="pchip" data-open="${p.id}">${esc(pname(p))} <span class="kl">${esc(klasseOf(p.id)?.name||"")}</span></button>`).join("")||`<span class="muted">–</span>`}</div></div>`; });
+      h+=`</div>`;
+    }
+  });
+  c.innerHTML=h;
+  wireDate();
+  const sb=$("seenBtn"); if(sb) sb.onclick=()=>{ db.visits[who.kz]=new Date().toISOString(); save(); renderHeute(); };
+  const q=$("q"), qr=$("qres");
+  q.oninput=()=>{
+    const s=q.value.trim().toLowerCase();
+    if(!s){ qr.innerHTML=""; return; }
+    const hits=db.personen.filter(p=>stufen.includes(p.stufe)&&pname(p).toLowerCase().includes(s)).sort(byName).slice(0,8);
+    qr.innerHTML=hits.map(p=>`<button data-open="${p.id}">${esc(pname(p))} <span class="kl">Klasse ${esc(klasseOf(p.id)?.name||"–")}</span></button>`).join("")||`<button disabled style="color:var(--ink-soft);font-weight:400">Niemand gefunden</button>`;
+  };
+}
+
+/* ===== Listen (Klasse, Förderband, AG …) ===== */
+function renderList(){
+  const c=$("content");
+  const lists=db.listen.filter(l=>l.stufe===who.stufe&&l.bereich===st.bereich).sort((a,b)=>a.name.localeCompare(b.name,"de",{numeric:true}));
+  const key=who.stufe+"|"+st.bereich;
+  let lid=st.listId[key]; if(!lists.some(l=>l.id===lid)) lid=lists[0]&&lists[0].id; st.listId[key]=lid;
+  const l=lid?L(lid):null, lab=st.bereich==="klasse"?"Klasse":"Gruppe";
+  let h=`<div class="controls"><div class="grp" style="flex:1 1 200px"><span class="grp-label">${lab}</span><div class="bands">${lists.map(x=>`<button class="band-btn" data-l="${x.id}" aria-pressed="${x.id===lid}">${esc(x.name)}</button>`).join("")}</div></div>
+    <div class="grp date-field ${st.view==="erf"?"":"hidden"}"><span class="grp-label">Datum</span><input type="date" id="dateInput" value="${st.datum}"></div></div>`;
+  h+=`<div class="lbar" style="margin-top:-6px"><span class="sp"></span><button class="linkbtn" id="manageBtn">${st.manage?"Fertig":(st.bereich==="klasse"?"Klassen verwalten":"Gruppen verwalten")}</button></div>`;
+  if(st.manage) h+=manageHtml(lists);
+  if(!l){
+    c.innerHTML=h+(st.manage?"":`<div class="empty">Hier gibt es noch keine ${lab}.<br>Lege oben über „${st.bereich==="klasse"?"Klassen":"Gruppen"} verwalten“ eine an.</div>`);
+    wireManage(lists); return;
+  }
+  h+=`<div class="tabs">${[["erf","Erfassen"],["ueb","Übersicht"],["fz","Fehltage"]].map(([k,t])=>`<button class="tab" data-v="${k}" aria-pressed="${st.view===k}">${t}</button>`).join("")}</div><div id="body"></div>`;
+  c.innerHTML=h; wireDate(); wireManage(lists);
+  c.querySelectorAll(".band-btn").forEach(b=>b.onclick=()=>{ st.listId[key]=b.dataset.l; st.edit=false; st.fzSel.clear(); renderContent(); });
+  c.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ st.view=b.dataset.v; st.fzSel.clear(); renderContent(); });
+  if(st.view==="erf") renderErf(l); else if(st.view==="ueb") renderUeb(l); else renderFz(l);
+}
+
+/* Klassen / Gruppen verwalten */
+function manageHtml(lists){
+  const kl=st.bereich==="klasse", what=kl?"Klasse":"Gruppe";
+  return `<div class="panel"><div style="font-weight:700;margin-bottom:4px">${STUFEN[who.stufe].label} – ${kl?"Klassen":BEREICH_LABEL[st.bereich]} verwalten</div>
+    ${lists.map(l=>`<div class="gm-row" data-g="${l.id}"><span class="nm">${esc(l.name)}</span><span class="muted">${l.mitglieder.length} ${kl?"Schüler":"Mitglieder"}</span>
+      <button class="exp gm-ren" type="button" style="padding:6px 10px">Umbenennen</button><button class="del gm-del" type="button" title="${what} löschen">✕</button></div>`).join("")||`<p class="muted">Noch keine ${what}.</p>`}
+    <div class="addbar"><input id="newGrp" type="text" maxlength="40" placeholder="${kl?"Neue Klasse, z. B. 7b":"Neue Gruppe, z. B. Deutsch C"}"><button class="prim" id="addGrp" type="button">Anlegen</button></div>
+    <div class="nhint">Nach dem Anlegen kannst du gleich alle Namen auf einmal eingeben.</div></div>`;
+}
+function wireManage(lists){
+  $("manageBtn").onclick=()=>{ st.manage=!st.manage; renderContent(); if(st.manage&&$("newGrp")) $("newGrp").focus(); };
+  if(!st.manage) return;
+  const kl=st.bereich==="klasse", what=kl?"Klasse":"Gruppe";
+  const inp=$("newGrp"), add=()=>{
+    const name=inp.value.trim(); if(!name) return;
+    if(lists.some(x=>x.name.toLowerCase()===name.toLowerCase())){ toast(`„${name}“ gibt es schon`); return; }
+    const l={id:uid("l"),name,stufe:who.stufe,bereich:st.bereich,mitglieder:[]};
+    db.listen.push(l); save();
+    st.listId[who.stufe+"|"+st.bereich]=l.id; st.manage=false; st.view="erf"; st.edit=false;
+    renderContent(); toast(`${what} ${name} angelegt`); bulkDialog(l);
+  };
+  $("addGrp").onclick=add; inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); add(); } };
+  document.querySelectorAll(".gm-row").forEach(row=>{
+    const l=L(row.dataset.g);
+    row.querySelector(".gm-ren").onclick=()=>{
+      const m=openModal(`<h3>${what} umbenennen</h3><div class="field"><label for="rnIn">Name</label><input id="rnIn" type="text" maxlength="40" value="${esc(l.name)}"></div>
+        <div class="mbtns"><button class="exp" id="rnNo">Abbrechen</button><button class="prim" id="rnOk">Speichern</button></div>`);
+      const i=$("rnIn"); i.focus(); i.select();
+      const ok=()=>{ const v=i.value.trim(); if(!v) return; l.name=v; save(); m.remove(); renderContent(); toast("Umbenannt"); };
+      $("rnOk").onclick=ok; i.onkeydown=e=>{ if(e.key==="Enter") ok(); }; $("rnNo").onclick=()=>m.remove();
+    };
+    row.querySelector(".gm-del").onclick=async()=>{
+      const ok=await askConfirm(`${what} ${l.name} löschen?`, kl
+        ? `Die ${l.mitglieder.length} Schüler:innen bleiben in der Schülerliste und in ihren Gruppen, haben dann aber keine Klasse mehr. Die Anwesenheits-Einträge dieser Klasse werden gelöscht.`
+        : `Die Mitglieder bleiben in ihren Klassen und anderen Gruppen. Die Anwesenheits-Einträge dieser Gruppe werden gelöscht.`, "Löschen");
+      if(!ok) return;
+      db.listen=db.listen.filter(x=>x.id!==l.id);
+      Object.keys(db.eintraege).forEach(k=>{ if(k.startsWith(l.id+"|")) delete db.eintraege[k]; });
+      save(); renderContent(); toast("Gelöscht");
+    };
+  });
+}
+
+/* Mehrere Namen auf einmal eingeben */
+function parseLine(line){
+  const t=line.replace(/[,;\t]+/g," ").trim().split(/\s+/).filter(Boolean);
+  if(t.length>1&&/^\d+[a-z]?$/i.test(t[t.length-1])) t.pop();    // „Joel 8“ oder „Mia Sc 8a“: Klassenangabe ignorieren
+  const vn=cap(t[0]||""); let nk=t[1]||"", cut=false;
+  if(nk.length>3){ nk=nk.slice(0,2); cut=true; }                  // ausgeschriebene Nachnamen kürzen
+  return {vn, nk:cap(nk.toLowerCase()), cut};
+}
+function analyseBulk(l,text){
+  const fixed=l.bereich==="klasse", seen=new Set(), out=[];
+  text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(line=>{
+    const {vn,nk,cut}=parseLine(line), r={line,vn,nk,cut,label:nk?`${vn} ${nk}`:vn};
+    const key=(vn+" "+nk).toLowerCase();
+    if(seen.has(key)){ Object.assign(r,{st:"skip",chip:"doppelt",txt:"Steht schon weiter oben in der Liste."}); out.push(r); return; }
+    seen.add(key);
+    const lv=vn.toLowerCase(), ln=nk.toLowerCase();
+    const cand=db.personen.filter(p=>p.stufe===l.stufe&&p.vn.toLowerCase()===lv&&(!ln||p.nk.toLowerCase().startsWith(ln)||ln.startsWith(p.nk.toLowerCase())));
+    const exact=cand.filter(p=>p.nk.toLowerCase()===ln);
+    const one=exact.length===1?exact[0]:(cand.length===1?cand[0]:null);
+    const kz=p=>klasseOf(p.id);
+    if(one){
+      r.pid=one.id; r.label=pname(one);
+      if(l.mitglieder.includes(one.id)) Object.assign(r,{st:"skip",chip:"schon drin"});
+      else if(!fixed) Object.assign(r,{st:"ok",chip:"hinzufügen",txt:kz(one)?`aus Klasse ${kz(one).name}`:"",on:true});
+      else if(!kz(one)) Object.assign(r,{st:"ok",chip:"übernehmen",txt:"Gibt es schon ohne Klasse.",on:true});
+      else Object.assign(r,{st:"warn",chip:`in Klasse ${kz(one).name}`,txt:`Ankreuzen = wechselt in diese Klasse. Ist es eine andere Person, beim Nachnamen einen Buchstaben mehr eingeben.`,on:false,move:true});
+    } else if(cand.length>1){
+      Object.assign(r,{st:"err",chip:"nicht eindeutig",txt:`Es gibt ${cand.map(p=>`${pname(p)} (${kz(p)?kz(p).name:"–"})`).join(", ")}. Bitte die Buchstaben vom Nachnamen ergänzen.`});
+    } else if(!nk){
+      Object.assign(r,{st:"err",chip:"Nachname fehlt",txt:"Bitte 1–2 Buchstaben vom Nachnamen ergänzen, z. B. „"+vn+" Sc“."});
+    } else {
+      Object.assign(r,{st:"neu",chip:"neu anlegen",txt:cut?`Nachname auf „${nk}“ gekürzt.`:"",on:true,neu:true});
+    }
+    out.push(r);
+  });
+  return out;
+}
+function bulkDialog(l){
+  const fixed=l.bereich==="klasse";
+  const kls=db.listen.filter(x=>x.stufe===l.stufe&&x.bereich==="klasse").sort((a,b)=>a.name.localeCompare(b.name,"de",{numeric:true}));
+  const m=openModal(`<h3>Namen eingeben – ${esc(listLabel(l))}</h3>
+    <p>Ein Name pro Zeile: Vorname und 1–2 Buchstaben vom Nachnamen, z. B. „Mia Sc“. Du kannst auch eine Liste aus Word oder Excel einfügen.${fixed?"":" Wer schon in einer Klasse ist, wird gefunden – dann reicht oft der Vorname."}</p>
+    <textarea id="bkText" rows="7" placeholder="Mia Sc&#10;Ben Kr&#10;Lina Wo"></textarea>
+    ${fixed?"":`<div class="field" style="margin:10px 0 0"><label for="bkKl">Neue Personen kommen in Klasse</label><select id="bkKl">${kls.map(k=>`<option value="${k.id}">${esc(k.name)}</option>`).join("")}</select></div>`}
+    <div id="bkPrev"></div>
+    <div class="mbtns"><button class="exp" id="bkNo">Abbrechen</button><button class="prim" id="bkOk" disabled>Übernehmen</button></div>`,"wide");
+  let rows=[];
+  const ta=$("bkText"), prev=$("bkPrev"), ok=$("bkOk");
+  const count=()=>{ const n=rows.filter(r=>r.on).length; ok.disabled=!n; ok.textContent=n?`${n} übernehmen`:"Übernehmen"; };
+  const draw=()=>{
+    rows=analyseBulk(l,ta.value);
+    prev.innerHTML=rows.map((r,i)=>`<label class="bk-row"><input type="checkbox" data-i="${i}" ${r.on?"checked":""} ${r.st==="err"||r.st==="skip"?"disabled":""}>
+      <b>${esc(r.label)}</b><span class="bk-st ${r.st}">${esc(r.chip)}</span>${r.txt?`<span class="bk-txt">${esc(r.txt)}</span>`:""}</label>`).join("");
+    prev.querySelectorAll("input").forEach(x=>x.onchange=()=>{ rows[+x.dataset.i].on=x.checked; count(); });
+    count();
+  };
+  ta.oninput=draw; ta.focus();
+  $("bkNo").onclick=()=>m.remove();
+  ok.onclick=()=>{
+    let n=0;
+    const target=fixed?l:L($("bkKl")&&$("bkKl").value);
+    rows.filter(r=>r.on).forEach(r=>{
+      let pid=r.pid;
+      if(r.neu){ pid=uid("p"); db.personen.push({id:pid,vn:r.vn,nk:r.nk,stufe:l.stufe,level:null,ausweis:false}); if(target&&!fixed&&!target.mitglieder.includes(pid)) target.mitglieder.push(pid); }
+      if(r.move){ const old=klasseOf(pid); if(old) old.mitglieder=old.mitglieder.filter(x=>x!==pid); }
+      if(!l.mitglieder.includes(pid)) l.mitglieder.push(pid);
+      n++;
+    });
+    save(); m.remove(); st.manage=false; renderContent(); toast(`${n} ${n===1?"Person":"Personen"} übernommen`);
+  };
+}
+
+function suggestion(l,pid,d){
+  if(l.bereich==="klasse") return null;
+  const kl=klasseOf(pid); if(!kl) return null;
+  const ke=entry(kl.id,d,pid), ce=entry(l.id,d,pid);
+  return ke&&ke.a==="f"&&!(ce&&ce.a) ? {kl,e:!!ke.e} : null;
+}
+function rowHtml(l,p,d,sg){
+  const e=entry(l.id,d,p.id)||{}, S=STUFEN[l.stufe], v=e.v||0;
+  const kl=klasseOf(p.id);
+  const hints=db.listen.filter(x=>x.id!==l.id&&x.mitglieder.includes(p.id)).map(x=>({x,o:entry(x.id,d,p.id)})).filter(({o})=>o&&o.a)
+    .map(({x,o})=>`<span class="hint ${o.a} ${e.a&&o.a!==e.a?"warn":""}">${esc(shortLabel(x))}: ${statusText(o)}</span>`).join("");
+  return `<div class="row" data-pid="${p.id}">
+    <div class="namecol"><div class="nmline"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button>${l.bereich!=="klasse"&&kl?`<span class="kl">${esc(kl.name)}</span>`:""}${badges(p)}</div>
+      ${hints||pinInfo(p)?`<div class="subinfo">${pinInfo(p)}${hints}</div>`:""}</div>
+    <div class="grp"><span class="grp-label">Anwesenheit</span>
+      <div class="seg anw">${[["a","Anwesend"],["f","Fehlt"]].map(([k,t])=>`<button class="opt" data-k="${k}" aria-pressed="${e.a===k}">${t}</button>`).join("")}</div></div>
+    <div class="grp ${e.a==="a"?"":"hidden"}"><span class="grp-label">Verspätung</span>
+      <div class="stepper"><button class="st-minus" type="button">−</button><span class="st-val">${v?v+" Min.":"pünktlich"}</span><button class="st-plus" type="button">+10</button></div></div>
+    <div class="grp ${e.a==="f"?"":"hidden"}"><span class="grp-label">Fehlgrund</span>
+      <button class="chip exc" type="button" aria-pressed="${!!e.e}">entschuldigt</button></div>
+    ${S.mitarbeit&&l.bereich!=="klasse"?`<div class="grp"><span class="grp-label">Mitarbeit</span><div class="seg mit">${[1,2,3].map(n=>`<button class="opt" data-m="${n}" aria-pressed="${e.m===n}">${n}</button>`).join("")}</div></div>`:""}
+    <span class="saved">✓ gespeichert</span>
+    ${st.edit?`<button class="del" title="Aus „${esc(l.name)}“ entfernen">✕</button>`:""}
+    ${sg?`<div class="sugg">💡 Klassenliste ${esc(sg.kl.name)}: ${sg.e?"fehlt entschuldigt":"fehlt"} <button class="sgbtn" type="button">übernehmen</button></div>`:""}
+  </div>`;
+}
+function renderErf(l){
+  const b=$("body"), d=st.datum, S=STUFEN[l.stufe];
+  const mem=members(l), sug={};
+  mem.forEach(p=>{ const s=suggestion(l,p.id,d); if(s) sug[p.id]=s; });
+  const nS=Object.keys(sug).length;
+  let h=`<div class="lbar">${nS?`<button class="prim" id="allSugg">💡 ${nS} ${nS===1?"Vorschlag":"Vorschläge"} aus der Klassenliste übernehmen</button>`:""}<span class="sp"></span><button class="linkbtn" id="toggleEdit">${st.edit?"Fertig":"Mitglieder verwalten"}</button></div>`;
+  if(!mem.length) h+=`<div class="empty">Noch niemand in dieser ${l.bereich==="klasse"?"Klasse":"Gruppe"}.<br><br><button class="prim" id="bulkEmpty">Namen eingeben</button></div>`;
+  mem.forEach(p=>h+=rowHtml(l,p,d,sug[p.id]));
+  if(st.edit) h+=`<div class="addbox"><div class="addbar" style="margin-top:0"><input id="addQ" type="text" placeholder="Einen Namen suchen oder neu anlegen …" autocomplete="off"><button class="exp" id="bulkBtn" type="button">Mehrere auf einmal</button></div><div id="addRes" class="addres"></div></div>`;
+  h+=`<p class="legend"><b>Anwesenheit:</b> Anwesend · Fehlt &nbsp;|&nbsp; <b>Verspätung:</b> bei „Anwesend“ mit −/+10 Min. &nbsp;|&nbsp; <b>entschuldigt:</b> bei „Fehlt“ antippen${S.mitarbeit&&l.bereich!=="klasse"?` &nbsp;|&nbsp; <b>Mitarbeit:</b> 3 aktiv · 2 durchschnittlich · 1 wenig`:""} &nbsp;|&nbsp; <b>Name antippen:</b> Personenkarte mit Notizen${S.level?", Level und Freizeitausweis":""}</p>`;
+  b.innerHTML=h;
+  const again=pid=>{ renderErf(l); if(pid){ const s=b.querySelector(`.row[data-pid="${pid}"] .saved`); if(s){ s.classList.add("show"); setTimeout(()=>s.classList.remove("show"),1200); } } };
+  $("toggleEdit").onclick=()=>{ st.edit=!st.edit; renderErf(l); if(st.edit) $("addQ").focus(); };
+  [$("bulkEmpty"),$("bulkBtn")].forEach(x=>{ if(x) x.onclick=()=>bulkDialog(l); });
+  const all=$("allSugg"); if(all) all.onclick=()=>{ Object.entries(sug).forEach(([pid,s])=>setEntry(l.id,d,pid,{a:"f",e:s.e||null,v:null,m:null})); again(); toast(`${nS} ${nS===1?"Vorschlag":"Vorschläge"} übernommen`); };
+  b.querySelectorAll(".row").forEach(row=>{
+    const pid=row.dataset.pid, cur=()=>entry(l.id,d,pid)||{};
+    row.querySelectorAll(".anw .opt").forEach(o=>o.onclick=()=>{
+      const val=cur().a===o.dataset.k?null:o.dataset.k, patch={a:val};
+      if(val!=="a"){ patch.v=null; patch.m=null; } if(val!=="f") patch.e=null;
+      setEntry(l.id,d,pid,patch); again(pid);
+    });
+    row.querySelector(".exc").onclick=()=>{ setEntry(l.id,d,pid,{e:!cur().e}); again(pid); };
+    row.querySelector(".st-plus").onclick=()=>{ setEntry(l.id,d,pid,{v:Math.min(180,(cur().v||0)+10)}); again(pid); };
+    row.querySelector(".st-minus").onclick=()=>{ const v=Math.max(0,(cur().v||0)-10); setEntry(l.id,d,pid,{v:v||null}); again(pid); };
+    row.querySelectorAll(".mit .opt").forEach(o=>o.onclick=()=>{ const n=+o.dataset.m, c0=cur(); setEntry(l.id,d,pid,{m:c0.m===n?null:n, a:c0.a||"a"}); again(pid); });
+    const sg=row.querySelector(".sgbtn"); if(sg) sg.onclick=()=>{ setEntry(l.id,d,pid,{a:"f",e:sug[pid].e||null,v:null,m:null}); again(pid); };
+    const del=row.querySelector(".del"); if(del) del.onclick=async()=>{
+      const p=P(pid);
+      const ok=await askConfirm(`${pname(p)} entfernen?`, l.bereich==="klasse"
+        ? `${esc(pname(p))} wird aus der Klasse ${esc(l.name)} genommen. Die Person bleibt in der Schülerliste und in ihren anderen Gruppen.`
+        : `${esc(pname(p))} wird nur aus „${esc(l.name)}“ genommen. Klasse und andere Gruppen bleiben, ebenso die bisherigen Einträge.`, "Entfernen");
+      if(!ok) return;
+      l.mitglieder=l.mitglieder.filter(x=>x!==pid); save(); renderErf(l); toast("Entfernt");
+    };
+  });
+  const q=$("addQ");
+  if(q) q.oninput=()=>{
+    const r=$("addRes"), raw=q.value.trim(), s=raw.toLowerCase();
+    if(!s){ r.innerHTML=""; return; }
+    const cand=db.personen.filter(p=>p.stufe===l.stufe&&!l.mitglieder.includes(p.id)&&(l.bereich!=="klasse"||!klasseOf(p.id))&&pname(p).toLowerCase().includes(s)).sort(byName).slice(0,8);
+    r.innerHTML=cand.map(p=>`<button class="addopt" data-add="${p.id}">+ ${esc(pname(p))} <span class="kl">${klasseOf(p.id)?"Klasse "+esc(klasseOf(p.id).name):""}</span></button>`).join("")
+      +`<button class="addopt new" id="addNew">+ „${esc(raw)}“ als neue Person anlegen …</button>`;
+    r.querySelectorAll("[data-add]").forEach(bt=>bt.onclick=()=>{ l.mitglieder.push(bt.dataset.add); save(); renderErf(l); toast(`${pname(P(bt.dataset.add))} hinzugefügt`); $("addQ").focus(); });
+    $("addNew").onclick=()=>newPersonDialog(l,raw);
+  };
+}
+
+function newPersonDialog(l,raw){
+  const parts=raw.split(/\s+/), kls=db.listen.filter(x=>x.stufe===l.stufe&&x.bereich==="klasse").sort((a,b)=>a.name.localeCompare(b.name,"de",{numeric:true}));
+  const fixed=l.bereich==="klasse";
+  const m=openModal(`<h3>Neue Person anlegen</h3>
+    <p>Nur Vorname und die ersten 1–2 Buchstaben des Nachnamens, keine ausgeschriebenen Nachnamen.</p>
+    <div class="two"><div class="field"><label for="npV">Vorname</label><input id="npV" type="text" maxlength="30" value="${esc(cap(parts[0]||""))}"></div>
+      <div class="field" style="width:110px"><label for="npN">Nachname</label><input id="npN" type="text" maxlength="3" placeholder="z. B. Sc" value="${esc(cap(parts[1]||""))}"></div></div>
+    <div class="field"><label for="npK">Klasse</label><select id="npK" ${fixed?"disabled":""}>${kls.map(k=>`<option value="${k.id}" ${fixed&&k.id===l.id?"selected":""}>${esc(k.name)}</option>`).join("")}</select></div>
+    <div id="npWarn"></div>
+    <div class="mbtns"><button class="exp" id="npCancel">Abbrechen</button><button class="prim" id="npOk">Anlegen${fixed?"":" und hinzufügen"}</button></div>`);
+  const V=$("npV"), N=$("npN"), ok=$("npOk");
+  const check=()=>{
+    const v=V.value.trim().toLowerCase(), n=N.value.trim().toLowerCase();
+    const same=db.personen.find(p=>p.vn.toLowerCase()===v&&p.nk.toLowerCase()===n);
+    const similar=!same&&v?db.personen.filter(p=>p.vn.toLowerCase()===v):[];
+    $("npWarn").innerHTML= same
+      ? `<div class="err"><b>${esc(pname(same))}</b> gibt es schon (Klasse ${esc(klasseOf(same.id)?.name||"–")}). Ist das dieselbe Person? Dann bitte über die Suche hinzufügen. Wenn nicht, beim Nachnamen einen 3. Buchstaben ergänzen.</div>`
+      : similar.length ? `<div class="notice">Gleicher Vorname schon vorhanden: ${similar.map(p=>`${esc(pname(p))} (${esc(klasseOf(p.id)?.name||"–")})`).join(", ")}</div>` : "";
+    ok.disabled=!!same||!v||!n;
+  };
+  V.oninput=check; N.oninput=check; check();
+  $("npCancel").onclick=()=>m.remove();
+  ok.onclick=()=>{
+    const id=uid("p");
+    db.personen.push({id,vn:cap(V.value.trim()),nk:cap(N.value.trim()),stufe:l.stufe,level:null,ausweis:false});
+    const k=L(fixed?l.id:$("npK").value); if(k&&!k.mitglieder.includes(id)) k.mitglieder.push(id);
+    if(!fixed&&!l.mitglieder.includes(id)) l.mitglieder.push(id);
+    save(); m.remove(); renderErf(l); toast(`${pname(P(id))} angelegt`);
+  };
+  (V.value?N:V).focus();
+}
+
+/* Übersicht + Fehltage */
+function rangeHtml(){
+  return `<div class="panel"><div class="presets">${[["h1","1. Halbjahr"],["h2","2. Halbjahr"],["sj","Schuljahr"]].map(([k,t])=>`<button class="preset" data-p="${k}" aria-pressed="${st.preset===k}">${t}</button>`).join("")}</div>
+    <div class="vonbis"><div class="grp"><span class="grp-label">Von</span><input type="date" id="von" value="${st.von}"></div><div class="grp"><span class="grp-label">Bis</span><input type="date" id="bis" value="${st.bis}"></div></div></div>`;
+}
+function wireRange(again){
+  document.querySelectorAll(".preset").forEach(b=>b.onclick=()=>{ st.preset=b.dataset.p; const r=semester(st.preset); st.von=r.von; st.bis=r.bis; st.fzSel.clear(); again(); });
+  $("von").onchange=e=>{ if(e.target.value){ st.von=e.target.value; st.preset=null; again(); } };
+  $("bis").onchange=e=>{ if(e.target.value){ st.bis=e.target.value; st.preset=null; again(); } };
+}
+function entriesInRange(l){
+  const out={}; const pre=l.id+"|";
+  for(const k in db.eintraege){ if(!k.startsWith(pre)) continue; const [,d,pid]=k.split("|"); if(d<st.von||d>st.bis) continue; (out[pid]=out[pid]||[]).push({d,e:db.eintraege[k]}); }
+  return out;
+}
+function renderUeb(l){
+  ensureRange();
+  const b=$("body"), S=STUFEN[l.stufe], showM=S.mitarbeit&&l.bereich!=="klasse", by=entriesInRange(l);
+  let h=rangeHtml()+`<div class="tblwrap"><table><thead><tr><th>Name</th><th class="num">Anwesend</th><th class="num">Fehlt</th><th class="num">davon entsch.</th><th class="num">Verspätet</th><th class="num">Anwesenheit</th>${showM?`<th class="num">Ø Mitarbeit</th>`:""}</tr></thead><tbody>`;
+  members(l).forEach(p=>{
+    const arr=by[p.id]||[]; let a=0,f=0,fe=0,late=0,ms=[];
+    arr.forEach(({e})=>{ if(e.a==="a"){ a++; if(e.v) late++; } if(e.a==="f"){ f++; if(e.e) fe++; } if(e.m) ms.push(e.m); });
+    const q=a+f?Math.round(a/(a+f)*100)+" %":"–";
+    h+=`<tr><td><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button>${badges(p)}</td><td class="num">${a}</td><td class="num">${f}</td><td class="num">${fe}</td><td class="num">${late}</td><td class="num">${q}</td>${showM?`<td class="num">${ms.length?(ms.reduce((x,y)=>x+y,0)/ms.length).toFixed(1).replace(".",","):"–"}</td>`:""}</tr>`;
+  });
+  h+=`</tbody></table></div>`;
+  b.innerHTML=h; wireRange(()=>renderUeb(l));
+}
+function renderFz(l){
+  ensureRange();
+  const b=$("body"), by=entriesInRange(l);
+  const rows=members(l).map(p=>({p,days:(by[p.id]||[]).filter(x=>x.e.a==="f").sort((x,y)=>x.d.localeCompare(y.d))})).filter(x=>x.days.length);
+  let h=rangeHtml();
+  const n=st.fzSel.size;
+  h+=`<div class="lbar"><span class="muted">${n?`<b style="color:var(--ink)">${n} ${n===1?"Tag":"Tage"} ausgewählt</b>`:"Fehltage antippen, um sie auszuwählen. Rot = unentschuldigt, blau = entschuldigt."}</span><span class="sp"></span>
+    <button class="prim" id="fzExc" ${n?"":"disabled"}>Entschuldigen</button><button class="exp" id="fzUn" ${n?"":"disabled"}>Zurücknehmen</button></div>`;
+  if(!rows.length) h+=`<div class="empty">Keine Fehltage in diesem Zeitraum.</div>`;
+  rows.forEach(({p,days})=>{
+    const u=days.filter(x=>!x.e.e).length;
+    h+=`<div class="row"><div class="namecol"><div class="nmline"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button>${badges(p)}</div><div class="subinfo">${days.length} ${days.length===1?"Fehltag":"Fehltage"}, davon ${u} unentschuldigt</div></div>
+      <div class="days">${days.map(x=>{ const k=p.id+"|"+x.d; return `<button class="day ${x.e.e?"exc":""}" data-k="${k}" aria-pressed="${st.fzSel.has(k)}">${wt(x.d)} ${shortDE(x.d)}</button>`; }).join("")}</div></div>`;
+  });
+  b.innerHTML=h; wireRange(()=>renderFz(l));
+  b.querySelectorAll(".day").forEach(x=>x.onclick=()=>{ const k=x.dataset.k; st.fzSel.has(k)?st.fzSel.delete(k):st.fzSel.add(k); renderFz(l); });
+  const apply=val=>{ st.fzSel.forEach(k=>{ const [pid,d]=k.split("|"); setEntry(l.id,d,pid,{e:val}); }); const c=st.fzSel.size; st.fzSel.clear(); renderFz(l); toast(val?`${c} ${c===1?"Tag":"Tage"} entschuldigt`:"Zurückgenommen"); };
+  $("fzExc").onclick=()=>apply(true); $("fzUn").onclick=()=>apply(null);
+}
+
+/* ===== Personenkarte ===== */
+function openCard(pid){
+  const old=$("cardBack"); if(old) old.remove();
+  const back=document.createElement("div"); back.className="modal-back"; back.id="cardBack";
+  back.innerHTML=`<div class="modal pcard" id="pcard" role="dialog" aria-modal="true"></div>`;
+  back.onclick=e=>{ if(e.target===back) closeCard(); };
+  document.body.appendChild(back);
+  st.cardPid=pid; renderCard();
+}
+function closeCard(){ const b=$("cardBack"); if(b) b.remove(); st.cardPid=null; renderContent(); }
+function renderCard(){
+  const p=P(st.cardPid); if(!p){ closeCard(); return; }
+  const S=STUFEN[p.stufe], kl=klasseOf(p.id), kolleg=who.rolle==="kollegium", d=st.datum, ban=hasBan(p.id);
+  const lists=db.listen.filter(l=>l.mitglieder.includes(p.id)).sort((a,b)=>(b.bereich==="klasse")-(a.bereich==="klasse")||a.name.localeCompare(b.name,"de"));
+  let h=`<div class="pc-head"><div><h3>${esc(pname(p))}</h3><div class="pc-sub">${S.label} · Klasse ${esc(kl?kl.name:"–")}</div></div><button class="x" id="cardX" aria-label="Schließen">✕</button></div><div class="pc-body">`;
+  if(S.level||S.ausweis){
+    h+=`<div class="pc-sec pc-line" style="gap:22px;align-items:flex-start">`;
+    if(S.level) h+=`<div class="grp"><span class="grp-label">Level</span>${kolleg
+      ?`<div class="seg lvl">${[1,2,3,4].map(n=>`<button class="opt" data-lv="${n}" aria-pressed="${p.level===n}">${n}</button>`).join("")}</div>`
+      :`<b>${p.level?"Level "+p.level:"–"}</b>`}</div>`;
+    if(S.ausweis) h+=`<div class="grp"><span class="grp-label">Freizeitausweis</span>${kolleg
+      ?`<button class="chip aus" id="awBtn" aria-pressed="${!!p.ausweis}">${p.ausweis?"🎫 hat Ausweis":"kein Ausweis"}</button>`
+      :`<b>${p.ausweis?"🎫 hat Ausweis":"kein Ausweis"}</b>`}${p.ausweis&&ban?`<span class="subinfo" style="color:#a3271f">ausgesetzt wegen Pausenverbot</span>`:""}</div>`;
+    h+=`</div>`;
+  }
+  // Notizen
+  const ns=notesOf(p.id);
+  h+=`<div class="pc-sec"><span class="grp-label">Notizen</span>
+    <div class="nform"><textarea id="nText" rows="2" maxlength="500" placeholder="z. B. Wird heute um 12 Uhr abgeholt."></textarea>
+      <div class="nopts"><select id="nKat" aria-label="Art">${KATS.map(k=>`<option>${k}</option>`).join("")}</select>
+        <label class="ck"><input type="checkbox" id="nPin"> 📌 anheften</label>
+        ${kolleg?`<label class="ck"><input type="checkbox" id="nOgs"> OGS darf das sehen</label>`:""}
+        <button class="prim" id="nSave" disabled>Speichern</button></div>
+      <div class="nhint">Notizen verschwinden nach ${NOTE_DAYS} Tagen von selbst. Angeheftete bleiben, bis man sie löst, und stehen in allen Listen unter dem Namen.${kolleg?"":" Deine Notizen sieht auch das Kollegium."}</div></div>
+    ${ns.length?ns.map(n=>noteHtml(n,{actions:true})).join(""):`<p class="muted">Keine aktuellen Notizen.</p>`}</div>`;
+  // Tagesstatus
+  h+=`<div class="pc-sec"><span class="grp-label">${d===todayStr()?"Heute":formatDE(d)} in allen Listen</span>
+    ${lists.map(l=>{ const e=entry(l.id,d,p.id); return `<div class="ct-row"><span>${esc(listLabel(l))}</span><b class="${e?.a||""}">${e&&e.a?statusText(e):"noch nicht erfasst"}</b></div>`; }).join("")}</div>`;
+  if(kl){
+    const r=semester(currentHalf()); let f=0,u=0;
+    for(const k in db.eintraege){ const [lid,dd,pid]=k.split("|"); if(lid===kl.id&&pid===p.id&&dd>=r.von&&dd<=r.bis&&db.eintraege[k].a==="f"){ f++; if(!db.eintraege[k].e) u++; } }
+    h+=`<div class="pc-sec"><span class="grp-label">Fehltage in der Klasse (${currentHalf()==="h1"?"1.":"2."} Halbjahr)</span><div>${f} ${f===1?"Tag":"Tage"}, davon <b style="color:${u?"var(--u)":"inherit"}">${u} unentschuldigt</b></div></div>`;
+  }
+  h+=`</div>`;
+  const box=$("pcard"); const sc=box.scrollTop; box.innerHTML=h; box.scrollTop=sc;
+
+  $("cardX").onclick=closeCard;
+  box.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.lv; p.level=p.level===n?null:n; save(); renderCard(); toast(p.level?`Level ${p.level} gespeichert`:"Level entfernt"); });
+  const aw=$("awBtn"); if(aw) aw.onclick=()=>{ p.ausweis=!p.ausweis; save(); renderCard(); toast(p.ausweis?"Freizeitausweis eingetragen":"Freizeitausweis entfernt"); };
+  const txt=$("nText"), kat=$("nKat"), ogs=$("nOgs"), sv=$("nSave");
+  txt.oninput=()=>{ sv.disabled=!txt.value.trim(); };
+  kat.onchange=()=>{ if(ogs&&kat.value==="Abholung") ogs.checked=true; };
+  sv.onclick=()=>{
+    db.notizen.push({id:uid("n"),pid:p.id,kat:kat.value,text:txt.value.trim(),von:who.kz,rolle:who.rolle,am:new Date().toISOString(),ogs:kolleg?!!(ogs&&ogs.checked):true,pin:$("nPin").checked});
+    save(); renderCard(); toast("Notiz gespeichert");
+  };
+  box.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>{ const n=db.notizen.find(x=>x.id===b.dataset.pin); if(!n) return;
+    n.pin=!n.pin; if(!n.pin) n.am=new Date().toISOString();   // nach dem Lösen läuft die 7-Tage-Frist neu
+    save(); renderCard(); toast(n.pin?"Angeheftet":`Gelöst – verschwindet in ${NOTE_DAYS} Tagen`); });
+  box.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+    if(!await askConfirm("Notiz löschen?","Die Notiz ist danach für alle weg.","Löschen")) return;
+    db.notizen=db.notizen.filter(x=>x.id!==b.dataset.del); save(); renderCard(); toast("Notiz gelöscht"); });
+}
+
+/* ===== Dialoge ===== */
+function openModal(html,cls){
+  const back=document.createElement("div"); back.className="modal-back"; back.style.zIndex=400;
+  back.innerHTML=`<div class="modal ${cls||""}" role="dialog" aria-modal="true">${html}</div>`;
+  back.onclick=e=>{ if(e.target===back) back.remove(); };
+  document.body.appendChild(back); return back;
+}
+function askConfirm(title,text,okLabel){
+  return new Promise(res=>{
+    const m=openModal(`<h3>${esc(title)}</h3><p>${text}</p><div class="mbtns"><button class="exp" id="cfNo">Abbrechen</button><button class="danger" id="cfOk">${esc(okLabel||"OK")}</button></div>`);
+    const done=v=>{ m.remove(); res(v); };
+    m.onclick=e=>{ if(e.target===m) done(false); };
+    $("cfNo").onclick=()=>done(false); $("cfOk").onclick=()=>done(true);
+  });
+}
+
+/* ===== Start ===== */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-open]");
+  if(t&&!t.closest("#pcard")){ e.preventDefault(); const q=$("qres"); if(q) q.innerHTML=""; openCard(t.dataset.open); }
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ const m=[...document.querySelectorAll(".modal-back")].pop(); if(!m) return; if(m.id==="cardBack") closeCard(); else m.remove(); } });
+$("logoutBtn").onclick=()=>{ who=null; saveWho(); render(); };
+$("resetBtn").onclick=async()=>{
+  if(!await askConfirm("Testdaten zurücksetzen?","Alle Änderungen in diesem Prototyp gehen verloren, und die erfundenen Testdaten werden neu angelegt. Echte Daten sind nicht betroffen.","Zurücksetzen")) return;
+  db=seed(); db.notizen=db.notizen.filter(isActive); if(who) db.visits[who.kz]=new Date(Date.now()-36*3600e3).toISOString(); save(); st.datum=todayStr(); render(); toast("Testdaten neu angelegt");
+};
+load(); render();
+</script>
+</body>
+</html>
