@@ -256,6 +256,17 @@
   .ac.gast{border-style:dashed;border-color:#7b6aa8;background:#f6f3fc}
   .ac.sel{outline:3px solid var(--accent);outline-offset:1px}
   .ladder.ctl .ar{cursor:pointer}
+  .svrow{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;color:var(--ink);font-size:.92rem}
+  .svrow:hover{border-color:var(--accent)}
+  .svrow .svuk{color:var(--ink-soft);font-size:.78rem}
+  .svrow .svgo{margin-left:auto;color:var(--accent);font-size:.82rem;font-weight:600}
+  .band-btn.ps-btn{border-color:#e3a59e}
+  .band-btn.ps-btn[aria-pressed="true"]{background:#b23a2e;border-color:#b23a2e;color:#fff}
+  .ps-anz{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:clamp(6px,1.2vw,14px);background:#f6d6d2;border-radius:14px;padding:clamp(8px,1.6vw,20px)}
+  .ps-a{background:#fff;border-radius:12px;padding:.4em .9em;display:flex;flex-direction:column;font-size:clamp(1rem,2.4vw,2rem);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .ps-a span{font-size:.55em;color:var(--ink-soft);font-weight:700}
+  .ps-a small{font-size:.45em;color:var(--ink-soft)}
+  .ps-leer{color:#7d4a44;font-size:clamp(1rem,2.2vw,1.8rem);margin:auto}
   .ladder.ctl .ac{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
   .ac.drag-src{opacity:.3}
   .drag-ghost{position:fixed;left:0;top:0;z-index:600;pointer-events:none;box-shadow:0 10px 24px rgba(20,40,46,.3);margin:0}
@@ -328,14 +339,14 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_4", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_5", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
-  bs: {label:"Basisstufe",        bereiche:["heute","klasse","ampel"], level:false, ausweis:false, mitarbeit:false},
-  bps:{label:"Berufspraxisstufe", bereiche:["heute","klasse","ampel","foerderband","ag","praxistag","sport"], level:true, ausweis:true, mitarbeit:true}
+  bs: {label:"Basisstufe",        bereiche:["heute","klasse","ampel","schueler"], level:false, ausweis:false, mitarbeit:false},
+  bps:{label:"Berufspraxisstufe", bereiche:["heute","klasse","ampel","foerderband","ag","praxistag","sport","schueler"], level:true, ausweis:true, mitarbeit:true}
 };
-const BEREICH_LABEL={heute:"Heute",klasse:"Klasse",ampel:"Ampel",foerderband:"Förderbänder",ag:"AGs",praxistag:"Praxistag",sport:"Sport"};
+const BEREICH_LABEL={heute:"Heute",klasse:"Klasse",ampel:"Ampel",foerderband:"Förderbänder",ag:"AGs",praxistag:"Praxistag",sport:"Sport",schueler:"Schüler"};
 
 /* Verhaltensampel (Chancensystem): 10 Stufen, von unten 1 = PS (rot), 2–5 gelb, 6–10 grün; Start jeden Tag auf 7 */
 const AMPEL_START=7, AMPEL_STUFEN=[10,9,8,7,6,5,4,3,2,1], AMPEL_TAGE=28;
@@ -435,8 +446,10 @@ function seed(){
   A(k8[2],5,"9a",[[2,6],[1.5,5,"9a"]]); A(k8[1],9,null,[[3,8],[1,9]]); A(k8[4],6,null,[[2.5,6]]); A(k8[5],8,null,[[1,8]]);
   A(k9[2],1,null,[[2,5],[1.2,3],[0.5,1]]); A(k9[0],8,null,[[2,8]]); A(k9[5],10,null,[[3,8],[2,9],[1,10]]);
   A(k10[4],4,null,[[1,6],[0.8,4]]); A(k10[2],5,"8a",[[1.4,5,"8a"]]);
-  A(b2[1],5,"3a",[[1,5,"3a"]]);
+  A(b2[1],5,"3a",[[1,5,"3a"]]); A(b3[2],1,null,[[1.6,4],[0.6,1]]); A(k10[1],6,null,[[3,3],[2.5,1],[1,2],[0.5,6]]);
   [...k8,...k9].forEach(pid=>{ const a=ampel[`${T}|${pid}`]; asnap[`${T}|${pid}`]={z1:pid===k8[2]?6:pid===k9[2]?5:(a?Math.min(a.s+1,10):7)}; });
+  const KL={"8a":["STE"],"9a":["MÜL"],"10a":["KAY"],"2a":["BER"],"3a":["ÖZT","WEB"]};
+  listen.filter(l=>l.bereich==="klasse").forEach(l=>{ l.kl=KL[l.name]||[]; });
   return {v:1,personen,listen,eintraege,notizen,visits:{},ampel,alog,asnap,akrone:{}};
 }
 
@@ -501,7 +514,7 @@ function pinInfo(p){
 }
 
 /* ===== Zustand ===== */
-const st={bereich:"heute", listId:{}, datum:todayStr(), view:"erf", edit:false, manage:false, preset:null, von:null, bis:null, fzSel:new Set(), cardPid:null, aView:"amp", aSel:null};
+const st={bereich:"heute", listId:{}, datum:todayStr(), view:"erf", edit:false, manage:false, preset:null, von:null, bis:null, fzSel:new Set(), cardPid:null, aView:"amp", aSel:null, svTab:"sus", svKf:"all", svQ:"", svAb:false};
 function ensureRange(){ if(!st.von){ st.preset=currentHalf(); const r=semester(st.preset); st.von=r.von; st.bis=r.bis; } }
 
 /* ===== Anmeldung (Prototyp: ohne Passwort) ===== */
@@ -552,11 +565,11 @@ function renderNav(){
   n.innerHTML=`<div class="stufen">${Object.entries(STUFEN).map(([k,s])=>`<button class="sx" data-s="${k}" aria-pressed="${k===who.stufe}">${s.label}</button>`).join("")}</div>
     <div class="bereiche">${S.bereiche.map(b=>`<button class="bx" data-b="${b}" aria-pressed="${b===st.bereich}">${BEREICH_LABEL[b]}</button>`).join("")}</div>`;
   n.querySelectorAll(".sx").forEach(b=>b.onclick=()=>{ who.stufe=b.dataset.s; saveWho(); st.edit=false; st.manage=false; st.aSel=null; st.fzSel.clear(); render(); });
-  n.querySelectorAll(".bx").forEach(b=>b.onclick=()=>{ st.bereich=b.dataset.b; st.edit=false; st.manage=false; st.aSel=null; st.view="erf"; st.fzSel.clear(); render(); });
+  n.querySelectorAll(".bx").forEach(b=>b.onclick=()=>{ st.bereich=b.dataset.b; st.svTab="sus"; st.edit=false; st.manage=false; st.aSel=null; st.view="erf"; st.fzSel.clear(); render(); });
 }
 function renderContent(){
   $("selBar").classList.add("hidden"); document.body.classList.remove("has-sel");
-  if(st.bereich==="heute") renderHeute(); else if(st.bereich==="ampel") renderAmpel(); else renderList();
+  if(st.bereich==="heute") renderHeute(); else if(st.bereich==="ampel") renderAmpel(); else if(st.bereich==="schueler") renderSchueler(); else renderList();
 }
 function wireDate(){ const di=$("dateInput"); if(di) di.onchange=()=>{ if(di.value){ st.datum=di.value; renderContent(); } }; }
 
@@ -593,6 +606,9 @@ function renderHeute(){
   const neu=db.notizen.filter(n=>isActive(n)&&canSee(n)&&n.am>last&&!(n.von===who.kz&&n.rolle===who.rolle)&&P(n.pid)&&stufen.includes(P(n.pid).stufe)).sort(noteSort);
   if(neu.length) h+=`<div class="sec newbox"><div class="sech"><h3>Neu seit deinem letzten Besuch (${neu.length})</h3><button class="linkbtn" id="seenBtn">Gelesen ✓</button></div>${neu.map(n=>noteHtml(n,{name:true})).join("")}</div>`;
 
+  { const {jetzt}=psDaten(d);
+    if(jetzt.length) h+=`<div class="sec"><div class="sech"><h3>⛈️ Gerade in der Pädagogischen Station (${jetzt.length})</h3></div>${jetzt.map(psRowHtml).join("")}</div>`; }
+
   stufen.forEach(s=>{
     const S=STUFEN[s];
     if(stufen.length>1) h+=`<h2 class="stufe-h">${S.label}</h2>`;
@@ -616,11 +632,11 @@ function renderHeute(){
 
     // Ampel: wer ist gerade nicht in der eigenen Klasse
     const unterwegs=Object.keys(db.ampel).filter(x=>x.startsWith(d+"|")).map(x=>({p:P(x.split("|")[1]),a:db.ampel[x]}))
-      .filter(x=>x.p&&x.p.stufe===s&&(x.a.ort||x.a.s===1)&&!fehltInKlasse(x.p.id,d)).sort((a,b)=>byName(a.p,b.p));
+      .filter(x=>aktiv(x.p)&&x.p.stufe===s&&x.a.ort&&!fehltInKlasse(x.p.id,d)).sort((a,b)=>byName(a.p,b.p));
     if(unterwegs.length){
-      h+=`<div class="sec"><div class="sech"><h3>Ampel: nicht in der eigenen Klasse (${unterwegs.length})</h3></div>`;
+      h+=`<div class="sec"><div class="sech"><h3>Ampel: gerade in einer Unterstützerklasse (${unterwegs.length})</h3></div>`;
       unterwegs.forEach(({p,a})=>{ h+=`<div class="frow"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0">${esc(klasseOf(p.id)?.name||"")}</span>
-        ${a.ort?`<span class="st e">in Unterstützerklasse ${esc(L(a.ort)?.name||"")}</span>`:""}${a.s===1?`<span class="st">Pädagogische Station</span>`:""}</div>`; });
+        <span class="st e">in Unterstützerklasse ${esc(L(a.ort)?.name||"")}</span>${a.s===1?`<span class="st">Pädagogische Station</span>`:""}</div>`; });
       h+=`</div>`;
     }
 
@@ -629,12 +645,12 @@ function renderHeute(){
     h+=`<div class="sec"><div class="sech"><h3>Aktuelle Notizen (${ns.length})</h3></div>${ns.length?ns.map(n=>noteHtml(n,{name:true})).join(""):`<p class="muted">Keine aktuellen Notizen.</p>`}</div>`;
 
     if(S.ausweis){
-      const aw=db.personen.filter(p=>p.stufe===s&&p.ausweis).sort((a,b)=>(klasseOf(a.id)?.name||"").localeCompare(klasseOf(b.id)?.name||"","de",{numeric:true})||byName(a,b));
+      const aw=db.personen.filter(p=>aktiv(p)&&p.stufe===s&&p.ausweis).sort((a,b)=>(klasseOf(a.id)?.name||"").localeCompare(klasseOf(b.id)?.name||"","de",{numeric:true})||byName(a,b));
       h+=`<div class="sec"><div class="sech"><h3>🎫 Freizeitausweis (${aw.length})</h3></div><div class="chips">${aw.map(p=>{ const ban=hasBan(p.id); return `<button class="pchip ${ban?"off":""}" data-open="${p.id}" title="${ban?"ausgesetzt wegen Pausenverbot":""}">${esc(pname(p))} <span class="kl">${esc(klasseOf(p.id)?.name||"")}</span></button>`; }).join("")||`<span class="muted">Niemand.</span>`}</div></div>`;
     }
     if(S.level){
       h+=`<div class="sec"><div class="sech"><h3>Level</h3></div>`;
-      [4,3,2,1].forEach(lv=>{ const ps=db.personen.filter(p=>p.stufe===s&&p.level===lv).sort(byName);
+      [4,3,2,1].forEach(lv=>{ const ps=db.personen.filter(p=>aktiv(p)&&p.stufe===s&&p.level===lv).sort(byName);
         h+=`<div class="lvrow"><b>Level ${lv}</b><div class="chips">${ps.map(p=>`<button class="pchip" data-open="${p.id}">${esc(pname(p))} <span class="kl">${esc(klasseOf(p.id)?.name||"")}</span></button>`).join("")||`<span class="muted">–</span>`}</div></div>`; });
       h+=`</div>`;
     }
@@ -646,7 +662,7 @@ function renderHeute(){
   q.oninput=()=>{
     const s=q.value.trim().toLowerCase();
     if(!s){ qr.innerHTML=""; return; }
-    const hits=db.personen.filter(p=>stufen.includes(p.stufe)&&pname(p).toLowerCase().includes(s)).sort(byName).slice(0,8);
+    const hits=db.personen.filter(p=>aktiv(p)&&stufen.includes(p.stufe)&&pname(p).toLowerCase().includes(s)).sort(byName).slice(0,8);
     qr.innerHTML=hits.map(p=>`<button data-open="${p.id}">${esc(pname(p))} <span class="kl">Klasse ${esc(klasseOf(p.id)?.name||"–")}</span></button>`).join("")||`<button disabled style="color:var(--ink-soft);font-weight:400">Niemand gefunden</button>`;
   };
 }
@@ -656,14 +672,14 @@ function renderList(){
   const c=$("content");
   const lists=db.listen.filter(l=>l.stufe===who.stufe&&l.bereich===st.bereich).sort((a,b)=>a.name.localeCompare(b.name,"de",{numeric:true}));
   const key=who.stufe+"|"+st.bereich;
-  let lid=st.listId[key]; if(!lists.some(l=>l.id===lid)) lid=lists[0]&&lists[0].id; st.listId[key]=lid;
+  let lid=st.listId[key]; if(!lists.some(l=>l.id===lid)) lid=(st.bereich==="klasse"&&myKlasse(who.stufe)?.id)||(lists[0]&&lists[0].id); st.listId[key]=lid;
   const l=lid?L(lid):null, lab=st.bereich==="klasse"?"Klasse":"Gruppe";
   let h=`<div class="controls"><div class="grp" style="flex:1 1 200px"><span class="grp-label">${lab}</span><div class="bands">${lists.map(x=>`<button class="band-btn" data-l="${x.id}" aria-pressed="${x.id===lid}">${esc(x.name)}</button>`).join("")}</div></div>
     <div class="grp date-field ${st.view==="erf"?"":"hidden"}"><span class="grp-label">Datum</span><input type="date" id="dateInput" value="${st.datum}"></div></div>`;
-  h+=`<div class="lbar" style="margin-top:-6px"><span class="sp"></span><button class="linkbtn" id="manageBtn">${st.manage?"Fertig":(st.bereich==="klasse"?"Klassen verwalten":"Gruppen verwalten")}</button></div>`;
+  h+=`<div class="lbar" style="margin-top:-6px"><span class="sp"></span>${st.bereich==="klasse"?`<button class="linkbtn" id="svLink">Klassen und Schüler verwalten ›</button>`:`<button class="linkbtn" id="manageBtn">${st.manage?"Fertig":"Gruppen verwalten"}</button>`}</div>`;
   if(st.manage) h+=manageHtml(lists);
   if(!l){
-    c.innerHTML=h+(st.manage?"":`<div class="empty">Hier gibt es noch keine ${lab}.<br>Lege oben über „${st.bereich==="klasse"?"Klassen":"Gruppen"} verwalten“ eine an.</div>`);
+    c.innerHTML=h+(st.manage?"":`<div class="empty">Hier gibt es noch keine ${lab}.<br>Lege oben über „${st.bereich==="klasse"?"Klassen und Schüler":"Gruppen"} verwalten“ eine an.</div>`);
     wireManage(lists); return;
   }
   h+=`<div class="tabs">${[["erf","Erfassen"],["ueb","Übersicht"],["fz","Fehltage"]].map(([k,t])=>`<button class="tab" data-v="${k}" aria-pressed="${st.view===k}">${t}</button>`).join("")}</div><div id="body"></div>`;
@@ -680,9 +696,10 @@ function manageHtml(lists){
     ${lists.map(l=>`<div class="gm-row" data-g="${l.id}"><span class="nm">${esc(l.name)}</span><span class="muted">${l.mitglieder.length} ${kl?"Schüler":"Mitglieder"}</span>
       <button class="exp gm-ren" type="button" style="padding:6px 10px">Umbenennen</button><button class="del gm-del" type="button" title="${what} löschen">✕</button></div>`).join("")||`<p class="muted">Noch keine ${what}.</p>`}
     <div class="addbar"><input id="newGrp" type="text" maxlength="40" placeholder="${kl?"Neue Klasse, z. B. 7b":"Neue Gruppe, z. B. Deutsch C"}"><button class="prim" id="addGrp" type="button">Anlegen</button></div>
-    <div class="nhint">Nach dem Anlegen kannst du gleich alle Namen auf einmal eingeben.</div></div>`;
+    <div class="nhint">Nach dem Anlegen wählst du gleich die Mitglieder aus.</div></div>`;
 }
 function wireManage(lists){
+  const svl=$("svLink"); if(svl){ svl.onclick=()=>goSchueler(st.listId[who.stufe+"|klasse"]); return; }
   $("manageBtn").onclick=()=>{ st.manage=!st.manage; renderContent(); if(st.manage&&$("newGrp")) $("newGrp").focus(); };
   if(!st.manage) return;
   const kl=st.bereich==="klasse", what=kl?"Klasse":"Gruppe";
@@ -692,7 +709,7 @@ function wireManage(lists){
     const l={id:uid("l"),name,stufe:who.stufe,bereich:st.bereich,mitglieder:[]};
     db.listen.push(l); save();
     st.listId[who.stufe+"|"+st.bereich]=l.id; st.manage=false; st.view="erf"; st.edit=false;
-    renderContent(); toast(`${what} ${name} angelegt`); bulkDialog(l);
+    renderContent(); toast(`${what} ${name} angelegt`); memberPicker(l);
   };
   $("addGrp").onclick=add; inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); add(); } };
   document.querySelectorAll(".gm-row").forEach(row=>{
@@ -732,7 +749,7 @@ function analyseBulk(l,text){
     if(seen.has(key)){ Object.assign(r,{st:"skip",chip:"doppelt",txt:"Steht schon weiter oben in der Liste."}); out.push(r); return; }
     seen.add(key);
     const lv=vn.toLowerCase(), ln=nk.toLowerCase();
-    const cand=db.personen.filter(p=>p.stufe===l.stufe&&p.vn.toLowerCase()===lv&&(!ln||p.nk.toLowerCase().startsWith(ln)||ln.startsWith(p.nk.toLowerCase())));
+    const cand=db.personen.filter(p=>aktiv(p)&&p.stufe===l.stufe&&p.vn.toLowerCase()===lv&&(!ln||p.nk.toLowerCase().startsWith(ln)||ln.startsWith(p.nk.toLowerCase())));
     const exact=cand.filter(p=>p.nk.toLowerCase()===ln);
     const one=exact.length===1?exact[0]:(cand.length===1?cand[0]:null);
     const kz=p=>klasseOf(p.id);
@@ -746,6 +763,8 @@ function analyseBulk(l,text){
       Object.assign(r,{st:"err",chip:"nicht eindeutig",txt:`Es gibt ${cand.map(p=>`${pname(p)} (${kz(p)?kz(p).name:"–"})`).join(", ")}. Bitte die Buchstaben vom Nachnamen ergänzen.`});
     } else if(!nk){
       Object.assign(r,{st:"err",chip:"Nachname fehlt",txt:"Bitte 1–2 Buchstaben vom Nachnamen ergänzen, z. B. „"+vn+" Sc“."});
+    } else if(!fixed){
+      Object.assign(r,{st:"err",chip:"nicht gefunden",txt:"Neue Schüler bitte erst unter „Schüler“ anlegen."});
     } else {
       Object.assign(r,{st:"neu",chip:"neu anlegen",txt:cut?`Nachname auf „${nk}“ gekürzt.`:"",on:true,neu:true});
     }
@@ -753,13 +772,12 @@ function analyseBulk(l,text){
   });
   return out;
 }
-function bulkDialog(l){
+function bulkDialog(l,chooseK){
   const fixed=l.bereich==="klasse";
-  const kls=db.listen.filter(x=>x.stufe===l.stufe&&x.bereich==="klasse").sort((a,b)=>a.name.localeCompare(b.name,"de",{numeric:true}));
-  const m=openModal(`<h3>Namen eingeben – ${esc(listLabel(l))}</h3>
-    <p>Ein Name pro Zeile: Vorname und 1–2 Buchstaben vom Nachnamen, z. B. „Mia Sc“. Du kannst auch eine Liste aus Word oder Excel einfügen.${fixed?"":" Wer schon in einer Klasse ist, wird gefunden – dann reicht oft der Vorname."}</p>
+  const m=openModal(`<h3>Namen eingeben${chooseK?"":" – "+esc(listLabel(l))}</h3>
+    ${chooseK?`<div class="field" style="margin:0 0 10px"><label for="bkK">Klasse</label><select id="bkK">${klassenOf(l.stufe).map(k=>`<option value="${k.id}" ${k.id===l.id?"selected":""}>${esc(k.name)}${klTxt(k)?" · "+esc(klTxt(k)):""}</option>`).join("")}</select></div>`:""}
+    <p>Ein Name pro Zeile: Vorname und 1–2 Buchstaben vom Nachnamen, z. B. „Mia Sc“. Du kannst auch eine Liste aus Word oder Excel einfügen.${fixed?"":" Gefunden werden nur Schüler, die unter „Schüler“ angelegt sind – oft reicht der Vorname."}</p>
     <textarea id="bkText" rows="7" placeholder="Mia Sc&#10;Ben Kr&#10;Lina Wo"></textarea>
-    ${fixed?"":`<div class="field" style="margin:10px 0 0"><label for="bkKl">Neue Personen kommen in Klasse</label><select id="bkKl">${kls.map(k=>`<option value="${k.id}">${esc(k.name)}</option>`).join("")}</select></div>`}
     <div id="bkPrev"></div>
     <div class="mbtns"><button class="exp" id="bkNo">Abbrechen</button><button class="prim" id="bkOk" disabled>Übernehmen</button></div>`,"wide");
   let rows=[];
@@ -773,13 +791,13 @@ function bulkDialog(l){
     count();
   };
   ta.oninput=draw; ta.focus();
+  const ks=$("bkK"); if(ks) ks.onchange=()=>{ l=L(ks.value); st.svKf=l.id; draw(); };
   $("bkNo").onclick=()=>m.remove();
   ok.onclick=()=>{
     let n=0;
-    const target=fixed?l:L($("bkKl")&&$("bkKl").value);
     rows.filter(r=>r.on).forEach(r=>{
       let pid=r.pid;
-      if(r.neu){ pid=uid("p"); db.personen.push({id:pid,vn:r.vn,nk:r.nk,stufe:l.stufe,level:null,ausweis:false}); if(target&&!fixed&&!target.mitglieder.includes(pid)) target.mitglieder.push(pid); }
+      if(r.neu){ const nb=members(l).find(x=>(x.uk||[]).some(Boolean)); pid=uid("p"); db.personen.push({id:pid,vn:r.vn,nk:r.nk,stufe:l.stufe,level:null,ausweis:false,uk:nb?[...nb.uk]:[null,null]}); }
       if(r.move){ const old=klasseOf(pid); if(old) old.mitglieder=old.mitglieder.filter(x=>x!==pid); }
       if(!l.mitglieder.includes(pid)) l.mitglieder.push(pid);
       n++;
@@ -819,15 +837,17 @@ function renderErf(l){
   const mem=members(l), sug={};
   mem.forEach(p=>{ const s=suggestion(l,p.id,d); if(s) sug[p.id]=s; });
   const nS=Object.keys(sug).length;
-  let h=`<div class="lbar">${nS?`<button class="prim" id="allSugg">💡 ${nS} ${nS===1?"Vorschlag":"Vorschläge"} aus der Klassenliste übernehmen</button>`:""}<span class="sp"></span><button class="linkbtn" id="toggleEdit">${st.edit?"Fertig":"Mitglieder verwalten"}</button></div>`;
-  if(!mem.length) h+=`<div class="empty">Noch niemand in dieser ${l.bereich==="klasse"?"Klasse":"Gruppe"}.<br><br><button class="prim" id="bulkEmpty">Namen eingeben</button></div>`;
+  let h=`<div class="lbar">${nS?`<button class="prim" id="allSugg">💡 ${nS} ${nS===1?"Vorschlag":"Vorschläge"} aus der Klassenliste übernehmen</button>`:""}<span class="sp"></span><button class="linkbtn" id="toggleEdit">${l.bereich==="klasse"?"Schüler verwalten ›":(st.edit?"Fertig":"Mitglieder verwalten")}</button></div>`;
+  if(!mem.length) h+=`<div class="empty">Noch niemand in dieser ${l.bereich==="klasse"?"Klasse":"Gruppe"}.<br><br><button class="prim" id="bulkEmpty">${l.bereich==="klasse"?"Namen eingeben":"Schüler auswählen"}</button></div>`;
   mem.forEach(p=>h+=rowHtml(l,p,d,sug[p.id]));
-  if(st.edit) h+=`<div class="addbox"><div class="addbar" style="margin-top:0"><input id="addQ" type="text" placeholder="Einen Namen suchen oder neu anlegen …" autocomplete="off"><button class="exp" id="bulkBtn" type="button">Mehrere auf einmal</button></div><div id="addRes" class="addres"></div></div>`;
+  if(st.edit) h+=`<div class="addbox"><div class="addbar" style="margin-top:0"><button class="prim" id="pickBtn" type="button">Schüler auswählen</button><button class="exp" id="bulkBtn" type="button">Namen einfügen</button></div><div class="nhint">Mit ✕ nimmst du jemanden aus der Gruppe. Neue Schüler legst du unter „Schüler“ an.</div></div>`;
   h+=`<p class="legend"><b>Anwesenheit:</b> Anwesend · Fehlt &nbsp;|&nbsp; <b>Verspätung:</b> bei „Anwesend“ mit −/+10 Min. &nbsp;|&nbsp; <b>entschuldigt:</b> bei „Fehlt“ antippen${S.mitarbeit&&l.bereich!=="klasse"?` &nbsp;|&nbsp; <b>Mitarbeit:</b> 3 aktiv · 2 durchschnittlich · 1 wenig`:""} &nbsp;|&nbsp; <b>Name antippen:</b> Personenkarte mit Notizen${S.level?", Level und Freizeitausweis":""}</p>`;
   b.innerHTML=h;
   const again=pid=>{ renderErf(l); if(pid){ const s=b.querySelector(`.row[data-pid="${pid}"] .saved`); if(s){ s.classList.add("show"); setTimeout(()=>s.classList.remove("show"),1200); } } };
-  $("toggleEdit").onclick=()=>{ st.edit=!st.edit; renderErf(l); if(st.edit) $("addQ").focus(); };
-  [$("bulkEmpty"),$("bulkBtn")].forEach(x=>{ if(x) x.onclick=()=>bulkDialog(l); });
+  $("toggleEdit").onclick=()=>{ if(l.bereich==="klasse"){ goSchueler(l.id); return; } st.edit=!st.edit; renderErf(l); };
+  if($("bulkEmpty")) $("bulkEmpty").onclick=()=>l.bereich==="klasse"?bulkDialog(l,true):memberPicker(l);
+  if($("bulkBtn")) $("bulkBtn").onclick=()=>bulkDialog(l);
+  if($("pickBtn")) $("pickBtn").onclick=()=>memberPicker(l);
   const all=$("allSugg"); if(all) all.onclick=()=>{ Object.entries(sug).forEach(([pid,s])=>setEntry(l.id,d,pid,{a:"f",e:s.e||null,v:null,m:null})); again(); toast(`${nS} ${nS===1?"Vorschlag":"Vorschläge"} übernommen`); };
   b.querySelectorAll(".row").forEach(row=>{
     const pid=row.dataset.pid, cur=()=>entry(l.id,d,pid)||{};
@@ -850,48 +870,6 @@ function renderErf(l){
       l.mitglieder=l.mitglieder.filter(x=>x!==pid); save(); renderErf(l); toast("Entfernt");
     };
   });
-  const q=$("addQ");
-  if(q) q.oninput=()=>{
-    const r=$("addRes"), raw=q.value.trim(), s=raw.toLowerCase();
-    if(!s){ r.innerHTML=""; return; }
-    const cand=db.personen.filter(p=>p.stufe===l.stufe&&!l.mitglieder.includes(p.id)&&(l.bereich!=="klasse"||!klasseOf(p.id))&&pname(p).toLowerCase().includes(s)).sort(byName).slice(0,8);
-    r.innerHTML=cand.map(p=>`<button class="addopt" data-add="${p.id}">+ ${esc(pname(p))} <span class="kl">${klasseOf(p.id)?"Klasse "+esc(klasseOf(p.id).name):""}</span></button>`).join("")
-      +`<button class="addopt new" id="addNew">+ „${esc(raw)}“ als neue Person anlegen …</button>`;
-    r.querySelectorAll("[data-add]").forEach(bt=>bt.onclick=()=>{ l.mitglieder.push(bt.dataset.add); save(); renderErf(l); toast(`${pname(P(bt.dataset.add))} hinzugefügt`); $("addQ").focus(); });
-    $("addNew").onclick=()=>newPersonDialog(l,raw);
-  };
-}
-
-function newPersonDialog(l,raw){
-  const parts=raw.split(/\s+/), kls=db.listen.filter(x=>x.stufe===l.stufe&&x.bereich==="klasse").sort((a,b)=>a.name.localeCompare(b.name,"de",{numeric:true}));
-  const fixed=l.bereich==="klasse";
-  const m=openModal(`<h3>Neue Person anlegen</h3>
-    <p>Nur Vorname und die ersten 1–2 Buchstaben des Nachnamens, keine ausgeschriebenen Nachnamen.</p>
-    <div class="two"><div class="field"><label for="npV">Vorname</label><input id="npV" type="text" maxlength="30" value="${esc(cap(parts[0]||""))}"></div>
-      <div class="field" style="width:110px"><label for="npN">Nachname</label><input id="npN" type="text" maxlength="3" placeholder="z. B. Sc" value="${esc(cap(parts[1]||""))}"></div></div>
-    <div class="field"><label for="npK">Klasse</label><select id="npK" ${fixed?"disabled":""}>${kls.map(k=>`<option value="${k.id}" ${fixed&&k.id===l.id?"selected":""}>${esc(k.name)}</option>`).join("")}</select></div>
-    <div id="npWarn"></div>
-    <div class="mbtns"><button class="exp" id="npCancel">Abbrechen</button><button class="prim" id="npOk">Anlegen${fixed?"":" und hinzufügen"}</button></div>`);
-  const V=$("npV"), N=$("npN"), ok=$("npOk");
-  const check=()=>{
-    const v=V.value.trim().toLowerCase(), n=N.value.trim().toLowerCase();
-    const same=db.personen.find(p=>p.vn.toLowerCase()===v&&p.nk.toLowerCase()===n);
-    const similar=!same&&v?db.personen.filter(p=>p.vn.toLowerCase()===v):[];
-    $("npWarn").innerHTML= same
-      ? `<div class="err"><b>${esc(pname(same))}</b> gibt es schon (Klasse ${esc(klasseOf(same.id)?.name||"–")}). Ist das dieselbe Person? Dann bitte über die Suche hinzufügen. Wenn nicht, beim Nachnamen einen 3. Buchstaben ergänzen.</div>`
-      : similar.length ? `<div class="notice">Gleicher Vorname schon vorhanden: ${similar.map(p=>`${esc(pname(p))} (${esc(klasseOf(p.id)?.name||"–")})`).join(", ")}</div>` : "";
-    ok.disabled=!!same||!v||!n;
-  };
-  V.oninput=check; N.oninput=check; check();
-  $("npCancel").onclick=()=>m.remove();
-  ok.onclick=()=>{
-    const id=uid("p");
-    db.personen.push({id,vn:cap(V.value.trim()),nk:cap(N.value.trim()),stufe:l.stufe,level:null,ausweis:false});
-    const k=L(fixed?l.id:$("npK").value); if(k&&!k.mitglieder.includes(id)) k.mitglieder.push(id);
-    if(!fixed&&!l.mitglieder.includes(id)) l.mitglieder.push(id);
-    save(); m.remove(); renderErf(l); toast(`${pname(P(id))} angelegt`);
-  };
-  (V.value?N:V).focus();
 }
 
 /* Übersicht + Fehltage */
@@ -942,6 +920,224 @@ function renderFz(l){
   $("fzExc").onclick=()=>apply(true); $("fzUn").onclick=()=>apply(null);
 }
 
+/* ===== Schüler: zentrale Verwaltung (einzige Stelle, an der Schüler angelegt werden) ===== */
+const aktiv=p=>!!p&&!p.ab;
+const klassenOf=s=>db.listen.filter(l=>l.bereich==="klasse"&&(!s||l.stufe===s)).sort((a,b)=>a.name.localeCompare(b.name,"de",{numeric:true}));
+const klTxt=k=>k&&k.kl&&k.kl.length?k.kl.join(", "):"";
+const myKlasse=s=>who&&klassenOf(s).find(k=>(k.kl||[]).includes(who.kz));
+function klOptions(sel,ohne){
+  return (ohne?`<option value="" ${!sel?"selected":""}>– ohne Klasse –</option>`:"")+Object.entries(STUFEN).map(([s,S])=>`<optgroup label="${S.label}">${klassenOf(s).map(k=>`<option value="${k.id}" ${k.id===sel?"selected":""}>${esc(k.name)}${klTxt(k)?" · "+esc(klTxt(k)):""}</option>`).join("")}</optgroup>`).join("");
+}
+function setKlasse(pid,kid){
+  const p=P(pid), k=kid?L(kid):null;
+  db.listen.forEach(l=>{ if(l.bereich==="klasse"&&l.id!==kid) l.mitglieder=l.mitglieder.filter(x=>x!==pid); });
+  if(!k) return;
+  if(!k.mitglieder.includes(pid)) k.mitglieder.push(pid);
+  if(p.stufe!==k.stufe){   // Stufenwechsel (z. B. Basisstufe -> BPS): Gruppen der alten Stufe verlassen
+    db.listen.forEach(l=>{ if(l.bereich!=="klasse"&&l.stufe!==k.stufe) l.mitglieder=l.mitglieder.filter(x=>x!==pid); });
+    p.stufe=k.stufe;
+  }
+}
+function goSchueler(kf,tab){ st.bereich="schueler"; st.svTab=tab||"sus"; st.svKf=kf||"all"; st.svQ=""; st.edit=false; st.manage=false; render(); }
+
+function renderSchueler(){
+  const c=$("content"), s=who.stufe, kls=klassenOf(s);
+  if(!["all","none"].includes(st.svKf)&&!kls.some(k=>k.id===st.svKf)) st.svKf="all";
+  let h=`<div class="tabs">${[["sus","Schüler"],["kl","Klassen"]].map(([v,t])=>`<button class="tab" data-sv="${v}" aria-pressed="${st.svTab===v}">${t}</button>`).join("")}</div>`;
+  if(st.svTab==="kl"){ c.innerHTML=h+klassenHtml(kls); wireSvTabs(c); wireKlassen(kls); return; }
+  const alle=db.personen.filter(p=>p.stufe===s);
+  const ab=alle.filter(p=>!aktiv(p)), akt=alle.filter(aktiv);
+  h+=`<div class="controls">
+    <div class="grp" style="flex:1 1 220px"><span class="grp-label">Suchen</span><input type="text" id="svQ" placeholder="Name …" value="${esc(st.svQ)}" autocomplete="off"></div>
+    <div class="grp"><span class="grp-label">Neu</span><div class="bands"><button class="prim" id="svNew">+ Schüler anlegen</button><button class="exp" id="svBulk">Mehrere auf einmal</button></div></div></div>
+    <div class="bands" style="margin:-4px 0 14px">${[["all","Alle"],...kls.map(k=>[k.id,k.name]),["none","ohne Klasse"]].map(([v,t])=>`<button class="band-btn" data-kf="${v}" aria-pressed="${st.svKf===v}">${esc(t)}</button>`).join("")}</div>
+    <div id="svList"></div>`;
+  if(ab.length) h+=`<p style="margin-top:14px"><button class="linkbtn" id="svAbBtn">${st.svAb?"Abgemeldete ausblenden":`Abgemeldete anzeigen (${ab.length})`}</button></p>`;
+  if(st.svAb&&ab.length) h+=`<div class="sec"><div class="sech"><h3>Abgemeldet</h3></div>${ab.sort(byName).map(p=>`<div class="frow"><b>${esc(pname(p))}</b><span class="muted">abgemeldet am ${formatDE(p.ab)}</span><span class="sp" style="flex:1"></span><button class="linkbtn" data-wieder="${p.id}">wieder anmelden</button></div>`).join("")}</div>`;
+  c.innerHTML=h; wireSvTabs(c);
+  const drawList=()=>{
+    const q=st.svQ.trim().toLowerCase();
+    let gruppen=[...kls.map(k=>({k,ps:members(k).filter(aktiv)})),{k:null,ps:akt.filter(p=>!klasseOf(p.id)).sort(byName)}];
+    if(st.svKf==="none") gruppen=gruppen.filter(g=>!g.k); else if(st.svKf!=="all") gruppen=gruppen.filter(g=>g.k&&g.k.id===st.svKf);
+    if(q) gruppen=gruppen.map(g=>({...g,ps:g.ps.filter(p=>pname(p).toLowerCase().includes(q))}));
+    gruppen=gruppen.filter(g=>g.ps.length||(g.k&&!q&&st.svKf===g.k.id));
+    $("svList").innerHTML=gruppen.map(({k,ps})=>`<div class="sec"><div class="sech"><h3>${k?`Klasse ${esc(k.name)}`:"Ohne Klasse"} (${ps.length})</h3>${k?`<span class="muted" style="font-size:.8rem">Klassenlehrkraft: ${esc(klTxt(k)||"–")}</span>`:""}</div>
+      ${ps.map(p=>`<button class="svrow" data-ed="${p.id}"><b>${esc(pname(p))}</b>${badges(p)}${(p.uk||[]).some(id=>L(id))?`<span class="svuk" title="Unterstützerklassen">Unterstützer: ${(p.uk||[]).map(L).filter(Boolean).map(u=>esc(u.name)).join(", ")}</span>`:""}<span class="svgo">ändern ›</span></button>`).join("")||`<div class="empty" style="padding:14px">Noch keine Schüler in dieser Klasse. <button class="linkbtn" data-bulkk="${k?k.id:""}">Namen eingeben</button></div>`}</div>`).join("")
+      ||`<div class="empty">Niemand gefunden.</div>`;
+    $("svList").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>studentDialog(b.dataset.ed));
+    $("svList").querySelectorAll("[data-bulkk]").forEach(b=>b.onclick=()=>bulkDialog(L(b.dataset.bulkk)||kls[0],true));
+  };
+  drawList();
+  $("svQ").oninput=e=>{ st.svQ=e.target.value; drawList(); };
+  c.querySelectorAll("[data-kf]").forEach(b=>b.onclick=()=>{ st.svKf=b.dataset.kf; renderSchueler(); });
+  $("svNew").onclick=()=>studentDialog(null, L(st.svKf)?st.svKf:(myKlasse(s)?.id||kls[0]?.id));
+  $("svBulk").onclick=()=>{ if(!kls.length){ toast("Bitte zuerst unter „Klassen“ eine Klasse anlegen"); return; } bulkDialog(L(st.svKf)||myKlasse(s)||kls[0],true); };
+  const abb=$("svAbBtn"); if(abb) abb.onclick=()=>{ st.svAb=!st.svAb; renderSchueler(); };
+  c.querySelectorAll("[data-wieder]").forEach(b=>b.onclick=()=>{ const p=P(b.dataset.wieder); delete p.ab; save(); renderSchueler(); toast(`${pname(p)} ist wieder angemeldet – bitte eine Klasse zuordnen`); studentDialog(p.id); });
+}
+function wireSvTabs(c){ c.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{ st.svTab=b.dataset.sv; renderSchueler(); }); }
+
+/* Schüler anlegen oder ändern */
+function studentDialog(pid,presetK){
+  const neu=!pid, p=neu?{vn:"",nk:"",stufe:who.stufe,level:null,ausweis:false,uk:[null,null]}:P(pid);
+  const kl0=neu?(presetK||""):(klasseOf(pid)?.id||"");
+  const ukOpt=(sel)=>`<option value="">–</option>`+klOptions(sel,false);
+  const m=openModal(`<h3>${neu?"Schüler anlegen":esc(pname(p))+" ändern"}</h3>
+    ${neu?`<p>Nur Vorname und die ersten 1–2 Buchstaben des Nachnamens.</p>`:""}
+    <div class="two"><div class="field"><label for="sdV">Vorname</label><input id="sdV" type="text" maxlength="30" value="${esc(p.vn)}"></div>
+      <div class="field" style="width:110px"><label for="sdN">Nachname</label><input id="sdN" type="text" maxlength="3" placeholder="z. B. Sc" value="${esc(p.nk)}"></div></div>
+    <div class="field"><label for="sdK">Klasse (mit Klassenlehrkraft)</label><select id="sdK">${klOptions(kl0,true)}</select><div class="nhint" id="sdKh"></div></div>
+    <div class="two"><div class="field"><label for="sdU1">1. Unterstützerklasse</label><select id="sdU1">${ukOpt((p.uk||[])[0])}</select></div>
+      <div class="field" style="flex:1"><label for="sdU2">2. Unterstützerklasse</label><select id="sdU2">${ukOpt((p.uk||[])[1])}</select></div></div>
+    <div id="sdBps" class="pc-line" style="gap:22px;align-items:flex-start;margin-bottom:12px">
+      <div class="grp"><span class="grp-label">Level</span><div class="seg" id="sdLv">${[1,2,3,4].map(n=>`<button class="opt" type="button" data-lv="${n}" aria-pressed="${p.level===n}">${n}</button>`).join("")}</div></div>
+      <div class="grp"><span class="grp-label">Freizeitausweis</span><label class="ck"><input type="checkbox" id="sdAw" ${p.ausweis?"checked":""}> 🎫 hat Ausweis</label></div></div>
+    <div id="sdWarn"></div>
+    <div class="mbtns">${neu?"":`<button class="exp" id="sdAb" style="margin-right:auto;color:#a3271f">Abmelden …</button>`}<button class="exp" id="sdNo">Abbrechen</button><button class="prim" id="sdOk">${neu?"Anlegen":"Speichern"}</button></div>`,"wide");
+  let lv=p.level;
+  const V=$("sdV"), N=$("sdN"), K=$("sdK"), ok=$("sdOk");
+  const ukVorschlag=()=>{ const k=L(K.value), nb=k&&members(k).find(x=>x.id!==pid&&(x.uk||[]).some(Boolean)); return nb?nb.uk:null; };
+  const upd=()=>{
+    const k=L(K.value), stf=k?k.stufe:p.stufe;
+    $("sdBps").classList.toggle("hidden",!STUFEN[stf].level);
+    const wechsel=!neu&&k&&k.stufe!==p.stufe;
+    $("sdKh").textContent=k?(klTxt(k)?`Klassenlehrkraft: ${klTxt(k)}`:"Für diese Klasse ist noch keine Klassenlehrkraft eingetragen.")+(wechsel?` · Wechsel in die ${STUFEN[k.stufe].label}: alte Gruppen werden verlassen.`:""):"";
+    const v=V.value.trim().toLowerCase(), n=N.value.trim().toLowerCase();
+    const same=db.personen.find(x=>x.id!==pid&&aktiv(x)&&x.vn.toLowerCase()===v&&x.nk.toLowerCase()===n);
+    const similar=!same&&v&&neu?db.personen.filter(x=>aktiv(x)&&x.vn.toLowerCase()===v):[];
+    $("sdWarn").innerHTML= same
+      ? `<div class="err"><b>${esc(pname(same))}</b> gibt es schon (Klasse ${esc(klasseOf(same.id)?.name||"–")}). Ist es eine andere Person, beim Nachnamen einen 3. Buchstaben ergänzen.</div>`
+      : similar.length?`<div class="notice">Gleicher Vorname schon vorhanden: ${similar.map(x=>`${esc(pname(x))} (${esc(klasseOf(x.id)?.name||"–")})`).join(", ")}</div>`:"";
+    ok.disabled=!!same||!v||!n;
+  };
+  K.onchange=()=>{ if(neu&&!$("sdU1").value&&!$("sdU2").value){ const u=ukVorschlag(); if(u){ $("sdU1").value=u[0]||""; $("sdU2").value=u[1]||""; } } upd(); };
+  V.oninput=upd; N.oninput=upd; K.onchange(); upd();
+  m.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.lv; lv=lv===n?null:n; m.querySelectorAll("[data-lv]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.lv===lv)); });
+  $("sdNo").onclick=()=>m.remove();
+  const store=()=>{
+    const t=neu?{id:uid("p"),stufe:p.stufe}:p;
+    t.vn=cap(V.value.trim()); t.nk=cap(N.value.trim().toLowerCase());
+    t.uk=[$("sdU1").value||null,$("sdU2").value||null];
+    if(neu) db.personen.push(t);
+    setKlasse(t.id,K.value||null);
+    if(STUFEN[t.stufe].level){ t.level=lv||null; t.ausweis=$("sdAw").checked; } else { t.level=t.level||null; t.ausweis=!!t.ausweis; }
+    save(); return t;
+  };
+  ok.onclick=()=>{ const t=store(); m.remove(); renderContent(); if(st.cardPid) renderCard(); toast(neu?`${pname(t)} angelegt`:"Gespeichert"); };
+  (neu?V:ok).focus();
+  const abB=$("sdAb"); if(abB) abB.onclick=async()=>{
+    const ok2=await askConfirm(`${pname(p)} abmelden?`,`Zum Beispiel wenn ${esc(p.vn)} die Schule verlässt. ${esc(p.vn)} verschwindet aus der Klasse und allen Gruppen. Bisherige Fehltage bleiben gespeichert, unter „Abgemeldete“ kann man ${esc(p.vn)} wieder anmelden.`,"Abmelden");
+    if(!ok2) return;
+    db.listen.forEach(l=>{ l.mitglieder=l.mitglieder.filter(x=>x!==p.id); });
+    p.ab=todayStr(); save(); m.remove(); if(st.cardPid===p.id){ const b=$("cardBack"); if(b) b.remove(); st.cardPid=null; } renderContent(); toast(`${pname(p)} abgemeldet`);
+  };
+}
+
+/* Klassen mit Klassenlehrkraft */
+function klassenHtml(kls){
+  return `<div class="panel"><div style="font-weight:700;margin-bottom:4px">${STUFEN[who.stufe].label} – Klassen</div>
+    ${kls.map(l=>`<div class="gm-row" data-g="${l.id}"><span class="nm">${esc(l.name)}</span><span class="muted">${l.mitglieder.length} Schüler</span>
+      <button class="exp gm-kl" type="button" style="padding:6px 10px" title="Klassenlehrkraft ändern">👤 ${esc(klTxt(l)||"Klassenlehrkraft")}</button>
+      <button class="exp gm-ren" type="button" style="padding:6px 10px">Umbenennen</button><button class="del gm-del" type="button" title="Klasse löschen">✕</button></div>`).join("")||`<p class="muted">Noch keine Klasse.</p>`}
+    <div class="addbar"><input id="newGrp" type="text" maxlength="40" placeholder="Neue Klasse, z. B. 7b"><select id="newKl" aria-label="Klassenlehrkraft" style="width:auto"><option value="">Klassenlehrkraft …</option>${KUERZEL.map(k=>`<option ${k===who.kz?"":""}>${k}</option>`).join("")}</select><button class="prim" id="addGrp" type="button">Anlegen</button></div>
+    <div class="nhint">Nach dem Anlegen kannst du gleich alle Namen der Klasse auf einmal eingeben.</div></div>`;
+}
+function wireKlassen(kls){
+  const inp=$("newGrp"), add=()=>{
+    const name=inp.value.trim(); if(!name) return;
+    if(kls.some(x=>x.name.toLowerCase()===name.toLowerCase())){ toast(`„${name}“ gibt es schon`); return; }
+    const kz=$("newKl").value, l={id:uid("l"),name,stufe:who.stufe,bereich:"klasse",mitglieder:[],kl:kz?[kz]:[]};
+    db.listen.push(l); save(); toast(`Klasse ${name} angelegt`);
+    st.svTab="sus"; st.svKf=l.id; renderSchueler(); bulkDialog(l,true);
+  };
+  $("addGrp").onclick=add; inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); add(); } };
+  document.querySelectorAll(".gm-row").forEach(row=>{
+    const l=L(row.dataset.g);
+    row.querySelector(".gm-kl").onclick=()=>{
+      const m=openModal(`<h3>Klassenlehrkraft ${esc(l.name)}</h3><p>Eine oder zwei Lehrkräfte ankreuzen.</p>
+        <div class="chips" style="margin-bottom:10px">${[...new Set([...KUERZEL,...(l.kl||[])])].map(k=>`<label class="ck pchip"><input type="checkbox" value="${esc(k)}" ${(l.kl||[]).includes(k)?"checked":""}> ${esc(k)}</label>`).join("")}</div>
+        <div class="mbtns"><button class="exp" id="klNo">Abbrechen</button><button class="prim" id="klOk">Speichern</button></div>`);
+      $("klNo").onclick=()=>m.remove();
+      $("klOk").onclick=()=>{ l.kl=[...m.querySelectorAll("input:checked")].map(x=>x.value); save(); m.remove(); renderSchueler(); toast("Klassenlehrkraft gespeichert"); };
+    };
+    row.querySelector(".gm-ren").onclick=()=>{
+      const m=openModal(`<h3>Klasse umbenennen</h3><div class="field"><label for="rnIn">Name</label><input id="rnIn" type="text" maxlength="40" value="${esc(l.name)}"></div>
+        <div class="mbtns"><button class="exp" id="rnNo">Abbrechen</button><button class="prim" id="rnOk">Speichern</button></div>`);
+      const i=$("rnIn"); i.focus(); i.select();
+      const ok=()=>{ const v=i.value.trim(); if(!v) return; l.name=v; save(); m.remove(); renderSchueler(); toast("Umbenannt"); };
+      $("rnOk").onclick=ok; i.onkeydown=e=>{ if(e.key==="Enter") ok(); }; $("rnNo").onclick=()=>m.remove();
+    };
+    row.querySelector(".gm-del").onclick=async()=>{
+      const ok=await askConfirm(`Klasse ${l.name} löschen?`,`Die ${l.mitglieder.length} Schüler:innen bleiben angemeldet (unter „ohne Klasse“) und in ihren Gruppen. Die Anwesenheits-Einträge dieser Klasse werden gelöscht.`,"Löschen");
+      if(!ok) return;
+      db.listen=db.listen.filter(x=>x.id!==l.id);
+      Object.keys(db.eintraege).forEach(k=>{ if(k.startsWith(l.id+"|")) delete db.eintraege[k]; });
+      save(); renderSchueler(); toast("Gelöscht");
+    };
+  });
+}
+
+/* Gruppen (Förderband, AG …): Mitglieder nur aus angelegten Schülern auswählen */
+function memberPicker(l){
+  const kls=klassenOf(l.stufe); let kf=kls[0]?.id||"";
+  const m=openModal(`<h3>Wer ist in „${esc(l.name)}“?</h3>
+    <p>Antippen = dabei. Hier stehen nur Schüler, die unter „Schüler“ angelegt sind.</p>
+    <input type="text" id="mpQ" placeholder="Name suchen …" autocomplete="off" style="width:100%">
+    <div class="bands" id="mpK" style="margin:10px 0 4px"></div><div id="mpL"></div>
+    <div class="mbtns"><button class="prim" id="mpOk">Fertig</button></div>`,"wide");
+  const draw=()=>{
+    const q=$("mpQ").value.trim().toLowerCase(), k=L(kf);
+    $("mpK").innerHTML=kls.map(x=>`<button class="band-btn" data-k="${x.id}" aria-pressed="${!q&&x.id===kf}">${esc(x.name)} <small style="opacity:.7">${x.mitglieder.filter(y=>l.mitglieder.includes(y)).length}/${x.mitglieder.length}</small></button>`).join("");
+    const ps=q?db.personen.filter(p=>aktiv(p)&&p.stufe===l.stufe&&pname(p).toLowerCase().includes(q)).sort(byName):(k?members(k).filter(aktiv):[]);
+    const alleDrin=ps.length&&ps.every(p=>l.mitglieder.includes(p.id));
+    $("mpL").innerHTML=(!q&&k&&ps.length?`<p style="margin:4px 0"><button class="linkbtn" id="mpAll">${alleDrin?`Alle aus ${esc(k.name)} herausnehmen`:`Ganze Klasse ${esc(k.name)} hinzufügen`}</button></p>`:"")
+      +(ps.map(p=>`<label class="bk-row"><input type="checkbox" data-p="${p.id}" ${l.mitglieder.includes(p.id)?"checked":""}><b>${esc(pname(p))}</b>${q?`<span class="kl">${esc(klasseOf(p.id)?.name||"ohne Klasse")}</span>`:""}</label>`).join("")||`<p class="muted">Niemand gefunden. Neue Schüler legst du unter „Schüler“ an.</p>`);
+    $("mpK").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ kf=b.dataset.k; $("mpQ").value=""; draw(); });
+    $("mpL").querySelectorAll("[data-p]").forEach(x=>x.onchange=()=>{ const id=x.dataset.p;
+      if(x.checked){ if(!l.mitglieder.includes(id)) l.mitglieder.push(id); } else l.mitglieder=l.mitglieder.filter(y=>y!==id);
+      save(); draw(); });
+    const all=$("mpAll"); if(all) all.onclick=()=>{ const ids=ps.map(p=>p.id);
+      l.mitglieder=alleDrin?l.mitglieder.filter(y=>!ids.includes(y)):[...new Set([...l.mitglieder,...ids])]; save(); draw(); };
+  };
+  $("mpQ").oninput=draw; draw();
+  const fertig=()=>{ m.remove(); renderContent(); };
+  $("mpOk").onclick=fertig; m.onclick=e=>{ if(e.target===m) fertig(); };
+}
+
+/* ===== Pädagogische Station (für beide Stufen gemeinsam) ===== */
+function psDaten(d){
+  const jetzt=Object.keys(db.ampel).filter(x=>x.startsWith(d+"|")).map(x=>({p:P(x.split("|")[1]),a:db.ampel[x]}))
+    .filter(x=>aktiv(x.p)&&x.a.s===1&&!fehltInKlasse(x.p.id,d))
+    .map(x=>{ const lg=db.alog.filter(g=>g.pid===x.p.id&&g.d===d&&g.nach===1&&g.von!==1).pop(); return {...x,seit:lg?lg.t:null,wer:lg?lg.wer:""}; })
+    .sort((a,b)=>(a.seit||"").localeCompare(b.seit||""));
+  const ids=new Set(jetzt.map(x=>x.p.id));
+  const zurueck=[...new Set(db.alog.filter(g=>g.d===d&&g.nach===1).map(g=>g.pid))].filter(id=>!ids.has(id)).map(P).filter(aktiv).sort(byName);
+  return {jetzt,zurueck};
+}
+function psRowHtml({p,seit,wer}){
+  const k=klasseOf(p.id);
+  return `<div class="frow"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0">${esc(k?k.name:"")}${k&&k.stufe!==who.stufe?" · "+STUFEN[k.stufe].label:""}</span>${badges(p)}
+    <span class="muted" style="margin-left:auto;font-size:.8rem">${seit?`seit ${timeOf(seit)} Uhr`:""}${wer?` · ${esc(wer)}`:""}${k&&klTxt(k)?` · KL ${esc(klTxt(k))}`:""}</span></div>`;
+}
+function renderPS(){
+  const b=$("body"), d=todayStr(), {jetzt,zurueck}=psDaten(d);
+  let h=`<p class="muted" style="margin:0 0 10px">Alle, die heute auf „PS“ stehen – aus allen Klassen der Basisstufe und der Berufspraxisstufe. Verschoben wird auf der Ampel der eigenen Klasse.</p>`;
+  h+=`<div class="sec"><div class="sech"><h3>⛈️ Gerade in der Pädagogischen Station (${jetzt.length})</h3></div>${jetzt.map(psRowHtml).join("")||`<div class="empty" style="padding:14px">Gerade ist niemand in der Pädagogischen Station.</div>`}</div>`;
+  if(zurueck.length) h+=`<div class="sec"><div class="sech"><h3>Heute schon wieder zurück (${zurueck.length})</h3></div><div class="chips">${zurueck.map(p=>`<button class="pchip" data-open="${p.id}">${esc(pname(p))} <span class="kl">${esc(klasseOf(p.id)?.name||"")}</span> ${pill(aOf(d,p.id).s)}</button>`).join("")}</div></div>`;
+  b.innerHTML=h;
+}
+function renderAnzeigePS(root,isPip){
+  const d=todayStr(), {jetzt}=psDaten(d);
+  root.innerHTML=`<div class="anz"><div class="anz-top"><b>Pädagogische Station</b><span class="muted">${wt(d)} ${shortDE(d)}</span>
+    ${isPip?"":`<span class="anz-tools"><button data-t="voll">⛶<span> Vollbild</span></button>${PIP_OK?`<button data-t="mini">⧉<span> Mini-Fenster</span></button>`:""}</span>`}</div>
+    <div class="ps-anz">${jetzt.map(({p,seit})=>`<div class="ps-a"><b>${esc(p.vn)} ${esc(p.nk)}</b><span>${esc(klasseOf(p.id)?.name||"")}</span><small>${seit?"seit "+timeOf(seit):""}</small></div>`).join("")||`<div class="ps-leer">Gerade ist niemand hier.</div>`}</div></div>`;
+  if(isPip) return;
+  root.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.t==="voll"){ if(document.fullscreenElement) document.exitFullscreen(); else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); }
+    if(b.dataset.t==="mini") openPip("PS");
+  });
+}
+
 /* ===== Personenkarte ===== */
 function openCard(pid){
   const old=$("cardBack"); if(old) old.remove();
@@ -956,7 +1152,7 @@ function renderCard(){
   const p=P(st.cardPid); if(!p){ closeCard(); return; }
   const S=STUFEN[p.stufe], kl=klasseOf(p.id), kolleg=who.rolle==="kollegium", d=st.datum, ban=hasBan(p.id);
   const lists=db.listen.filter(l=>l.mitglieder.includes(p.id)).sort((a,b)=>(b.bereich==="klasse")-(a.bereich==="klasse")||a.name.localeCompare(b.name,"de"));
-  let h=`<div class="pc-head"><div><h3>${esc(pname(p))}</h3><div class="pc-sub">${S.label} · Klasse ${esc(kl?kl.name:"–")}</div></div><button class="x" id="cardX" aria-label="Schließen">✕</button></div><div class="pc-body">`;
+  let h=`<div class="pc-head"><div><h3>${esc(pname(p))}</h3><div class="pc-sub">${S.label} · Klasse ${esc(kl?kl.name:"–")}${kl&&klTxt(kl)?" · Klassenlehrkraft "+esc(klTxt(kl)):""}${kolleg?` · <button class="linkbtn" id="cardEdit" style="padding:0;font-size:inherit">Daten ändern</button>`:""}</div></div><button class="x" id="cardX" aria-label="Schließen">✕</button></div><div class="pc-body">`;
   if(S.level||S.ausweis){
     h+=`<div class="pc-sec pc-line" style="gap:22px;align-items:flex-start">`;
     if(S.level) h+=`<div class="grp"><span class="grp-label">Level</span>${kolleg
@@ -996,6 +1192,7 @@ function renderCard(){
   const box=$("pcard"); const sc=box.scrollTop; box.innerHTML=h; box.scrollTop=sc;
 
   $("cardX").onclick=closeCard;
+  const ce=$("cardEdit"); if(ce) ce.onclick=()=>studentDialog(p.id);
   box.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.lv; p.level=p.level===n?null:n; save(); renderCard(); toast(p.level?`Level ${p.level} gespeichert`:"Level entfernt"); });
   const aw=$("awBtn"); if(aw) aw.onclick=()=>{ p.ausweis=!p.ausweis; save(); renderCard(); toast(p.ausweis?"Freizeitausweis eingetragen":"Freizeitausweis entfernt"); };
   const txt=$("nText"), kat=$("nKat"), ogs=$("nOgs"), sv=$("nSave");
@@ -1059,18 +1256,19 @@ function renderAmpel(){
   const c=$("content");
   const kls=db.listen.filter(l=>l.stufe===who.stufe&&l.bereich==="klasse").sort((a,b)=>a.name.localeCompare(b.name,"de",{numeric:true}));
   const key=who.stufe+"|ampel";
-  let lid=st.listId[key]; if(!kls.some(l=>l.id===lid)) lid=kls[0]&&kls[0].id; st.listId[key]=lid;
-  const k=lid?L(lid):null;
-  let h=`<div class="controls"><div class="grp" style="flex:1 1 200px"><span class="grp-label">Klasse</span><div class="bands">${kls.map(x=>`<button class="band-btn" data-l="${x.id}" aria-pressed="${x.id===lid}">${esc(x.name)}</button>`).join("")}</div></div>
-    ${k?`<div class="grp"><span class="grp-label">Für den Bildschirm</span><div class="bands"><button class="exp" id="anzBtn">📺 Anzeige öffnen</button>${PIP_OK?`<button class="exp" id="pipBtn">⧉ Mini-Fenster</button>`:""}</div></div>`:""}</div>`;
-  if(!k){ c.innerHTML=h+`<div class="empty">In dieser Stufe gibt es noch keine Klasse.</div>`; return; }
-  h+=`<div class="tabs">${[["amp","Ampel"],["tag","Tagesübersicht"],["uk","Unterstützerklassen"]].map(([v,t])=>`<button class="tab" data-v="${v}" aria-pressed="${st.aView===v}">${t}</button>`).join("")}</div><div id="body"></div>`;
+  let lid=st.listId[key]; if(lid!=="PS"&&!kls.some(l=>l.id===lid)) lid=myKlasse(who.stufe)?.id||(kls[0]&&kls[0].id); st.listId[key]=lid;
+  const isPS=lid==="PS", k=isPS?null:(lid?L(lid):null), nPS=psDaten(todayStr()).jetzt.length;
+  let h=`<div class="controls"><div class="grp" style="flex:1 1 200px"><span class="grp-label">Klasse</span><div class="bands">${kls.map(x=>`<button class="band-btn" data-l="${x.id}" aria-pressed="${x.id===lid}">${esc(x.name)}</button>`).join("")}<button class="band-btn ps-btn" data-l="PS" aria-pressed="${isPS}">⛈️ Päd. Station${nPS?` (${nPS})`:""}</button></div></div>
+    ${k||isPS?`<div class="grp"><span class="grp-label">Für den Bildschirm</span><div class="bands"><button class="exp" id="anzBtn">📺 Anzeige öffnen</button>${PIP_OK?`<button class="exp" id="pipBtn">⧉ Mini-Fenster</button>`:""}</div></div>`:""}</div>`;
+  if(!k&&!isPS){ c.innerHTML=h+`<div class="empty">In dieser Stufe gibt es noch keine Klasse.</div>`; c.querySelectorAll(".band-btn").forEach(b=>b.onclick=()=>{ st.listId[key]=b.dataset.l; renderContent(); }); return; }
+  if(isPS) h+=`<div id="body"></div>`; else h+=`<div class="tabs">${[["amp","Ampel"],["tag","Tagesübersicht"],["uk","Unterstützerklassen"]].map(([v,t])=>`<button class="tab" data-v="${v}" aria-pressed="${st.aView===v}">${t}</button>`).join("")}</div><div id="body"></div>`;
   c.innerHTML=h;
+  const anzId=isPS?"PS":k.id;
   c.querySelectorAll(".band-btn").forEach(b=>b.onclick=()=>{ st.listId[key]=b.dataset.l; st.aSel=null; renderContent(); });
   c.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ st.aView=b.dataset.v; st.aSel=null; renderContent(); });
-  $("anzBtn").onclick=()=>{ const w=window.open(location.pathname+location.search+"#anzeige="+k.id,"anz_"+k.id,"popup,width=1100,height=760"); if(!w) toast("Bitte Pop-ups für diese Seite erlauben"); };
-  if($("pipBtn")) $("pipBtn").onclick=()=>openPip(k.id);
-  if(st.aView==="amp") renderAmpelCtl(k); else if(st.aView==="tag") renderTag(k); else renderUk(k);
+  $("anzBtn").onclick=()=>{ const w=window.open(location.pathname+location.search+"#anzeige="+anzId,"anz_"+anzId,"popup,width=1100,height=760"); if(!w) toast("Bitte Pop-ups für diese Seite erlauben"); };
+  if($("pipBtn")) $("pipBtn").onclick=()=>openPip(anzId);
+  if(isPS) renderPS(); else if(st.aView==="amp") renderAmpelCtl(k); else if(st.aView==="tag") renderTag(k); else renderUk(k);
 }
 function renderAmpelCtl(k){
   const b=$("body"), d=todayStr(), {fehlt}=ampelDaten(k,d);
@@ -1219,6 +1417,7 @@ function renderUk(k){
 /* Anzeige für den Bildschirm in der Klasse */
 let pipWin=null, pipLid=null;
 function renderAnzeige(lid,root,isPip){
+  if(lid==="PS"){ renderAnzeigePS(root,isPip); return; }
   const k=L(lid), d=todayStr();
   if(!k){ root.innerHTML=`<div class="anz"><p>Diese Klasse gibt es nicht (mehr).</p></div>`; return; }
   root.innerHTML=`<div class="anz"><div class="anz-top"><b>${esc(k.name)}</b><span class="muted">${wt(d)} ${shortDE(d)}</span>
