@@ -261,6 +261,11 @@
   .svrow .svuk{color:var(--ink-soft);font-size:.78rem}
   .svrow .svgo{margin-left:auto;color:var(--accent);font-size:.82rem;font-weight:600}
   .band-btn.ps-btn{border-color:#e3a59e}
+  .frow .ps-back{padding:6px 10px;font-size:.82rem}
+  .ps-stufen{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 4px}
+  .ps-st{display:flex;align-items:center;gap:8px;border:1px solid rgba(0,0,0,.1);border-radius:10px;padding:10px 12px;font-weight:700;font-size:.9rem;color:var(--ink);text-align:left}
+  .ps-st.gruen{background:#e0f1e5} .ps-st.gelb{background:#fbf1c9}
+  .ps-st:hover{filter:brightness(.96)}
   .band-btn.ps-btn[aria-pressed="true"]{background:#b23a2e;border-color:#b23a2e;color:#fff}
   .ps-anz{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:clamp(6px,1.2vw,14px);background:#f6d6d2;border-radius:14px;padding:clamp(8px,1.6vw,20px)}
   .ps-a{background:#fff;border-radius:12px;padding:.4em .9em;display:flex;flex-direction:column;font-size:clamp(1rem,2.4vw,2rem);box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -339,7 +344,7 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_5", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_6", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
@@ -1114,17 +1119,31 @@ function psDaten(d){
   const zurueck=[...new Set(db.alog.filter(g=>g.d===d&&g.nach===1).map(g=>g.pid))].filter(id=>!ids.has(id)).map(P).filter(aktiv).sort(byName);
   return {jetzt,zurueck};
 }
-function psRowHtml({p,seit,wer}){
+function psRowHtml({p,seit,wer},mitKnopf){
   const k=klasseOf(p.id);
   return `<div class="frow"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0">${esc(k?k.name:"")}${k&&k.stufe!==who.stufe?" · "+STUFEN[k.stufe].label:""}</span>${badges(p)}
-    <span class="muted" style="margin-left:auto;font-size:.8rem">${seit?`seit ${timeOf(seit)} Uhr`:""}${wer?` · ${esc(wer)}`:""}${k&&klTxt(k)?` · KL ${esc(klTxt(k))}`:""}</span></div>`;
+    <span class="muted" style="margin-left:auto;font-size:.8rem">${seit?`seit ${timeOf(seit)} Uhr`:""}${wer?` · ${esc(wer)}`:""}${k&&klTxt(k)?` · KL ${esc(klTxt(k))}`:""}</span>${mitKnopf&&who.rolle==="kollegium"?`<button class="exp ps-back" data-psback="${p.id}">↩ zurückschicken</button>`:""}</div>`;
 }
 function renderPS(){
   const b=$("body"), d=todayStr(), {jetzt,zurueck}=psDaten(d);
-  let h=`<p class="muted" style="margin:0 0 10px">Alle, die heute auf „PS“ stehen – aus allen Klassen der Basisstufe und der Berufspraxisstufe. Verschoben wird auf der Ampel der eigenen Klasse.</p>`;
-  h+=`<div class="sec"><div class="sech"><h3>⛈️ Gerade in der Pädagogischen Station (${jetzt.length})</h3></div>${jetzt.map(psRowHtml).join("")||`<div class="empty" style="padding:14px">Gerade ist niemand in der Pädagogischen Station.</div>`}</div>`;
+  let h=`<p class="muted" style="margin:0 0 10px">Alle, die heute auf „PS“ stehen – aus allen Klassen der Basisstufe und der Berufspraxisstufe. Mit „zurückschicken“ geht das Kind wieder in seine Klasse und steht dort auf der gewählten Stufe.</p>`;
+  h+=`<div class="sec"><div class="sech"><h3>⛈️ Gerade in der Pädagogischen Station (${jetzt.length})</h3></div>${jetzt.map(x=>psRowHtml(x,true)).join("")||`<div class="empty" style="padding:14px">Gerade ist niemand in der Pädagogischen Station.</div>`}</div>`;
   if(zurueck.length) h+=`<div class="sec"><div class="sech"><h3>Heute schon wieder zurück (${zurueck.length})</h3></div><div class="chips">${zurueck.map(p=>`<button class="pchip" data-open="${p.id}">${esc(pname(p))} <span class="kl">${esc(klasseOf(p.id)?.name||"")}</span> ${pill(aOf(d,p.id).s)}</button>`).join("")}</div></div>`;
   b.innerHTML=h;
+  b.querySelectorAll("[data-psback]").forEach(x=>x.onclick=()=>psZurueckDialog(x.dataset.psback));
+}
+function psZurueckDialog(pid){
+  const p=P(pid), d=todayStr(), a=aOf(d,pid), ziel=a.ort?L(a.ort):klasseOf(pid);
+  const wohin=ziel?(a.ort?`in die Unterstützerklasse ${esc(ziel.name)}`:`in die Klasse ${esc(ziel.name)}`):"in die Klasse";
+  const m=openModal(`<h3>${esc(p.vn)} zurückschicken</h3>
+    <p>${esc(p.vn)} geht zurück ${wohin}. Auf welcher Stufe geht es dort weiter?</p>
+    <div class="ps-stufen">${[2,3,4,5,6,7].map(s=>`<button class="ps-st ${aFarbe(s)}" data-s="${s}">${pill(s)}<span>${A_LABEL[s]||"Stufe "+s}</span></button>`).join("")}</div>
+    <div class="mbtns"><button class="exp" id="pzNo">Abbrechen</button></div>`);
+  m.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{
+    aSet(d,pid,{s:+x.dataset.s}); m.remove(); renderContent();
+    toast(`${p.vn} ist zurück${ziel?" in "+ziel.name:""} – Stufe ${x.dataset.s}`);
+  });
+  $("pzNo").onclick=()=>m.remove();
 }
 function renderAnzeigePS(root,isPip){
   const d=todayStr(), {jetzt}=psDaten(d);
