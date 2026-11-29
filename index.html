@@ -252,8 +252,8 @@
   .nhint{font-size:.74rem;color:var(--ink-soft);margin-top:6px}
 
   /* Dialoge / Personenkarte */
-  .modal-back{position:fixed;inset:0;background:rgba(22,50,58,.45);display:grid;place-items:center;z-index:300;padding:14px}
-  .modal{background:#fff;border-radius:14px;box-shadow:var(--shadow);width:100%;max-width:440px;padding:22px;max-height:calc(100vh - 28px);overflow:auto}
+  .modal-back{position:fixed;inset:0;background:rgba(22,50,58,.45);display:grid;place-items:center;z-index:300;padding:14px;overscroll-behavior:contain}
+  .modal{background:#fff;border-radius:14px;box-shadow:var(--shadow);width:100%;max-width:440px;padding:22px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .modal h3{margin:0 0 6px;font-size:1.05rem}
   .modal p{margin:0 0 14px;color:var(--ink-soft);font-size:.88rem}
   .modal select,.modal input[type=text]{width:100%}
@@ -283,7 +283,9 @@
   .legend b{color:var(--ink)}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:.85rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s;z-index:500}
   .toast.show{opacity:1}
-  @media (max-width:560px){ main{padding:12px} .date-field{margin-left:0} .pc-body{padding:12px 14px 16px} .pc-head{padding:14px} }
+  @media (max-width:560px){ main{padding:12px} .date-field{margin-left:0} .pc-body{padding:12px 14px 16px} .pc-head{padding:14px}
+    /* Personenkarte am Handy als Blatt von unten */
+    #cardBack{padding:0;place-items:end center} #cardBack .pcard{border-radius:16px 16px 0 0;max-height:92vh;max-height:92dvh} }
 
   /* Verhaltensampel */
   .ladder{display:flex;flex-direction:column;gap:3px;border-radius:12px;overflow:hidden;border:2px solid #c9d3cf;background:#fff}
@@ -422,7 +424,7 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_10", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_11", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
@@ -1766,6 +1768,16 @@ function askConfirm(title,text,okLabel){
     $("cfNo").onclick=()=>done(false); $("cfOk").onclick=()=>done(true);
   });
 }
+
+/* Solange ein Fenster (Personenkarte, Dialog) offen ist, bleibt die Seite dahinter stehen –
+   sonst scrollt am Handy der Hintergrund statt der Karte. */
+let lockY=null;
+function scrollLock(){
+  const on=!!document.querySelector(".modal-back"), b=document.body.style;
+  if(on&&lockY===null){ lockY=window.scrollY; b.position="fixed"; b.top=-lockY+"px"; b.left="0"; b.right="0"; b.width="100%"; }
+  else if(!on&&lockY!==null){ b.position=""; b.top=""; b.left=""; b.right=""; b.width=""; window.scrollTo(0,lockY); lockY=null; }
+}
+new MutationObserver(scrollLock).observe(document.body,{childList:true});
 
 /* ===== Start ===== */
 document.addEventListener("click",e=>{
