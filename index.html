@@ -241,6 +241,67 @@
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:.85rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s;z-index:500}
   .toast.show{opacity:1}
   @media (max-width:560px){ main{padding:12px} .date-field{margin-left:0} .pc-body{padding:12px 14px 16px} .pc-head{padding:14px} }
+
+  /* Verhaltensampel */
+  .ladder{display:flex;flex-direction:column;gap:3px;border-radius:12px;overflow:hidden;border:2px solid #c9d3cf;background:#fff}
+  .ar{display:flex;align-items:stretch;min-height:46px}
+  .ar.gruen{background:#e0f1e5} .ar.gelb{background:#fbf1c9} .ar.rot{background:#f6d6d2}
+  .ar-l{flex:0 0 160px;display:flex;align-items:center;gap:7px;padding:4px 10px;font-weight:700;font-size:.82rem;color:#3c4a46;border-right:1px solid rgba(0,0,0,.06)}
+  .ar-i{font-size:1.05rem;opacity:.4}
+  .ar.lab .ar-i{opacity:1}
+  .ar-n{margin-left:auto;font-size:.7rem;color:#7d8b86;font-weight:600}
+  .ar-names{flex:1;display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;align-items:center;min-width:0}
+  .ac{background:#fff;border:1px solid rgba(0,0,0,.16);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.9rem;color:var(--ink);display:inline-flex;align-items:baseline;gap:5px;box-shadow:0 1px 2px rgba(0,0,0,.06);white-space:nowrap}
+  .ac small{font-weight:600;font-size:.7em;color:var(--ink-soft)}
+  .ac.gast{border-style:dashed;border-color:#7b6aa8;background:#f6f3fc}
+  .ac.sel{outline:3px solid var(--accent);outline-offset:1px}
+  .ladder.ctl .ar{cursor:pointer}
+  .ladder.ctl .ac{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+  .ac.drag-src{opacity:.3}
+  .drag-ghost{position:fixed;left:0;top:0;z-index:600;pointer-events:none;box-shadow:0 10px 24px rgba(20,40,46,.3);margin:0}
+  body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+  .ladder.ctl .ar.drop{box-shadow:inset 0 0 0 3px var(--accent);filter:brightness(.97)}
+  .ladder.ctl .ar:hover{filter:brightness(.98)}
+  .aweg{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--ink-soft)}
+  .aw-i{background:#fff;border:1px dashed #b9c6c2;border-radius:999px;padding:4px 10px;color:var(--ink);font-weight:600}
+  .aw-i .linkbtn{font-size:.78rem;padding:0 0 0 4px}
+  .apill{display:inline-block;min-width:26px;text-align:center;border-radius:7px;padding:1px 6px;font-weight:700;font-size:.82rem}
+  .apill.gruen{background:#e0f1e5;color:#25683b} .apill.gelb{background:#fbf1c9;color:#7a5a12} .apill.rot{background:#f6d6d2;color:#a3271f}
+  .krone{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;filter:grayscale(1);opacity:.45}
+  .krone[aria-pressed=true]{filter:none;opacity:1;border-color:#e3c55a;background:#fff7e6}
+  .ukbtns{display:flex;gap:10px;flex-wrap:wrap}
+  .ukbtns button{display:flex;flex-direction:column;align-items:center;padding:12px 20px;font-size:1.1rem}
+  .ukbtns small{font-weight:400;font-size:.74rem;opacity:.85}
+  .selbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:150;max-width:calc(100% - 20px);width:max-content;background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 8px 28px rgba(20,40,46,.35);display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+  .selbar .selcnt{font-weight:700;font-size:.92rem}
+  .selbar .selto{font-size:.78rem;color:#a9c5c7}
+  .selbar .selchips{display:flex;gap:6px;flex-wrap:wrap}
+  .selbar .selchip{border:0;border-radius:8px;background:#e8f1f0;color:var(--ink);padding:9px 13px;font-weight:700;font-size:.88rem}
+  .selbar .selchip:disabled{opacity:.4}
+  .selbar .selchip.pool{background:#fbf1c9}
+  .selbar .selx{background:none;border:0;color:#cfe3e3;font-size:.82rem;text-decoration:underline}
+  body.has-sel main{padding-bottom:140px}
+  @media (max-width:560px){ .ar-l{flex-basis:108px;font-size:.74rem;padding:3px 6px} .ac{font-size:.84rem;padding:4px 10px}
+    .selbar{left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:8px 10px;gap:6px 8px} .selbar .selto{display:none}
+    .selbar .selchip{padding:8px 10px;font-size:.84rem} }
+
+  /* Anzeige auf dem Bildschirm in der Klasse */
+  body.anzmode{background:#eef2f0;margin:0}
+  .anz{height:100vh;display:flex;flex-direction:column;padding:12px;gap:8px;box-sizing:border-box}
+  .anz-top{display:flex;align-items:center;gap:12px;font-size:clamp(.9rem,1.8vw,1.4rem)}
+  .anz-tools{margin-left:auto;display:flex;gap:6px;opacity:.35;transition:opacity .2s}
+  .anz-tools:hover{opacity:1}
+  .anz-tools button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:.85rem;color:var(--ink)}
+  .anz .ladder{flex:1;min-height:0}
+  .anz .ar{flex:1;min-height:0}
+  .anz .ar-l{flex-basis:clamp(54px,17vw,260px);font-size:clamp(.72rem,1.7vw,1.35rem)}
+  .anz .ar-i{font-size:clamp(1rem,2.6vw,2.1rem)}
+  .anz .ac{font-size:clamp(.82rem,2.1vw,1.7rem);padding:.15em .7em}
+  .anz .aweg{font-size:clamp(.75rem,1.4vw,1.1rem);margin:0}
+  @media (max-width:520px){
+    .anz{padding:6px;gap:5px} .anz .ar-t{display:none} .anz .ar-l{flex:0 0 36px;justify-content:center;padding:2px}
+    .anz .ar-names{padding:3px 5px;gap:4px} .anz .ac{font-size:.85rem;padding:2px 8px} .anz-tools button span{display:none}
+  }
 </style>
 </head>
 <body>
@@ -261,18 +322,28 @@
   </main>
 </div>
 
+<div id="anzView" class="hidden"></div>
+<div class="selbar hidden" id="selBar"></div>
 <div class="toast" id="toast"></div>
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_1", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_4", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
-  bs: {label:"Basisstufe",        bereiche:["heute","klasse"], level:false, ausweis:false, mitarbeit:false},
-  bps:{label:"Berufspraxisstufe", bereiche:["heute","klasse","foerderband","ag","praxistag","sport"], level:true, ausweis:true, mitarbeit:true}
+  bs: {label:"Basisstufe",        bereiche:["heute","klasse","ampel"], level:false, ausweis:false, mitarbeit:false},
+  bps:{label:"Berufspraxisstufe", bereiche:["heute","klasse","ampel","foerderband","ag","praxistag","sport"], level:true, ausweis:true, mitarbeit:true}
 };
-const BEREICH_LABEL={heute:"Heute",klasse:"Klasse",foerderband:"Förderbänder",ag:"AGs",praxistag:"Praxistag",sport:"Sport"};
+const BEREICH_LABEL={heute:"Heute",klasse:"Klasse",ampel:"Ampel",foerderband:"Förderbänder",ag:"AGs",praxistag:"Praxistag",sport:"Sport"};
+
+/* Verhaltensampel (Chancensystem): 10 Stufen, von unten 1 = PS (rot), 2–5 gelb, 6–10 grün; Start jeden Tag auf 7 */
+const AMPEL_START=7, AMPEL_STUFEN=[10,9,8,7,6,5,4,3,2,1], AMPEL_TAGE=28;
+const A_LABEL={7:"lernbereit",5:"Unterstützerklasse",1:"PS"};
+const A_ICON={gruen:"☀️",gelb:"⛅",rot:"⛈️"};
+const ZEITEN=[["z1","1./2."],["z2","3./4."],["z3","5."],["z4","7."]];
+const aFarbe=s=>s===1?"rot":s<=5?"gelb":"gruen";
+const PIP_OK="documentPictureInPicture" in window;
 const KATS=["Info","Abholung","Pausenverbot","Vorfall"];
 
 /* ===== Hilfen ===== */
@@ -354,7 +425,19 @@ function seed(){
   N(b2[1],"Abholung","Wird diese Woche dienstags vom Vater abgeholt, nicht vom Bus.","BER","kollegium",72,true);
   N(k9[1],"Info","Praktikumsplatz in der Bäckerei ist bestätigt.","STE","kollegium",24*5,false);
   N(k10[2],"Info","Diese Notiz ist 9 Tage alt und wird beim Start automatisch gelöscht.","WEB","kollegium",24*9,false);
-  return {v:1,personen,listen,eintraege,notizen,visits:{}};
+  // Verhaltensampel: Unterstützerklassen und heutiger Stand
+  const kid=n=>listen.find(l=>l.bereich==="klasse"&&l.name===n).id;
+  const UK={"8a":["9a","10a"],"9a":["10a","8a"],"10a":["8a","9a"],"2a":["3a",""],"3a":["2a",""]};
+  listen.filter(l=>l.bereich==="klasse").forEach(l=>l.mitglieder.forEach(pid=>{ personen.find(p=>p.id===pid).uk=UK[l.name].map(n=>n?kid(n):null); }));
+  const ampel={}, alog=[], asnap={};
+  const A=(pid,s,ort,steps)=>{ ampel[`${T}|${pid}`]={s,ort:ort?kid(ort):null};
+    let v=7; (steps||[]).forEach(([h,n,o])=>{ alog.push({d:T,pid,t:ago(h),von:v,nach:n,ortVon:null,ort:o?kid(o):null,wer:"MÜL"}); v=n; }); };
+  A(k8[2],5,"9a",[[2,6],[1.5,5,"9a"]]); A(k8[1],9,null,[[3,8],[1,9]]); A(k8[4],6,null,[[2.5,6]]); A(k8[5],8,null,[[1,8]]);
+  A(k9[2],1,null,[[2,5],[1.2,3],[0.5,1]]); A(k9[0],8,null,[[2,8]]); A(k9[5],10,null,[[3,8],[2,9],[1,10]]);
+  A(k10[4],4,null,[[1,6],[0.8,4]]); A(k10[2],5,"8a",[[1.4,5,"8a"]]);
+  A(b2[1],5,"3a",[[1,5,"3a"]]);
+  [...k8,...k9].forEach(pid=>{ const a=ampel[`${T}|${pid}`]; asnap[`${T}|${pid}`]={z1:pid===k8[2]?6:pid===k9[2]?5:(a?Math.min(a.s+1,10):7)}; });
+  return {v:1,personen,listen,eintraege,notizen,visits:{},ampel,alog,asnap,akrone:{}};
 }
 
 /* ===== Speicher ===== */
@@ -363,10 +446,15 @@ function load(){
   try{ db=JSON.parse(localStorage.getItem(STORE)); }catch(e){ db=null; }
   if(!db||db.v!==1) db=seed();
   db.notizen=db.notizen.filter(isActive);   // abgelaufene Notizen löschen
+  ["ampel","asnap","akrone"].forEach(k=>{ db[k]=db[k]||{}; });
+  db.alog=db.alog||[];
+  const alt=addDays(todayStr(),-AMPEL_TAGE);  // Ampel-Verlauf nach 4 Wochen löschen
+  ["ampel","asnap","akrone"].forEach(k=>Object.keys(db[k]).forEach(x=>{ if(x.split("|")[0]<alt) delete db[k][x]; }));
+  db.alog=db.alog.filter(x=>x.d>=alt);
   save();
   try{ who=JSON.parse(localStorage.getItem(WHO_KEY)); }catch(e){ who=null; }
 }
-function save(){ try{ localStorage.setItem(STORE,JSON.stringify(db)); }catch(e){} }
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify(db)); }catch(e){} renderPip(); }
 function saveWho(){ try{ who?localStorage.setItem(WHO_KEY,JSON.stringify(who)):localStorage.removeItem(WHO_KEY); }catch(e){} }
 
 /* ===== Daten-Zugriff ===== */
@@ -413,7 +501,7 @@ function pinInfo(p){
 }
 
 /* ===== Zustand ===== */
-const st={bereich:"heute", listId:{}, datum:todayStr(), view:"erf", edit:false, manage:false, preset:null, von:null, bis:null, fzSel:new Set(), cardPid:null};
+const st={bereich:"heute", listId:{}, datum:todayStr(), view:"erf", edit:false, manage:false, preset:null, von:null, bis:null, fzSel:new Set(), cardPid:null, aView:"amp", aSel:null};
 function ensureRange(){ if(!st.von){ st.preset=currentHalf(); const r=semester(st.preset); st.von=r.von; st.bis=r.bis; } }
 
 /* ===== Anmeldung (Prototyp: ohne Passwort) ===== */
@@ -463,10 +551,13 @@ function renderNav(){
   if(!S.bereiche.includes(st.bereich)) st.bereich="heute";
   n.innerHTML=`<div class="stufen">${Object.entries(STUFEN).map(([k,s])=>`<button class="sx" data-s="${k}" aria-pressed="${k===who.stufe}">${s.label}</button>`).join("")}</div>
     <div class="bereiche">${S.bereiche.map(b=>`<button class="bx" data-b="${b}" aria-pressed="${b===st.bereich}">${BEREICH_LABEL[b]}</button>`).join("")}</div>`;
-  n.querySelectorAll(".sx").forEach(b=>b.onclick=()=>{ who.stufe=b.dataset.s; saveWho(); st.edit=false; st.manage=false; st.fzSel.clear(); render(); });
-  n.querySelectorAll(".bx").forEach(b=>b.onclick=()=>{ st.bereich=b.dataset.b; st.edit=false; st.manage=false; st.view="erf"; st.fzSel.clear(); render(); });
+  n.querySelectorAll(".sx").forEach(b=>b.onclick=()=>{ who.stufe=b.dataset.s; saveWho(); st.edit=false; st.manage=false; st.aSel=null; st.fzSel.clear(); render(); });
+  n.querySelectorAll(".bx").forEach(b=>b.onclick=()=>{ st.bereich=b.dataset.b; st.edit=false; st.manage=false; st.aSel=null; st.view="erf"; st.fzSel.clear(); render(); });
 }
-function renderContent(){ if(st.bereich==="heute") renderHeute(); else renderList(); }
+function renderContent(){
+  $("selBar").classList.add("hidden"); document.body.classList.remove("has-sel");
+  if(st.bereich==="heute") renderHeute(); else if(st.bereich==="ampel") renderAmpel(); else renderList();
+}
 function wireDate(){ const di=$("dateInput"); if(di) di.onchange=()=>{ if(di.value){ st.datum=di.value; renderContent(); } }; }
 
 /* ===== Heute ===== */
@@ -522,6 +613,16 @@ function renderHeute(){
     const offen=lists.filter(l=>l.bereich==="klasse"&&!l.mitglieder.some(pid=>entry(l.id,d,pid)?.a));
     if(offen.length) h+=`<p class="muted" style="margin-top:8px">Noch nicht erfasst: ${offen.map(l=>"Klasse "+esc(l.name)).join(", ")}</p>`;
     h+=`</div>`;
+
+    // Ampel: wer ist gerade nicht in der eigenen Klasse
+    const unterwegs=Object.keys(db.ampel).filter(x=>x.startsWith(d+"|")).map(x=>({p:P(x.split("|")[1]),a:db.ampel[x]}))
+      .filter(x=>x.p&&x.p.stufe===s&&(x.a.ort||x.a.s===1)&&!fehltInKlasse(x.p.id,d)).sort((a,b)=>byName(a.p,b.p));
+    if(unterwegs.length){
+      h+=`<div class="sec"><div class="sech"><h3>Ampel: nicht in der eigenen Klasse (${unterwegs.length})</h3></div>`;
+      unterwegs.forEach(({p,a})=>{ h+=`<div class="frow"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0">${esc(klasseOf(p.id)?.name||"")}</span>
+        ${a.ort?`<span class="st e">in Unterstützerklasse ${esc(L(a.ort)?.name||"")}</span>`:""}${a.s===1?`<span class="st">Pädagogische Station</span>`:""}</div>`; });
+      h+=`</div>`;
+    }
 
     // aktuelle Notizen
     const ns=db.notizen.filter(n=>isActive(n)&&canSee(n)&&P(n.pid)?.stufe===s).sort(noteSort);
@@ -876,6 +977,13 @@ function renderCard(){
         <button class="prim" id="nSave" disabled>Speichern</button></div>
       <div class="nhint">Notizen verschwinden nach ${NOTE_DAYS} Tagen von selbst. Angeheftete bleiben, bis man sie löst, und stehen in allen Listen unter dem Namen.${kolleg?"":" Deine Notizen sieht auch das Kollegium."}</div></div>
     ${ns.length?ns.map(n=>noteHtml(n,{actions:true})).join(""):`<p class="muted">Keine aktuellen Notizen.</p>`}</div>`;
+  // Ampel heute
+  { const T=todayStr(), a=aOf(T,p.id), lg=db.alog.filter(x=>x.pid===p.id&&x.d===T);
+    const uk=(p.uk||[]).filter(Boolean).map(id=>L(id)?.name).filter(Boolean);
+    h+=`<div class="pc-sec"><span class="grp-label">Ampel heute</span>
+      <div class="pc-line">${pill(a.s)} <b>${A_LABEL[a.s]||"Stufe "+a.s}</b>${a.ort?`<span class="muted">· in Unterstützerklasse ${esc(L(a.ort)?.name||"")}</span>`:""}</div>
+      ${lg.length?`<div class="subinfo">${lg.map(x=>`${timeOf(x.t)}: ${x.von===x.nach?"":`${x.von} → ${x.nach}`}${x.ort&&x.ort!==x.ortVon?` (geht in ${esc(L(x.ort)?.name||"")})`:""}${!x.ort&&x.ortVon?" (zurück in die eigene Klasse)":""} · ${esc(x.wer)}`).join("<br>")}</div>`:""}
+      <div class="subinfo">Unterstützerklassen: ${uk.length?uk.map((n,i)=>`${i+1}. ${esc(n)}`).join(", "):"noch keine eingetragen"}</div></div>`; }
   // Tagesstatus
   h+=`<div class="pc-sec"><span class="grp-label">${d===todayStr()?"Heute":formatDE(d)} in allen Listen</span>
     ${lists.map(l=>{ const e=entry(l.id,d,p.id); return `<div class="ct-row"><span>${esc(listLabel(l))}</span><b class="${e?.a||""}">${e&&e.a?statusText(e):"noch nicht erfasst"}</b></div>`; }).join("")}</div>`;
@@ -905,6 +1013,250 @@ function renderCard(){
     db.notizen=db.notizen.filter(x=>x.id!==b.dataset.del); save(); renderCard(); toast("Notiz gelöscht"); });
 }
 
+/* ===== Verhaltensampel ===== */
+const aKey=(d,pid)=>d+"|"+pid;
+const aOf=(d,pid)=>db.ampel[aKey(d,pid)]||{s:AMPEL_START,ort:null};
+const pill=s=>`<span class="apill ${aFarbe(s)}">${s}</span>`;
+const timeOf=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+function aSet(d,pid,patch){
+  const cur=aOf(d,pid), nx={...cur,...patch};
+  db.ampel[aKey(d,pid)]=nx;
+  db.alog.push({d,pid,t:new Date().toISOString(),von:cur.s,nach:nx.s,ortVon:cur.ort,ort:nx.ort,wer:who?who.kz:"?"});
+  save();
+}
+function fehltInKlasse(pid,d){ const kl=klasseOf(pid), e=kl&&entry(kl.id,d,pid); return !!(e&&e.a==="f"); }
+function ampelDaten(k,d){
+  const onL=[], weg=[], fehlt=[];
+  members(k).forEach(p=>{
+    if(fehltInKlasse(p.id,d)){ fehlt.push(p); return; }
+    const a=aOf(d,p.id);
+    if(a.ort&&a.ort!==k.id) weg.push({p,a}); else onL.push({p,a,gast:false});
+  });
+  Object.keys(db.ampel).forEach(key=>{
+    const [dd,pid]=key.split("|"), a=db.ampel[key];
+    if(dd===d&&a.ort===k.id&&!k.mitglieder.includes(pid)&&P(pid)) onL.push({p:P(pid),a,gast:true});
+  });
+  return {onL,weg,fehlt};
+}
+function ladderHtml(k,d,mode){
+  const {onL,weg}=ampelDaten(k,d), ctl=mode==="ctl";
+  const cnt={}; [...onL,...weg].forEach(({p})=>cnt[p.vn]=(cnt[p.vn]||0)+1);
+  const nm=p=>cnt[p.vn]>1?pname(p):p.vn;    // nur Vorname, außer er kommt doppelt vor
+  const tag=ctl?"button":"span";
+  let h=`<div class="ladder ${mode}">`;
+  AMPEL_STUFEN.forEach(s=>{
+    const f=aFarbe(s), here=onL.filter(x=>x.a.s===s).sort((a,b)=>byName(a.p,b.p));
+    h+=`<div class="ar ${f} ${A_LABEL[s]?"lab":""}" data-s="${s}">
+      <div class="ar-l"><span class="ar-i">${A_ICON[f]}</span>${A_LABEL[s]?`<span class="ar-t">${A_LABEL[s]}</span>`:""}${ctl?`<span class="ar-n">${s}</span>`:""}</div>
+      <div class="ar-names">${here.map(({p,gast})=>`<${tag} class="ac ${gast?"gast":""} ${ctl&&st.aSel===p.id?"sel":""}" data-ap="${p.id}">${esc(nm(p))}${gast?`<small>aus ${esc(klasseOf(p.id)?.name||"")}</small>`:""}</${tag}>`).join("")}</div></div>`;
+  });
+  h+=`</div>`;
+  if(weg.length) h+=`<div class="aweg"><span>Gerade in der Unterstützerklasse:</span>${weg.map(({p,a})=>`<span class="aw-i">${esc(nm(p))} → ${esc(L(a.ort)?.name||"")}${ctl?` <button class="linkbtn" data-back="${p.id}">zurückholen</button>`:""}</span>`).join("")}</div>`;
+  return h;
+}
+
+function renderAmpel(){
+  const c=$("content");
+  const kls=db.listen.filter(l=>l.stufe===who.stufe&&l.bereich==="klasse").sort((a,b)=>a.name.localeCompare(b.name,"de",{numeric:true}));
+  const key=who.stufe+"|ampel";
+  let lid=st.listId[key]; if(!kls.some(l=>l.id===lid)) lid=kls[0]&&kls[0].id; st.listId[key]=lid;
+  const k=lid?L(lid):null;
+  let h=`<div class="controls"><div class="grp" style="flex:1 1 200px"><span class="grp-label">Klasse</span><div class="bands">${kls.map(x=>`<button class="band-btn" data-l="${x.id}" aria-pressed="${x.id===lid}">${esc(x.name)}</button>`).join("")}</div></div>
+    ${k?`<div class="grp"><span class="grp-label">Für den Bildschirm</span><div class="bands"><button class="exp" id="anzBtn">📺 Anzeige öffnen</button>${PIP_OK?`<button class="exp" id="pipBtn">⧉ Mini-Fenster</button>`:""}</div></div>`:""}</div>`;
+  if(!k){ c.innerHTML=h+`<div class="empty">In dieser Stufe gibt es noch keine Klasse.</div>`; return; }
+  h+=`<div class="tabs">${[["amp","Ampel"],["tag","Tagesübersicht"],["uk","Unterstützerklassen"]].map(([v,t])=>`<button class="tab" data-v="${v}" aria-pressed="${st.aView===v}">${t}</button>`).join("")}</div><div id="body"></div>`;
+  c.innerHTML=h;
+  c.querySelectorAll(".band-btn").forEach(b=>b.onclick=()=>{ st.listId[key]=b.dataset.l; st.aSel=null; renderContent(); });
+  c.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ st.aView=b.dataset.v; st.aSel=null; renderContent(); });
+  $("anzBtn").onclick=()=>{ const w=window.open(location.pathname+location.search+"#anzeige="+k.id,"anz_"+k.id,"popup,width=1100,height=760"); if(!w) toast("Bitte Pop-ups für diese Seite erlauben"); };
+  if($("pipBtn")) $("pipBtn").onclick=()=>openPip(k.id);
+  if(st.aView==="amp") renderAmpelCtl(k); else if(st.aView==="tag") renderTag(k); else renderUk(k);
+}
+function renderAmpelCtl(k){
+  const b=$("body"), d=todayStr(), {fehlt}=ampelDaten(k,d);
+  let h=`<p class="muted" style="margin:0 0 8px">Namen auf eine Stufe ziehen. Am Handy: Namen kurz gedrückt halten, dann ziehen. Jeden Morgen starten alle auf „lernbereit“.</p>`+ladderHtml(k,d,"ctl");
+  if(fehlt.length) h+=`<p class="muted" style="margin-top:8px">Fehlt heute (laut Klassenliste): ${fehlt.map(p=>esc(pname(p))).join(", ")}</p>`;
+  b.innerHTML=h;
+  b.querySelectorAll("[data-ap]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); st.aSel=st.aSel===x.dataset.ap?null:x.dataset.ap; renderAmpelCtl(k); });
+  b.querySelectorAll(".ar").forEach(r=>r.onclick=()=>{ if(st.aSel) moveTo(st.aSel,+r.dataset.s,k); });
+  b.querySelectorAll("[data-back]").forEach(x=>x.onclick=()=>zurueck(x.dataset.back,k));
+  wireAmpelDrag(b,k);
+  renderSelbar(k);
+}
+function renderSelbar(k){
+  const bar=$("selBar"), pid=st.aSel, p=pid&&P(pid);
+  if(!p){ bar.classList.add("hidden"); document.body.classList.remove("has-sel"); return; }
+  const a=aOf(todayStr(),pid), own=klasseOf(pid), hatUk=(p.uk||[]).some(Boolean);
+  bar.innerHTML=`<span class="selcnt">${esc(pname(p))}</span><span class="selto">${A_LABEL[a.s]||"Stufe "+a.s}${a.ort?` · in ${esc(L(a.ort)?.name||"")}`:""}</span>
+    <span class="selchips">${a.ort?`<button class="selchip pool" id="sbBack">Zurück in ${esc(own?.name||"die Klasse")}</button>`:(hatUk?`<button class="selchip pool" id="sbUk">Unterstützerklasse …</button>`:"")}</span>
+    <button class="selx" id="sbX">fertig</button>`;
+  bar.classList.remove("hidden"); document.body.classList.add("has-sel");
+  if($("sbBack")) $("sbBack").onclick=()=>zurueck(pid,k);
+  if($("sbUk")) $("sbUk").onclick=()=>ukDialog(pid,k);
+  $("sbX").onclick=()=>{ st.aSel=null; renderAmpelCtl(k); };
+}
+/* ===== Ziehen und Ablegen auf der Ampel =====
+   Maus: ziehen ab 6 px Bewegung. Finger: erst nach kurzem Halten (260 ms), sonst wird normal gescrollt. */
+let aDrag=null, aDragZeit=0;
+function wireAmpelDrag(root,k){
+  root.querySelectorAll("[data-ap]").forEach(ch=>{
+    ch.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse"&&e.button===0) aDragPrep(ch,k,e.clientX,e.clientY,"mouse"); });
+    ch.addEventListener("touchstart",e=>{ if(e.touches.length!==1){ aDragEnd(); return; } const t=e.touches[0]; aDragPrep(ch,k,t.clientX,t.clientY,"touch"); },{passive:true});
+    ch.addEventListener("contextmenu",e=>e.preventDefault());
+  });
+}
+function aDragPrep(ch,k,x,y,kind){
+  aDragEnd();
+  aDrag={ch,k,pid:ch.dataset.ap,x0:x,y0:y,x,y,kind,active:false,timer:null,row:null,scroll:0,raf:null};
+  if(kind==="touch") aDrag.timer=setTimeout(aDragStart,260);
+}
+function aDragStart(){
+  const d=aDrag; if(!d||d.active) return;
+  d.active=true; d.ch.classList.add("drag-src"); document.body.classList.add("dragging");
+  const g=d.ch.cloneNode(true); g.classList.remove("sel","drag-src"); g.classList.add("drag-ghost"); document.body.appendChild(g); d.g=g;
+  if(navigator.vibrate) try{ navigator.vibrate(12); }catch(_){}
+  aDragMove(d.x,d.y);
+}
+function aDragMove(x,y){
+  const d=aDrag; if(!d) return; d.x=x; d.y=y;
+  if(!d.active) return;
+  d.g.style.transform=`translate(${x}px,${y}px) translate(-50%,${d.kind==="touch"?"-140%":"-50%"}) scale(1.08)`;
+  const el=document.elementFromPoint(x,y), row=el&&el.closest(".ladder.ctl .ar");
+  if(d.row&&d.row!==row) d.row.classList.remove("drop");
+  if(row) row.classList.add("drop"); d.row=row;
+  const edge=70; d.scroll=y<edge?-1:y>innerHeight-edge?1:0;   // am Rand mitscrollen
+  if(d.scroll&&!d.raf) d.raf=requestAnimationFrame(aDragScroll);
+}
+function aDragScroll(){
+  const d=aDrag; if(!d) return; d.raf=null;
+  if(!d.active||!d.scroll) return;
+  scrollBy(0,d.scroll*9); aDragMove(d.x,d.y);
+}
+function aDragDrop(){
+  const d=aDrag; if(!d) return;
+  if(!d.active){ aDragEnd(); return; }          // war nur ein Antippen
+  const row=d.row; aDragEnd(); aDragZeit=Date.now();
+  if(row) moveTo(d.pid,+row.dataset.s,d.k);
+}
+function aDragEnd(){
+  const d=aDrag; if(!d) return; aDrag=null;
+  clearTimeout(d.timer); if(d.raf) cancelAnimationFrame(d.raf);
+  if(d.g) d.g.remove(); d.ch.classList.remove("drag-src"); if(d.row) d.row.classList.remove("drop");
+  document.body.classList.remove("dragging");
+}
+document.addEventListener("pointermove",e=>{ const d=aDrag; if(!d||d.kind!=="mouse") return;
+  if(!d.active&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>6) aDragStart();
+  aDragMove(e.clientX,e.clientY); });
+document.addEventListener("pointerup",()=>{ if(aDrag&&aDrag.kind==="mouse") aDragDrop(); });
+document.addEventListener("touchmove",e=>{ const d=aDrag; if(!d||d.kind!=="touch") return; const t=e.touches[0];
+  if(!d.active){ if(Math.hypot(t.clientX-d.x0,t.clientY-d.y0)>10) aDragEnd(); else { d.x=t.clientX; d.y=t.clientY; } return; }
+  if(e.cancelable) e.preventDefault(); aDragMove(t.clientX,t.clientY); },{passive:false});
+document.addEventListener("touchend",()=>{ if(aDrag&&aDrag.kind==="touch") aDragDrop(); });
+document.addEventListener("touchcancel",()=>aDragEnd());
+// nach dem Ablegen kein zusätzliches "Antippen" auslösen
+document.addEventListener("click",e=>{ if(Date.now()-aDragZeit<400){ e.stopPropagation(); e.preventDefault(); } },true);
+function moveTo(pid,s,k){
+  const d=todayStr(), cur=aOf(d,pid);
+  s=Math.max(1,Math.min(10,s));
+  if(s===cur.s) return;
+  aSet(d,pid,{s});
+  renderAmpelCtl(k);
+  if(s<=5&&s>1&&cur.s>5&&!cur.ort) ukDialog(pid,k);   // gerade auf „Unterstützerklasse“ gerutscht
+}
+function zurueck(pid,k){
+  const own=klasseOf(pid);
+  aSet(todayStr(),pid,{ort:null}); if(st.aSel===pid) st.aSel=null;
+  renderAmpelCtl(k); toast(`${P(pid).vn} ist zurück in ${own?own.name:"der eigenen Klasse"}`);
+}
+function ukDialog(pid,k){
+  const p=P(pid), uks=(p.uk||[]).filter(Boolean).map(L).filter(Boolean);
+  const m=openModal(`<h3>${esc(p.vn)} ist bei „Unterstützerklasse“</h3>
+    ${uks.length?`<p>Geht ${esc(p.vn)} jetzt in die Unterstützerklasse? Dann steht ${esc(p.vn)} dort auf der Ampel.</p>
+      <div class="ukbtns">${uks.map((u,i)=>`<button class="${i===0?"prim":"exp"}" data-u="${u.id}">${esc(u.name)}<small>${i+1}. Unterstützerklasse</small></button>`).join("")}</div>`
+      :`<p>Für ${esc(p.vn)} sind noch keine Unterstützerklassen eingetragen (Reiter „Unterstützerklassen“).</p>`}
+    <div class="mbtns"><button class="exp" id="ukStay">Bleibt erst mal hier</button></div>`);
+  m.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{
+    aSet(todayStr(),pid,{ort:b.dataset.u}); m.remove(); st.aSel=null; renderAmpelCtl(k);
+    toast(`${p.vn} steht jetzt auf der Ampel der ${L(b.dataset.u).name}`);
+  });
+  $("ukStay").onclick=()=>m.remove();
+}
+function renderTag(k){
+  const b=$("body"), d=todayStr(), mem=members(k).filter(p=>!fehltInKlasse(p.id,d));
+  let h=`<div class="lbar"><span class="muted">Stand jetzt eintragen für:</span>${ZEITEN.map(([z,t])=>`<button class="exp" data-z="${z}" style="padding:6px 10px">nach ${t} Std.</button>`).join("")}</div>
+    <div class="tblwrap"><table><thead><tr><th>Name</th>${ZEITEN.map(([,t])=>`<th class="num">${t}</th>`).join("")}<th class="num">jetzt</th><th class="num">Krone</th></tr></thead><tbody>`;
+  mem.forEach(p=>{
+    const key=aKey(d,p.id), sn=db.asnap[key]||{}, a=aOf(d,p.id);
+    h+=`<tr><td><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button>${a.ort?`<span class="kl">in ${esc(L(a.ort)?.name||"")}</span>`:""}</td>
+      ${ZEITEN.map(([z])=>`<td class="num">${sn[z]?pill(sn[z]):"–"}</td>`).join("")}<td class="num">${pill(a.s)}</td>
+      <td class="num"><button class="krone" data-kr="${p.id}" aria-pressed="${!!db.akrone[key]}" title="Krone/Pin">👑</button></td></tr>`;
+  });
+  h+=`</tbody></table></div><p class="legend">Zahlen = Stufen: 7 lernbereit, 5 Unterstützerklasse, 1 PS. Krone/Pin beim Tagesabschluss antippen. Der Ampel-Verlauf wird nach ${AMPEL_TAGE} Tagen gelöscht.</p>`;
+  b.innerHTML=h;
+  b.querySelectorAll("[data-z]").forEach(x=>x.onclick=()=>{
+    mem.forEach(p=>{ const key=aKey(d,p.id); db.asnap[key]={...(db.asnap[key]||{}),[x.dataset.z]:aOf(d,p.id).s}; });
+    save(); renderTag(k); toast(`Stand nach der ${ZEITEN.find(z=>z[0]===x.dataset.z)[1]} Std. eingetragen`);
+  });
+  b.querySelectorAll("[data-kr]").forEach(x=>x.onclick=()=>{ const key=aKey(d,x.dataset.kr); if(db.akrone[key]) delete db.akrone[key]; else db.akrone[key]=true; save(); renderTag(k); });
+}
+function renderUk(k){
+  const b=$("body");
+  const all=db.listen.filter(l=>l.bereich==="klasse"&&l.id!==k.id).sort((a,c)=>(a.stufe!==k.stufe)-(c.stufe!==k.stufe)||a.name.localeCompare(c.name,"de",{numeric:true}));
+  const opt=sel=>`<option value="">–</option>`+all.map(l=>`<option value="${l.id}" ${l.id===sel?"selected":""}>${esc(l.name)}${l.stufe!==k.stufe?" ("+STUFEN[l.stufe].label+")":""}</option>`).join("");
+  let h=`<p class="muted" style="margin:0 0 10px">Jede:r hat zwei Unterstützerklassen. Rutscht jemand auf „Unterstützerklasse“, schlägt die App zuerst die 1. vor.</p>
+    <div class="panel"><div class="vonbis"><div class="grp"><span class="grp-label">Für alle: 1.</span><select id="ukA1">${opt("")}</select></div><div class="grp"><span class="grp-label">2.</span><select id="ukA2">${opt("")}</select></div><button class="prim" id="ukAll">Für alle übernehmen</button></div></div>
+    <div class="tblwrap"><table><thead><tr><th>Name</th><th>1. Unterstützerklasse</th><th>2. Unterstützerklasse</th></tr></thead><tbody>
+    ${members(k).map(p=>`<tr data-p="${p.id}"><td>${esc(pname(p))}</td><td><select data-i="0">${opt((p.uk||[])[0])}</select></td><td><select data-i="1">${opt((p.uk||[])[1])}</select></td></tr>`).join("")}</tbody></table></div>`;
+  b.innerHTML=h;
+  b.querySelectorAll("tr[data-p] select").forEach(s=>s.onchange=()=>{ const p=P(s.closest("tr").dataset.p); p.uk=[...(p.uk||[null,null])]; p.uk[+s.dataset.i]=s.value||null; save(); toast("Gespeichert"); });
+  $("ukAll").onclick=()=>{
+    const v1=$("ukA1").value, v2=$("ukA2").value; if(!v1&&!v2){ toast("Bitte zuerst eine Klasse auswählen"); return; }
+    members(k).forEach(p=>{ p.uk=[...(p.uk||[null,null])]; if(v1) p.uk[0]=v1; if(v2) p.uk[1]=v2; });
+    save(); renderUk(k); toast("Für alle eingetragen");
+  };
+}
+
+/* Anzeige für den Bildschirm in der Klasse */
+let pipWin=null, pipLid=null;
+function renderAnzeige(lid,root,isPip){
+  const k=L(lid), d=todayStr();
+  if(!k){ root.innerHTML=`<div class="anz"><p>Diese Klasse gibt es nicht (mehr).</p></div>`; return; }
+  root.innerHTML=`<div class="anz"><div class="anz-top"><b>${esc(k.name)}</b><span class="muted">${wt(d)} ${shortDE(d)}</span>
+    ${isPip?"":`<span class="anz-tools"><button data-t="voll">⛶<span> Vollbild</span></button><button data-t="leiste">▯<span> Leiste</span></button>${PIP_OK?`<button data-t="mini">⧉<span> Mini-Fenster</span></button>`:""}</span>`}</div>
+    ${ladderHtml(k,d,"anz")}</div>`;
+  if(isPip) return;
+  root.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
+    const t=b.dataset.t;
+    if(t==="voll"){ if(document.fullscreenElement) document.exitFullscreen(); else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); }
+    if(t==="leiste"){ try{ const w=380; window.resizeTo(w,screen.availHeight); window.moveTo(screen.availWidth-w,0); }catch(e){}
+      setTimeout(()=>{ if(window.innerWidth>600) toast("Zieh das Fenster an den Bildschirmrand und mach es schmal."); },400); }
+    if(t==="mini") openPip(lid);
+  });
+}
+function startAnzeige(lid){
+  document.title="Ampel – Anzeige";
+  $("loginView").classList.add("hidden"); $("appView").classList.add("hidden");
+  document.body.classList.add("anzmode"); $("anzView").classList.remove("hidden");
+  renderAnzeige(lid,$("anzView"));
+  setInterval(()=>renderAnzeige(lid,$("anzView")),60000);   // neuer Tag: alle wieder auf „lernbereit“
+  const wach=()=>{ try{ navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{}); }catch(e){} };
+  wach(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) wach(); });
+}
+async function openPip(lid){
+  if(!PIP_OK){ toast("Das Mini-Fenster geht nur in Chrome oder Edge am Computer."); return; }
+  try{
+    if(pipWin) pipWin.close();
+    pipWin=await documentPictureInPicture.requestWindow({width:340,height:620});
+  }catch(e){ toast("Mini-Fenster konnte nicht geöffnet werden."); return; }
+  pipLid=lid;
+  const css=[...document.styleSheets].map(ss=>{ try{ return [...ss.cssRules].map(r=>r.cssText).join("\n"); }catch(e){ return ""; } }).join("\n");
+  const s=pipWin.document.createElement("style"); s.textContent=css; pipWin.document.head.appendChild(s);
+  pipWin.document.body.className="anzmode";
+  pipWin.addEventListener("pagehide",()=>{ pipWin=null; pipLid=null; });
+  renderPip();
+}
+function renderPip(){ if(pipWin&&pipLid&&db) renderAnzeige(pipLid,pipWin.document.body,true); }
+
 /* ===== Dialoge ===== */
 function openModal(html,cls){
   const back=document.createElement("div"); back.className="modal-back"; back.style.zIndex=400;
@@ -932,7 +1284,18 @@ $("resetBtn").onclick=async()=>{
   if(!await askConfirm("Testdaten zurücksetzen?","Alle Änderungen in diesem Prototyp gehen verloren, und die erfundenen Testdaten werden neu angelegt. Echte Daten sind nicht betroffen.","Zurücksetzen")) return;
   db=seed(); db.notizen=db.notizen.filter(isActive); if(who) db.visits[who.kz]=new Date(Date.now()-36*3600e3).toISOString(); save(); st.datum=todayStr(); render(); toast("Testdaten neu angelegt");
 };
-load(); render();
+// Live-Abgleich: ändert ein anderes Fenster die Daten, zeichnen Anzeige und Steuerung neu
+// (in der echten Version übernimmt das die Live-Verbindung zu Nhost)
+window.addEventListener("storage",e=>{
+  if(e.key!==STORE||!e.newValue) return;
+  try{ db=JSON.parse(e.newValue); }catch(_){ return; }
+  renderPip();
+  if(ANZ_LID){ renderAnzeige(ANZ_LID,$("anzView")); return; }
+  if(who&&st.bereich==="ampel"&&!aDrag&&!document.querySelector(".modal-back")) renderContent();
+});
+load();
+const ANZ_LID=(location.hash.match(/anzeige=([^&]+)/)||[])[1]||null;
+if(ANZ_LID) startAnzeige(ANZ_LID); else render();
 </script>
 </body>
 </html>
