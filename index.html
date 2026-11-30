@@ -398,6 +398,14 @@
     .anz{padding:6px;gap:5px} .anz .ar-t{display:none} .anz .ar-l{flex:0 0 36px;justify-content:center;padding:2px}
     .anz .ar-names{padding:3px 5px;gap:4px} .anz .ac{font-size:.85rem;padding:2px 8px} .anz-tools button span{display:none}
   }
+  .bdg.psb{background:#fde8e6;color:#a3271f;border:1px solid #f3c2bc;font-weight:800}
+  .psrow{padding:10px 12px;border-top:1px solid var(--line,#e5e9e6)}
+  .psrow:first-of-type{border-top:0}
+  .psr1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .psmeta{font-size:.8rem}
+  .psr1 .ps-back{margin-left:auto}
+  .psgrund{font-size:.85rem;color:var(--ink-soft);margin-top:3px}
+  .qres button[disabled]{opacity:.55}
 </style>
 </head>
 <body>
@@ -424,14 +432,14 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_11", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_12", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
-  bs: {label:"Basisstufe",        bereiche:["heute","klasse","ampel","schueler"], level:false, ausweis:false, mitarbeit:false},
-  bps:{label:"Berufspraxisstufe", bereiche:["heute","klasse","ampel","foerderband","ag","praxistag","sport","einteilung","schueler"], level:true, ausweis:true, mitarbeit:true}
+  bs: {label:"Basisstufe",        bereiche:["heute","klasse","ps","schueler"], level:false, ausweis:false, mitarbeit:false},
+  bps:{label:"Berufspraxisstufe", bereiche:["heute","klasse","ps","foerderband","ag","praxistag","sport","einteilung","schueler"], level:true, ausweis:true, mitarbeit:true}
 };
-const BEREICH_LABEL={heute:"Heute",klasse:"Klasse",ampel:"Ampel",foerderband:"Förderbänder",ag:"AGs",praxistag:"Praxistag",sport:"Sport",einteilung:"Einteilung",schueler:"Verwaltung"};
+const BEREICH_LABEL={heute:"Heute",klasse:"Klasse",ps:"Päd. Station",foerderband:"Förderbänder",ag:"AGs",praxistag:"Praxistag",sport:"Sport",einteilung:"Einteilung",schueler:"Verwaltung"};
 
 /* Verhaltensampel (Chancensystem): 10 Stufen, von unten 1 = PS (rot), 2–5 gelb, 6–10 grün; Start jeden Tag auf 7 */
 const AMPEL_START=7, AMPEL_STUFEN=[10,9,8,7,6,5,4,3,2,1], AMPEL_TAGE=28;
@@ -535,13 +543,16 @@ function seed(){
   A(k10[4],4,null,[[1,6],[0.8,4]]); A(k10[2],5,"8a",[[1.4,5,"8a"]]);
   A(b2[1],5,"3a",[[1,5,"3a"]]); A(b3[2],1,null,[[1.6,4],[0.6,1]]); A(k10[1],6,null,[[3,3],[2.5,1],[1,2],[0.5,6]]);
   [...k8,...k9].forEach(pid=>{ const a=ampel[`${T}|${pid}`]; asnap[`${T}|${pid}`]={z1:pid===k8[2]?6:pid===k9[2]?5:(a?Math.min(a.s+1,10):7)}; });
+  const ps=[{id:"ps1",pid:k9[2],d:T,von:ago(0.5),wer:"MÜL",grund:"Stört massiv, kommt nicht zur Ruhe.",bis:null},
+    {id:"ps2",pid:b3[2],d:T,von:ago(0.6),wer:"ÖZT",grund:"",bis:null},
+    {id:"ps3",pid:k10[1],d:T,von:ago(2.5),wer:"KAY",grund:"Streit in der Pause.",bis:ago(1),werZ:"SCH"}];
   const KL={"8a":["STE"],"9a":["MÜL"],"10a":["KAY"],"2a":["BER"],"3a":["ÖZT","WEB"]};
   listen.filter(l=>l.bereich==="klasse").forEach(l=>{ l.kl=KL[l.name]||[]; });
   const lehrkraefte=[["STE","","Lehrkraft"],["MÜL","Frau Müller","Lehrkraft"],["KAY","Herr Kaya","Lehrkraft"],["BER","Frau Berger","Lehrkraft"],["ÖZT","Frau Öztürk","Lehrkraft"],["WEB","Herr Weber","Lehrkraft"],["SCH","Frau Schmitz","Päd. Station"],["Anna","Anna","OGS"]].map(([kz,name,rolle])=>({kz,name,rolle}));
   const sp=[["STE","Zahlenraum bis 100"],["MÜL","Grundrechenarten"],["KAY","Prozent und Geld"]].map(([kz,bez],i)=>({id:"s"+(i+1),kz,bez}));
   const zu={}; [k8[0],k8[3],k9[4],k10[2]].forEach(p=>zu[p]="s1"); [k8[1],k8[5],k9[2],k9[3]].forEach(p=>zu[p]="s2"); [k9[1],k10[0],k10[3]].forEach(p=>zu[p]="s3");
   const einteilungen=[{id:"e1",titel:"Förderband Mathe 26/27",spalten:sp,zu}];
-  return {v:1,personen,listen,eintraege,notizen,visits:{},ampel,alog,asnap,akrone:{},lehrkraefte,einteilungen};
+  return {v:1,personen,listen,eintraege,notizen,visits:{},ampel,alog,asnap,akrone:{},lehrkraefte,einteilungen,ps};
 }
 
 /* ===== Speicher ===== */
@@ -556,6 +567,7 @@ function load(){
   const alt=addDays(todayStr(),-AMPEL_TAGE);  // Ampel-Verlauf nach 4 Wochen löschen
   ["ampel","asnap","akrone"].forEach(k=>Object.keys(db[k]).forEach(x=>{ if(x.split("|")[0]<alt) delete db[k][x]; }));
   db.alog=db.alog.filter(x=>x.d>=alt);
+  db.ps=(db.ps||[]).filter(x=>x.d>=alt);
   save();
   try{ who=JSON.parse(localStorage.getItem(WHO_KEY)); }catch(e){ who=null; }
 }
@@ -597,6 +609,7 @@ function badges(p){
   const ban=hasBan(p.id);
   if(S.ausweis&&p.ausweis) h+=`<span class="bdg aw ${ban?"off":""}" data-open="${p.id}" title="${ban?"Freizeitausweis ausgesetzt (Pausenverbot)":"hat Freizeitausweis"}">${AW_ICON}${ban?" ausgesetzt":""}</span>`;
   if(ban) h+=`<span class="bdg nt warn" data-open="${p.id}">Pausenverbot</span>`;
+  if(db.ps&&psJetzt(p.id)) h+=`<span class="bdg psb" data-open="${p.id}" title="gerade in der Päd. Station">PS</span>`;
   const other=notesOf(p.id).filter(n=>n.kat!=="Pausenverbot"&&!n.pin);   // angeheftete stehen als Info-Zeile unter dem Namen
   if(other.length) h+=`<span class="bdg nt" data-open="${p.id}" title="${other.length} Notiz(en)">📝 ${other.length}</span>`;
   return h;
@@ -662,7 +675,7 @@ function renderNav(){
 }
 function renderContent(){
   $("selBar").classList.add("hidden"); document.body.classList.remove("has-sel");
-  if(st.bereich==="heute") renderHeute(); else if(st.bereich==="ampel") renderAmpel(); else if(st.bereich==="schueler") renderSchueler(); else if(st.bereich==="einteilung") renderEinteilung(); else renderList();
+  if(st.bereich==="heute") renderHeute(); else if(st.bereich==="ps") renderPS(); else if(st.bereich==="schueler") renderSchueler(); else if(st.bereich==="einteilung") renderEinteilung(); else renderList();
 }
 function wireDate(){ const di=$("dateInput"); if(di) di.onchange=()=>{ if(di.value){ st.datum=di.value; renderContent(); } }; }
 
@@ -723,12 +736,6 @@ function renderHeute(){
     const ps=psDaten(d).jetzt.filter(x=>x.p.stufe===s);
     tiles.push({k:"ps",t:"Päd. Station",n:ps.length,alarm:ps.length>0,prev:ps.map(({p})=>`${esc(p.vn)} ${klN(p)}`).join(" · ")||"niemand",
       body:ps.map(x=>hrow(x.p,`${x.seit?"seit "+timeOf(x.seit):""}${x.wer?" · "+esc(x.wer):""}`)).join("")||leer("Gerade ist niemand in der Pädagogischen Station.")});
-
-    // Unterstützerklasse
-    const uk=Object.keys(db.ampel).filter(x=>x.startsWith(d+"|")).map(x=>({p:P(x.split("|")[1]),a:db.ampel[x]}))
-      .filter(x=>aktiv(x.p)&&x.p.stufe===s&&x.a.ort&&!fehltInKlasse(x.p.id,d)).sort((a,b)=>byName(a.p,b.p));
-    tiles.push({k:"uk",t:"Unterstützerklasse",n:uk.length,prev:uk.map(({p,a})=>`${esc(p.vn)} → ${esc(L(a.ort)?.name||"")}`).join(" · ")||"niemand",
-      body:uk.map(({p,a})=>hrow(p,`gerade in ${esc(L(a.ort)?.name||"")}`)).join("")||leer("Gerade ist niemand in einer Unterstützerklasse.")});
 
     // Notizen
     const ns=db.notizen.filter(n=>isActive(n)&&canSee(n)&&aktiv(P(n.pid))&&P(n.pid).stufe===s).sort((a,b)=>isNeu(b)-isNeu(a)||noteSort(a,b));
@@ -984,7 +991,7 @@ function wireRange(again){
 }
 /* Fehlstunde = in einer Gruppe (Förderband, AG …) als fehlend eingetragen, in der Klasse am selben Tag aber anwesend.
    Fehlt das Kind den ganzen Tag, ist das ein Fehltag (Klassenliste) und zählt nicht zusätzlich. */
-const mitGruppen=s=>STUFEN[s].bereiche.some(b=>!["heute","klasse","ampel","einteilung","schueler"].includes(b));
+const mitGruppen=s=>STUFEN[s].bereiche.some(b=>!["heute","klasse","ps","einteilung","schueler"].includes(b));
 function fehlstunden(pid,von,bis){
   const kl=klasseOf(pid), out=[];
   for(const key in db.eintraege){
@@ -1085,7 +1092,7 @@ function renderSchueler(){
     if(q) gruppen=gruppen.map(g=>({...g,ps:g.ps.filter(p=>pname(p).toLowerCase().includes(q))}));
     gruppen=gruppen.filter(g=>g.ps.length||(g.k&&!q&&st.svKf===g.k.id));
     $("svList").innerHTML=gruppen.map(({k,ps})=>`<div class="sec"><div class="sech"><h3>${k?`Klasse ${esc(k.name)}`:"Ohne Klasse"} (${ps.length})</h3>${k?`<span class="muted" style="font-size:.8rem">Klassenlehrkraft: ${esc(klTxt(k)||"–")}</span>`:""}</div>
-      ${ps.map(p=>`<button class="svrow" data-ed="${p.id}"><b>${esc(pname(p))}</b>${badges(p)}${(p.uk||[]).some(id=>L(id))?`<span class="svuk" title="Unterstützerklassen">Unterstützer: ${(p.uk||[]).map(L).filter(Boolean).map(u=>esc(u.name)).join(", ")}</span>`:""}<span class="svgo">ändern ›</span></button>`).join("")||`<div class="empty" style="padding:14px">Noch keine Schüler in dieser Klasse. <button class="linkbtn" data-bulkk="${k?k.id:""}">Namen eingeben</button></div>`}</div>`).join("")
+      ${ps.map(p=>`<button class="svrow" data-ed="${p.id}"><b>${esc(pname(p))}</b>${badges(p)}<span class="svgo">ändern ›</span></button>`).join("")||`<div class="empty" style="padding:14px">Noch keine Schüler in dieser Klasse. <button class="linkbtn" data-bulkk="${k?k.id:""}">Namen eingeben</button></div>`}</div>`).join("")
       ||`<div class="empty">Niemand gefunden.</div>`;
     $("svList").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>studentDialog(b.dataset.ed));
     $("svList").querySelectorAll("[data-bulkk]").forEach(b=>b.onclick=()=>bulkDialog(L(b.dataset.bulkk)||kls[0],true));
@@ -1110,8 +1117,6 @@ function studentDialog(pid,presetK){
     <div class="two"><div class="field"><label for="sdV">Vorname</label><input id="sdV" type="text" maxlength="30" value="${esc(p.vn)}"></div>
       <div class="field" style="width:110px"><label for="sdN">Nachname</label><input id="sdN" type="text" maxlength="3" placeholder="z. B. Sc" value="${esc(p.nk)}"></div></div>
     <div class="field"><label for="sdK">Klasse (mit Klassenlehrkraft)</label><select id="sdK">${klOptions(kl0,true)}</select><div class="nhint" id="sdKh"></div></div>
-    <div class="two"><div class="field"><label for="sdU1">1. Unterstützerklasse</label><select id="sdU1">${ukOpt((p.uk||[])[0])}</select></div>
-      <div class="field" style="flex:1"><label for="sdU2">2. Unterstützerklasse</label><select id="sdU2">${ukOpt((p.uk||[])[1])}</select></div></div>
     <div id="sdBps" class="pc-line" style="gap:22px;align-items:flex-start;margin-bottom:12px">
       <div class="grp"><span class="grp-label">Level</span><div class="seg" id="sdLv">${[1,2,3,4].map(n=>`<button class="opt" type="button" data-lv="${n}" aria-pressed="${p.level===n}">${n}</button>`).join("")}</div></div>
       <div class="grp"><span class="grp-label">Freizeitausweis</span><label class="ck"><input type="checkbox" id="sdAw" ${p.ausweis?"checked":""}> ${AW_ICON} hat Ausweis</label></div></div>
@@ -1119,7 +1124,6 @@ function studentDialog(pid,presetK){
     <div class="mbtns">${neu?"":`<button class="exp" id="sdAb" style="margin-right:auto;color:#a3271f">Abmelden …</button>`}<button class="exp" id="sdNo">Abbrechen</button><button class="prim" id="sdOk">${neu?"Anlegen":"Speichern"}</button></div>`,"wide");
   let lv=p.level;
   const V=$("sdV"), N=$("sdN"), K=$("sdK"), ok=$("sdOk");
-  const ukVorschlag=()=>{ const k=L(K.value), nb=k&&members(k).find(x=>x.id!==pid&&(x.uk||[]).some(Boolean)); return nb?nb.uk:null; };
   const upd=()=>{
     const k=L(K.value), stf=k?k.stufe:p.stufe;
     $("sdBps").classList.toggle("hidden",!STUFEN[stf].level);
@@ -1133,14 +1137,13 @@ function studentDialog(pid,presetK){
       : similar.length?`<div class="notice">Gleicher Vorname schon vorhanden: ${similar.map(x=>`${esc(pname(x))} (${esc(klasseOf(x.id)?.name||"–")})`).join(", ")}</div>`:"";
     ok.disabled=!!same||!v||!n;
   };
-  K.onchange=()=>{ if(neu&&!$("sdU1").value&&!$("sdU2").value){ const u=ukVorschlag(); if(u){ $("sdU1").value=u[0]||""; $("sdU2").value=u[1]||""; } } upd(); };
+  K.onchange=upd;
   V.oninput=upd; N.oninput=upd; K.onchange(); upd();
   m.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.lv; lv=lv===n?null:n; m.querySelectorAll("[data-lv]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.lv===lv)); });
   $("sdNo").onclick=()=>m.remove();
   const store=()=>{
     const t=neu?{id:uid("p"),stufe:p.stufe}:p;
     t.vn=cap(V.value.trim()); t.nk=cap(N.value.trim().toLowerCase());
-    t.uk=[$("sdU1").value||null,$("sdU2").value||null];
     if(neu) db.personen.push(t);
     setKlasse(t.id,K.value||null);
     if(STUFEN[t.stufe].level){ t.level=lv||null; t.ausweis=$("sdAw").checked; } else { t.level=t.level||null; t.ausweis=!!t.ausweis; }
@@ -1228,40 +1231,54 @@ function memberPicker(l){
 }
 
 /* ===== Pädagogische Station (für beide Stufen gemeinsam) ===== */
+const psJetzt=pid=>db.ps.find(x=>x.pid===pid&&x.d===todayStr()&&!x.bis);
 function psDaten(d){
-  const jetzt=Object.keys(db.ampel).filter(x=>x.startsWith(d+"|")).map(x=>({p:P(x.split("|")[1]),a:db.ampel[x]}))
-    .filter(x=>aktiv(x.p)&&x.a.s===1&&!fehltInKlasse(x.p.id,d))
-    .map(x=>{ const lg=db.alog.filter(g=>g.pid===x.p.id&&g.d===d&&g.nach===1&&g.von!==1).pop(); return {...x,seit:lg?lg.t:null,wer:lg?lg.wer:""}; })
-    .sort((a,b)=>(a.seit||"").localeCompare(b.seit||""));
-  const ids=new Set(jetzt.map(x=>x.p.id));
-  const zurueck=[...new Set(db.alog.filter(g=>g.d===d&&g.nach===1).map(g=>g.pid))].filter(id=>!ids.has(id)).map(P).filter(aktiv).sort(byName);
+  const jetzt=db.ps.filter(x=>x.d===d&&!x.bis).map(x=>({...x,p:P(x.pid),seit:x.von})).filter(x=>x.p&&aktiv(x.p)).sort((a,b)=>a.von.localeCompare(b.von));
+  const ids=new Set(jetzt.map(x=>x.pid));
+  const zurueck=db.ps.filter(x=>x.d===d&&x.bis&&!ids.has(x.pid)).map(x=>({...x,p:P(x.pid)})).filter(x=>x.p&&aktiv(x.p)).sort((a,b)=>b.bis.localeCompare(a.bis));
   return {jetzt,zurueck};
 }
-function psRowHtml({p,seit,wer},mitKnopf){
-  const k=klasseOf(p.id);
-  return `<div class="frow"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0">${esc(k?k.name:"")}${k&&k.stufe!==who.stufe?" · "+STUFEN[k.stufe].label:""}</span>${badges(p)}
-    <span class="muted" style="margin-left:auto;font-size:.8rem">${seit?`seit ${timeOf(seit)} Uhr`:""}${wer?` · ${esc(wer)}`:""}${k&&klTxt(k)?` · KL ${esc(klTxt(k))}`:""}</span>${mitKnopf&&who.rolle==="kollegium"?`<button class="exp ps-back" data-psback="${p.id}">↩ zurückschicken</button>`:""}</div>`;
+function psSchicken(pid,fertig){
+  const p=P(pid); if(psJetzt(pid)){ toast(`${p.vn} ist schon in der Päd. Station`); return; }
+  const m=openModal(`<h3>${esc(pname(p))} in die Päd. Station schicken</h3>
+    <div class="field"><label for="psGr">Grund (freiwillig)</label><input id="psGr" type="text" maxlength="120" placeholder="z. B. stört massiv, Streit in der Pause"></div>
+    <div class="mbtns"><button class="exp" id="psNo">Abbrechen</button><button class="prim" id="psOk">Hinschicken</button></div>`);
+  $("psNo").onclick=()=>m.remove();
+  $("psOk").onclick=()=>{ db.ps.push({id:uid("ps"),pid,d:todayStr(),von:new Date().toISOString(),wer:who.kz,grund:$("psGr").value.trim(),bis:null}); save(); m.remove();
+    toast(`${p.vn} ist jetzt in der Päd. Station`); (fertig||renderContent)(); };
+  $("psGr").onkeydown=e=>{ if(e.key==="Enter") $("psOk").click(); };
+  $("psGr").focus();
+}
+function psZurueck(pid,fertig){
+  const x=psJetzt(pid); if(!x) return; const p=P(pid), k=klasseOf(pid);
+  x.bis=new Date().toISOString(); x.werZ=who.kz; save();
+  toast(`${p.vn} ist zurück${k?" in der Klasse "+k.name:""}`); (fertig||renderContent)();
+}
+function psRowHtml(x,mitKnopf){
+  const {p,seit,wer,grund}=x, k=klasseOf(p.id);
+  return `<div class="psrow"><div class="psr1"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0">${esc(k?k.name:"")}</span>
+      <span class="muted psmeta">${seit?`seit ${timeOf(seit)}`:""}${wer?` · von ${esc(wer)}`:""}</span>
+      ${mitKnopf?`<button class="exp ps-back" data-psback="${p.id}">↩ zurück in die Klasse</button>`:""}</div>
+    ${grund?`<div class="psgrund">${esc(grund)}</div>`:""}</div>`;
 }
 function renderPS(){
-  const b=$("body"), d=todayStr(), {jetzt,zurueck}=psDaten(d);
-  let h=`<p class="muted" style="margin:0 0 10px">Alle, die heute auf „PS“ stehen – aus allen Klassen der Basisstufe und der Berufspraxisstufe. Mit „zurückschicken“ geht das Kind wieder in seine Klasse und steht dort auf der gewählten Stufe.</p>`;
-  h+=`<div class="sec"><div class="sech"><h3>⛈️ Gerade in der Pädagogischen Station (${jetzt.length})</h3></div>${jetzt.map(x=>psRowHtml(x,true)).join("")||`<div class="empty" style="padding:14px">Gerade ist niemand in der Pädagogischen Station.</div>`}</div>`;
-  if(zurueck.length) h+=`<div class="sec"><div class="sech"><h3>Heute schon wieder zurück (${zurueck.length})</h3></div><div class="chips">${zurueck.map(p=>`<button class="pchip" data-open="${p.id}">${esc(pname(p))} <span class="kl">${esc(klasseOf(p.id)?.name||"")}</span> ${pill(aOf(d,p.id).s)}</button>`).join("")}</div></div>`;
-  b.innerHTML=h;
-  b.querySelectorAll("[data-psback]").forEach(x=>x.onclick=()=>psZurueckDialog(x.dataset.psback));
-}
-function psZurueckDialog(pid){
-  const p=P(pid), d=todayStr(), a=aOf(d,pid), ziel=a.ort?L(a.ort):klasseOf(pid);
-  const wohin=ziel?(a.ort?`in die Unterstützerklasse ${esc(ziel.name)}`:`in die Klasse ${esc(ziel.name)}`):"in die Klasse";
-  const m=openModal(`<h3>${esc(p.vn)} zurückschicken</h3>
-    <p>${esc(p.vn)} geht zurück ${wohin}. Auf welcher Stufe geht es dort weiter?</p>
-    <div class="ps-stufen">${[2,3,4,5,6,7].map(s=>`<button class="ps-st ${aFarbe(s)}" data-s="${s}">${pill(s)}<span>${A_LABEL[s]||"Stufe "+s}</span></button>`).join("")}</div>
-    <div class="mbtns"><button class="exp" id="pzNo">Abbrechen</button></div>`);
-  m.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{
-    aSet(d,pid,{s:+x.dataset.s}); m.remove(); renderContent();
-    toast(`${p.vn} ist zurück${ziel?" in "+ziel.name:""} – Stufe ${x.dataset.s}`);
-  });
-  $("pzNo").onclick=()=>m.remove();
+  const c=$("content"), d=todayStr(), {jetzt,zurueck}=psDaten(d), kolleg=who.rolle==="kollegium";
+  let h=`<div class="controls">
+    ${kolleg?`<div class="grp" style="flex:1 1 260px"><span class="grp-label">Kind in die Päd. Station schicken</span><div class="search"><input type="text" id="psQ" placeholder="Name eingeben …" autocomplete="off"><div id="psQr" class="qres"></div></div></div>`:""}
+    <div class="grp"><span class="grp-label">Für den Bildschirm</span><div class="bands"><button class="exp" id="anzBtn">📺 Anzeige öffnen</button>${PIP_OK?`<button class="exp" id="pipBtn">⧉ Mini-Fenster</button>`:""}</div></div></div>`;
+  h+=`<div class="sec"><div class="sech"><h3>Gerade in der Päd. Station (${jetzt.length})</h3><span class="muted" style="font-size:.8rem">Basisstufe und Berufspraxisstufe</span></div>${jetzt.map(x=>psRowHtml(x,kolleg)).join("")||`<div class="empty" style="padding:14px">Gerade ist niemand in der Päd. Station.</div>`}</div>`;
+  if(zurueck.length) h+=`<div class="sec"><div class="sech"><h3>Heute schon wieder zurück (${zurueck.length})</h3></div>${zurueck.map(x=>`<div class="psrow"><div class="psr1"><button class="nmbtn" data-open="${x.p.id}">${esc(pname(x.p))}</button><span class="kl" style="margin:0">${esc(klasseOf(x.p.id)?.name||"")}</span><span class="muted psmeta">${timeOf(x.von)}–${timeOf(x.bis)} Uhr${x.werZ?` · zurück durch ${esc(x.werZ)}`:""}</span></div></div>`).join("")}</div>`;
+  c.innerHTML=h;
+  c.querySelectorAll("[data-psback]").forEach(x=>x.onclick=()=>psZurueck(x.dataset.psback));
+  $("anzBtn").onclick=()=>{ const w=window.open(location.pathname+location.search+"#anzeige=PS","anz_PS","popup,width=1100,height=760"); if(!w) toast("Bitte Pop-ups für diese Seite erlauben"); };
+  if($("pipBtn")) $("pipBtn").onclick=()=>openPip("PS");
+  const q=$("psQ"), qr=$("psQr"); if(!q) return;
+  q.oninput=()=>{
+    const t=q.value.trim().toLowerCase(); if(!t){ qr.innerHTML=""; return; }
+    const hits=db.personen.filter(p=>aktiv(p)&&pname(p).toLowerCase().includes(t)).sort((a,b)=>(a.stufe===who.stufe?0:1)-(b.stufe===who.stufe?0:1)||byName(a,b)).slice(0,8);
+    qr.innerHTML=hits.map(p=>{ const da=psJetzt(p.id); return `<button data-psgo="${p.id}" ${da?"disabled":""}>${esc(pname(p))} <span class="kl">Klasse ${esc(klasseOf(p.id)?.name||"–")}</span>${da?` <span class="kl">· ist schon dort</span>`:""}</button>`; }).join("")||`<button disabled style="color:var(--ink-soft);font-weight:400">Niemand gefunden</button>`;
+    qr.querySelectorAll("[data-psgo]").forEach(b=>b.onclick=()=>psSchicken(b.dataset.psgo));
+  };
 }
 function renderAnzeigePS(root,isPip){
   const d=todayStr(), {jetzt}=psDaten(d);
@@ -1464,13 +1481,12 @@ function renderCard(){
         <button class="prim" id="nSave" disabled>Speichern</button></div>
       <div class="nhint">Notizen verschwinden nach ${NOTE_DAYS} Tagen von selbst. Angeheftete bleiben, bis man sie löst, und stehen in allen Listen unter dem Namen.${kolleg?"":" Deine Notizen sieht auch das Kollegium."}</div></div>
     ${ns.length?ns.map(n=>noteHtml(n,{actions:true})).join(""):`<p class="muted">Keine aktuellen Notizen.</p>`}</div>`;
-  // Ampel heute
-  { const T=todayStr(), a=aOf(T,p.id), lg=db.alog.filter(x=>x.pid===p.id&&x.d===T);
-    const uk=(p.uk||[]).filter(Boolean).map(id=>L(id)?.name).filter(Boolean);
-    h+=`<div class="pc-sec"><span class="grp-label">Ampel heute</span>
-      <div class="pc-line">${pill(a.s)} <b>${A_LABEL[a.s]||"Stufe "+a.s}</b>${a.ort?`<span class="muted">· in Unterstützerklasse ${esc(L(a.ort)?.name||"")}</span>`:""}</div>
-      ${lg.length?`<div class="subinfo">${lg.map(x=>`${timeOf(x.t)}: ${x.von===x.nach?"":`${x.von} → ${x.nach}`}${x.ort&&x.ort!==x.ortVon?` (geht in ${esc(L(x.ort)?.name||"")})`:""}${!x.ort&&x.ortVon?" (zurück in die eigene Klasse)":""} · ${esc(x.wer)}`).join("<br>")}</div>`:""}
-      <div class="subinfo">Unterstützerklassen: ${uk.length?uk.map((n,i)=>`${i+1}. ${esc(n)}`).join(", "):"noch keine eingetragen"}</div></div>`; }
+  // Päd. Station
+  { const T=todayStr(), jetzt=psJetzt(p.id), heute=db.ps.filter(x=>x.pid===p.id&&x.d===T&&x.bis);
+    h+=`<div class="pc-sec"><span class="grp-label">Päd. Station</span>
+      ${jetzt?`<div class="pc-line"><b style="color:#a3271f">Ist gerade in der Päd. Station</b><span class="muted">seit ${timeOf(jetzt.von)} · von ${esc(jetzt.wer)}</span></div>${jetzt.grund?`<div class="subinfo">${esc(jetzt.grund)}</div>`:""}`:`<div class="pc-line muted">Gerade nicht in der Päd. Station.</div>`}
+      ${heute.length?`<div class="subinfo">Heute schon: ${heute.map(x=>`${timeOf(x.von)}–${timeOf(x.bis)}`).join(", ")}</div>`:""}
+      ${kolleg?`<div style="margin-top:8px">${jetzt?`<button class="exp" id="psCardBtn">↩ zurück in die Klasse</button>`:`<button class="exp" id="psCardBtn">In die Päd. Station schicken</button>`}</div>`:""}</div>`; }
   // Tagesstatus
   h+=`<div class="pc-sec"><span class="grp-label">${d===todayStr()?"Heute":formatDE(d)} in allen Listen</span>
     ${lists.map(l=>{ const e=entry(l.id,d,p.id); return `<div class="ct-row"><span>${esc(listLabel(l))}</span><b class="${e?.a||""}">${e&&e.a?statusText(e):"noch nicht erfasst"}</b></div>`; }).join("")}</div>`;
@@ -1487,6 +1503,7 @@ function renderCard(){
 
   $("cardX").onclick=closeCard;
   const ce=$("cardEdit"); if(ce) ce.onclick=()=>studentDialog(p.id);
+  const pb=$("psCardBtn"); if(pb) pb.onclick=()=>psJetzt(p.id)?psZurueck(p.id,renderCard):psSchicken(p.id,renderCard);
   box.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.lv; p.level=p.level===n?null:n; save(); renderCard(); toast(p.level?`Level ${p.level} gespeichert`:"Level entfernt"); });
   const aw=$("awBtn"); if(aw) aw.onclick=()=>{ p.ausweis=!p.ausweis; save(); renderCard(); toast(p.ausweis?"Freizeitausweis eingetragen":"Freizeitausweis entfernt"); };
   const txt=$("nText"), kat=$("nKat"), ogs=$("nOgs"), sv=$("nSave");
@@ -1797,7 +1814,7 @@ window.addEventListener("storage",e=>{
   try{ db=JSON.parse(e.newValue); }catch(_){ return; }
   renderPip();
   if(ANZ_LID){ renderAnzeige(ANZ_LID,$("anzView")); return; }
-  if(who&&st.bereich==="ampel"&&!aDrag&&!document.querySelector(".modal-back")) renderContent();
+  if(who&&(st.bereich==="ps"||st.bereich==="heute")&&!aDrag&&!document.querySelector(".modal-back")) renderContent();
 });
 load();
 const ANZ_LID=(location.hash.match(/anzeige=([^&]+)/)||[])[1]||null;
