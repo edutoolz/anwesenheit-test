@@ -431,6 +431,16 @@
   .chkwhen{margin-left:auto;font-size:.78rem}
   @media (max-width:480px){ .tabs .tab{padding:7px 9px;font-size:.84rem} .tabn{margin-left:4px} }
   .chkall{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700}
+  .nacnt{font-size:.8rem;background:#fff1d6;color:#7a5a12;border-radius:7px;padding:1px 7px}
+  .nacnt.viel{background:#fde8e6;color:#a3271f}
+  .pcsum{display:flex;gap:10px;margin:8px 0}
+  .pcsum>div{flex:1;display:flex;gap:8px;align-items:center;background:#f6f8f7;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .pcsum b{font-size:1.25rem}
+  .pcsum span{font-size:.84rem;line-height:1.25}
+  .pcsum small{color:var(--ink-soft)}
+  .pcverlauf summary{cursor:pointer;color:var(--ink-soft);font-size:.86rem;font-weight:600;margin:4px 0}
+  .pcverlauf div{font-size:.84rem;padding:4px 0;border-top:1px solid var(--line)}
+  .pcbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 </style>
 </head>
 <body>
@@ -457,14 +467,14 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_17", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_18", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
   bs: {label:"Basisstufe",        bereiche:["heute","klasse","angebote","ag","ps","schueler"], level:false, ausweis:false, mitarbeit:false},
   bps:{label:"Berufspraxisstufe", bereiche:["heute","klasse","foerderband","ag","praxistag","sport","einteilung","ps","schueler"], level:true, ausweis:true, mitarbeit:true}
 };
-const BEREICH_LABEL={heute:"Heute",klasse:"Klasse",ps:"Päd. Station",angebote:"Angebote",foerderband:"Förderbänder",ag:"AGs",praxistag:"Praxistag",sport:"Sport",einteilung:"Einteilung",schueler:"Verwaltung"};
+const BEREICH_LABEL={heute:"Heute",klasse:"Klasse",ps:"PS / NA",angebote:"Angebote",foerderband:"Förderbänder",ag:"AGs",praxistag:"Praxistag",sport:"Sport",einteilung:"Einteilung",schueler:"Verwaltung"};
 
 /* Verhaltensampel (Chancensystem): 10 Stufen, von unten 1 = PS (rot), 2–5 gelb, 6–10 grün; Start jeden Tag auf 7 */
 const AMPEL_START=7, AMPEL_STUFEN=[10,9,8,7,6,5,4,3,2,1], AMPEL_TAGE=28;
@@ -579,13 +589,24 @@ function seed(){
   const abhaken=[{id:"c1",lid:K8.id,titel:"Ausflug Zoo",info:"8 € bis Freitag",von:"STE",am:ago(48),fertig:false,haken:Object.fromEntries([k8[0],k8[2],k8[3],k8[5]].map((p,i)=>[p,{am:ago(40-i*6),von:"STE"}]))},
     {id:"c2",lid:B2.id,titel:"Elternbrief Weihnachtsfeier zurück",info:"",von:"BER",am:ago(26),fertig:false,haken:Object.fromEntries([b2[0],b2[1],b2[4]].map(p=>[p,{am:ago(20),von:"BER"}]))},
     {id:"c3",lid:K8.id,titel:"Kopiergeld 1. Halbjahr",info:"5 €",von:"STE",am:ago(24*40),fertig:true,haken:Object.fromEntries(k8.map(p=>[p,{am:ago(24*35),von:"STE"}]))}];
+  // frühere PS-Besuche (für die Jahres-Zusammenfassung)
+  const tagVor=n=>{ let x=T,k=0; while(k<n){ x=addDays(x,-1); const w=new Date(x+"T12:00:00").getDay(); if(w>0&&w<6) k++; } return x; };
+  const alt=(pid,n,h,wer,grund)=>{ const d=tagVor(n), v=new Date(d+"T"+h+":00").toISOString(); ps.push({id:uid("ps"),pid,d,von:v,wer,grund,bis:new Date(new Date(v).getTime()+40*60e3).toISOString(),werZ:"SCH"}); };
+  alt(k9[2],3,"09:10","MÜL","Arbeitsverweigerung"); alt(k9[2],9,"10:40","KAY",""); alt(k9[2],21,"08:50","MÜL","Streit mit Mitschüler"); alt(k9[2],44,"11:20","STE","");
+  alt(b3[2],6,"09:30","ÖZT",""); alt(b3[2],30,"10:05","WEB","Hat gegen die Tür getreten");
+  alt(k8[1],12,"12:10","STE",""); alt(k10[1],15,"09:00","KAY","");
+  // Nacharbeiten
+  const na=[]; const NA=(pid,n,wer,grund,erl)=>{ const d=tagVor(n); na.push({id:uid("na"),pid,am:new Date(d+"T10:00:00").toISOString(),von:wer,grund,erl:erl?{am:new Date(tagVor(erl)+"T14:00:00").toISOString(),wer:"SCH"}:null}); };
+  NA(k9[2],1,"MÜL","Hausaufgaben 3× nicht gemacht"); NA(k9[2],2,"KAY","Handy im Unterricht"); NA(k9[2],4,"MÜL","Arbeitsverweigerung");
+  NA(k9[2],15,"STE","Zu spät aus der Pause",13); NA(k8[2],3,"STE","Unterricht gestört"); NA(k8[2],20,"STE","Unterricht gestört",18);
+  NA(k10[4],2,"KAY","Pausenvorfall"); NA(b3[2],5,"ÖZT","Material zerstört"); NA(b3[2],25,"WEB","Unterricht gestört",22);
   const KL={"8a":["STE"],"9a":["MÜL"],"10a":["KAY"],"2a":["BER"],"3a":["ÖZT","WEB"]};
   listen.filter(l=>l.bereich==="klasse").forEach(l=>{ l.kl=KL[l.name]||[]; });
   const lehrkraefte=[["STE","","Lehrkraft"],["MÜL","Frau Müller","Lehrkraft"],["KAY","Herr Kaya","Lehrkraft"],["BER","Frau Berger","Lehrkraft"],["ÖZT","Frau Öztürk","Lehrkraft"],["WEB","Herr Weber","Lehrkraft"],["SCH","Frau Schmitz","Päd. Station"],["Anna","Anna","OGS"]].map(([kz,name,rolle])=>({kz,name,rolle}));
   const sp=[["STE","Zahlenraum bis 100"],["MÜL","Grundrechenarten"],["KAY","Prozent und Geld"]].map(([kz,bez],i)=>({id:"s"+(i+1),kz,bez}));
   const zu={}; [k8[0],k8[3],k9[4],k10[2]].forEach(p=>zu[p]="s1"); [k8[1],k8[5],k9[2],k9[3]].forEach(p=>zu[p]="s2"); [k9[1],k10[0],k10[3]].forEach(p=>zu[p]="s3");
   const einteilungen=[{id:"e1",titel:"Förderband Mathe 26/27",spalten:sp,zu}];
-  return {v:1,personen,listen,eintraege,notizen,visits:{},ampel,alog,asnap,akrone:{},lehrkraefte,einteilungen,ps,abhaken};
+  return {v:1,personen,listen,eintraege,notizen,visits:{},ampel,alog,asnap,akrone:{},lehrkraefte,einteilungen,ps,abhaken,na};
 }
 
 /* ===== Speicher ===== */
@@ -600,7 +621,8 @@ function load(){
   const alt=addDays(todayStr(),-AMPEL_TAGE);  // Ampel-Verlauf nach 4 Wochen löschen
   ["ampel","asnap","akrone"].forEach(k=>Object.keys(db[k]).forEach(x=>{ if(x.split("|")[0]<alt) delete db[k][x]; }));
   db.alog=db.alog.filter(x=>x.d>=alt);
-  db.ps=(db.ps||[]).filter(x=>x.d>=alt);
+  db.ps=(db.ps||[]).filter(x=>x.d>=semester("jahr").von);   // PS-Besuche bleiben das ganze Schuljahr
+  db.na=db.na||[];
   db.abhaken=db.abhaken||[];
   psAuto();
   save();
@@ -771,6 +793,12 @@ function renderHeute(){
     const ps=psDaten(d).jetzt.filter(x=>x.p.stufe===s);
     tiles.push({k:"ps",t:"Päd. Station",n:ps.length,alarm:ps.length>0,prev:ps.map(({p})=>`${esc(p.vn)} ${klN(p)}`).join(" · ")||"niemand",
       body:ps.map(x=>hrow(x.p,`${x.seit?"seit "+timeOf(x.seit):""}${x.wer?" · "+esc(x.wer):""}`)).join("")||leer("Gerade ist niemand in der Pädagogischen Station.")});
+
+    // Nacharbeit (offen, Kinder dieser Stufe)
+    { const m2=new Map(); db.na.filter(x=>!x.erl).forEach(x=>{ const q=P(x.pid); if(q&&aktiv(q)&&q.stufe===s) m2.set(x.pid,(m2.get(x.pid)||0)+1); });
+      const rows=[...m2.entries()].map(([pid,n])=>({p:P(pid),n})).sort((a,b)=>b.n-a.n||klSort(a.p,b.p));
+      tiles.push({k:"na",t:"Nacharbeit offen",n:rows.reduce((a,x)=>a+x.n,0),prev:rows.map(({p,n})=>`${esc(p.vn)} ${n}×`).join(" · ")||"keine",
+        body:rows.map(({p,n})=>hrow(p,`${n} offen`)).join("")||leer("Keine offenen Nacharbeiten.")}); }
 
     // Notizen
     const ns=db.notizen.filter(n=>isActive(n)&&canSee(n)&&aktiv(P(n.pid))&&P(n.pid).stufe===s).sort((a,b)=>isNeu(b)-isNeu(a)||noteSort(a,b));
@@ -1359,21 +1387,64 @@ function psRowHtml(x,mitKnopf){
       ${mitKnopf?`<button class="exp ps-back" data-psback="${p.id}">↩ zurück in die Klasse</button>`:""}</div>
     ${grund?`<div class="psgrund">${esc(grund)}</div>`:""}</div>`;
 }
+/* ===== Nacharbeit (NA): wird gesammelt, bleibt offen bis abgesessen ===== */
+const naOffen=pid=>db.na.filter(x=>x.pid===pid&&!x.erl).sort((a,b)=>a.am.localeCompare(b.am));
+function naDialog(pid,fertig){
+  const p=P(pid); let anz=1;
+  const m=openModal(`<h3>Nacharbeit für ${esc(pname(p))}</h3>
+    ${naOffen(pid).length?`<p class="muted" style="margin:0 0 10px">${esc(p.vn)} hat schon ${naOffen(pid).length} offene Nacharbeit${naOffen(pid).length>1?"en":""}.</p>`:""}
+    <div class="field"><label for="naGr">Grund (freiwillig)</label><input id="naGr" type="text" maxlength="120" placeholder="z. B. Hausaufgaben, Unterricht gestört"></div>
+    <div class="grp" style="margin-bottom:12px"><span class="grp-label">Anzahl</span><div class="seg lvl" id="naAnz">${[1,2,3].map(n=>`<button class="opt" type="button" data-n="${n}" aria-pressed="${n===1}">${n}</button>`).join("")}</div></div>
+    <div class="mbtns"><button class="exp" id="naNo">Abbrechen</button><button class="prim" id="naOk">Eintragen</button></div>`);
+  m.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ anz=+b.dataset.n; m.querySelectorAll("[data-n]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.n===anz)); });
+  $("naNo").onclick=()=>m.remove();
+  $("naOk").onclick=()=>{ const am=new Date().toISOString(), gr=$("naGr").value.trim();
+    for(let i=0;i<anz;i++) db.na.push({id:uid("na"),pid,am,von:who.kz,grund:gr,erl:null});
+    save(); m.remove(); toast(`${p.vn}: ${anz} Nacharbeit${anz>1?"en":""} eingetragen`); (fertig||renderContent)(); };
+  $("naGr").focus();
+}
+function naAbsitzen(pid,fertig){
+  const x=naOffen(pid)[0]; if(!x) return; x.erl={am:new Date().toISOString(),wer:who.kz}; save();
+  const rest=naOffen(pid).length; toast(`${P(pid).vn}: Nacharbeit abgesessen${rest?` – noch ${rest} offen`:""}`); (fertig||renderContent)();
+}
+function naRueckgaengig(id,fertig){ const x=db.na.find(y=>y.id===id); if(!x) return; x.erl=null; save(); toast("Wieder offen"); (fertig||renderContent)(); }
 function renderPS(){
-  const c=$("content"), d=todayStr(), {jetzt,zurueck}=psDaten(d), kolleg=who.rolle==="kollegium";
-  let h=`<div class="controls">
-    ${kolleg?`<div class="grp" style="flex:1 1 260px"><span class="grp-label">Kind in die Päd. Station schicken</span><div class="search"><input type="text" id="psQ" placeholder="Name eingeben …" autocomplete="off"><div id="psQr" class="qres"></div></div></div>`:""}</div>`;
-  h+=`<div class="sec"><div class="sech"><h3>Gerade in der Päd. Station (${jetzt.length})</h3><span class="muted" style="font-size:.8rem">beide Stufen · nach spätestens 1 Std. automatisch zurück</span></div>${jetzt.map(x=>psRowHtml(x,kolleg)).join("")||`<div class="empty" style="padding:14px">Gerade ist niemand in der Päd. Station.</div>`}</div>`;
-  if(zurueck.length) h+=`<div class="sec"><div class="sech"><h3>Heute schon wieder zurück (${zurueck.length})</h3></div>${zurueck.map(x=>`<div class="psrow"><div class="psr1"><button class="nmbtn" data-open="${x.p.id}">${esc(pname(x.p))}</button><span class="kl" style="margin:0">${esc(klasseOf(x.p.id)?.name||"")}</span><span class="muted psmeta">${timeOf(x.von)}–${timeOf(x.bis)} Uhr${psZurueckTxt(x)?` · ${psZurueckTxt(x)}`:""}</span></div></div>`).join("")}</div>`;
-  c.innerHTML=h;
-  c.querySelectorAll("[data-psback]").forEach(x=>x.onclick=()=>psZurueck(x.dataset.psback));
-  const q=$("psQ"), qr=$("psQr"); if(!q) return;
-  q.oninput=()=>{
-    const t=q.value.trim().toLowerCase(); if(!t){ qr.innerHTML=""; return; }
-    const hits=db.personen.filter(p=>aktiv(p)&&pname(p).toLowerCase().includes(t)).sort((a,b)=>(a.stufe===who.stufe?0:1)-(b.stufe===who.stufe?0:1)||byName(a,b)).slice(0,8);
-    qr.innerHTML=hits.map(p=>{ const da=psJetzt(p.id); return `<button data-psgo="${p.id}" ${da?"disabled":""}>${esc(pname(p))} <span class="kl">Klasse ${esc(klasseOf(p.id)?.name||"–")}</span>${da?` <span class="kl">· ist schon dort</span>`:""}</button>`; }).join("")||`<button disabled style="color:var(--ink-soft);font-weight:400">Niemand gefunden</button>`;
-    qr.querySelectorAll("[data-psgo]").forEach(b=>b.onclick=()=>psSchicken(b.dataset.psgo));
-  };
+  const c=$("content"), kolleg=who.rolle==="kollegium", tab=st.psTab||"ps";
+  const nOffen=db.na.filter(x=>!x.erl&&aktiv(P(x.pid))).length, nPS=psDaten(todayStr()).jetzt.length;
+  c.innerHTML=`<div class="tabs">${[["ps","Päd. Station",nPS],["na","Nacharbeit",nOffen]].map(([k,t,n])=>`<button class="tab" data-pt="${k}" aria-pressed="${tab===k}">${t}${n?`<span class="tabn">${n}</span>`:""}</button>`).join("")}</div><div id="psBody"></div>`;
+  c.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{ st.psTab=b.dataset.pt; renderPS(); });
+  const box=$("psBody");
+  const suche=(label,id,go,dis)=>{ if(!kolleg) return "";
+    return `<div class="controls"><div class="grp" style="flex:1 1 260px"><span class="grp-label">${label}</span><div class="search"><input type="text" id="${id}" placeholder="Name eingeben …" autocomplete="off"><div id="${id}r" class="qres"></div></div></div></div>`; };
+  const wireSuche=(id,go,dis)=>{ const q=$(id), qr=$(id+"r"); if(!q) return;
+    q.oninput=()=>{ const t=q.value.trim().toLowerCase(); if(!t){ qr.innerHTML=""; return; }
+      const hits=db.personen.filter(p=>aktiv(p)&&pname(p).toLowerCase().includes(t)).sort((a,b)=>(a.stufe===who.stufe?0:1)-(b.stufe===who.stufe?0:1)||byName(a,b)).slice(0,8);
+      qr.innerHTML=hits.map(p=>{ const da=dis(p); return `<button data-go="${p.id}" ${da?"disabled":""}>${esc(pname(p))} <span class="kl">Klasse ${esc(klasseOf(p.id)?.name||"–")}</span>${da?` <span class="kl">· ${da}</span>`:""}</button>`; }).join("")||`<button disabled style="color:var(--ink-soft);font-weight:400">Niemand gefunden</button>`;
+      qr.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go)); }; };
+  if(tab==="ps"){
+    const {jetzt,zurueck}=psDaten(todayStr());
+    let h=suche("Kind in die Päd. Station schicken","psQ");
+    h+=`<div class="sec"><div class="sech"><h3>Gerade in der Päd. Station (${jetzt.length})</h3><span class="muted" style="font-size:.8rem">beide Stufen · nach spätestens 1 Std. automatisch zurück</span></div>${jetzt.map(x=>psRowHtml(x,kolleg)).join("")||`<div class="empty" style="padding:14px">Gerade ist niemand in der Päd. Station.</div>`}</div>`;
+    if(zurueck.length) h+=`<div class="sec"><div class="sech"><h3>Heute schon wieder zurück (${zurueck.length})</h3></div>${zurueck.map(x=>`<div class="psrow"><div class="psr1"><button class="nmbtn" data-open="${x.p.id}">${esc(pname(x.p))}</button><span class="kl" style="margin:0">${esc(klasseOf(x.p.id)?.name||"")}</span><span class="muted psmeta">${timeOf(x.von)}–${timeOf(x.bis)} Uhr${psZurueckTxt(x)?` · ${psZurueckTxt(x)}`:""}</span></div></div>`).join("")}</div>`;
+    box.innerHTML=h;
+    box.querySelectorAll("[data-psback]").forEach(x=>x.onclick=()=>psZurueck(x.dataset.psback));
+    wireSuche("psQ",pid=>psSchicken(pid),p=>psJetzt(p.id)?"ist schon dort":"");
+    return;
+  }
+  // Nacharbeit
+  const byP=new Map(); db.na.filter(x=>!x.erl).forEach(x=>{ if(!byP.has(x.pid)) byP.set(x.pid,[]); byP.get(x.pid).push(x); });
+  const offen=[...byP.entries()].map(([pid,arr])=>({p:P(pid),arr:arr.sort((a,b)=>a.am.localeCompare(b.am))})).filter(x=>x.p&&aktiv(x.p)).sort((a,b)=>b.arr.length-a.arr.length||klSort(a.p,b.p));
+  const T=todayStr(), heute=db.na.filter(x=>x.erl&&x.erl.am.slice(0,10)===T&&aktiv(P(x.pid))).sort((a,b)=>b.erl.am.localeCompare(a.erl.am));
+  let h=suche("Nacharbeit eintragen","naQ");
+  h+=`<div class="sec"><div class="sech"><h3>Offene Nacharbeiten (${offen.length} ${offen.length===1?"Kind":"Kinder"}, ${offen.reduce((n,x)=>n+x.arr.length,0)} insgesamt)</h3><span class="muted" style="font-size:.8rem">bleiben offen, bis sie abgesessen sind</span></div>
+    ${offen.map(({p,arr})=>`<div class="psrow"><div class="psr1"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0">${esc(klasseOf(p.id)?.name||"")}</span><b class="nacnt ${arr.length>=3?"viel":""}">${arr.length}×</b>
+        <span class="muted psmeta">seit ${shortDE(arr[0].am.slice(0,10))}</span>${kolleg?`<button class="exp ps-back" data-nadone="${p.id}">✓ 1 abgesessen</button>`:""}</div>
+      <div class="psgrund">${arr.map(x=>`${shortDE(x.am.slice(0,10))} ${esc(x.grund||"ohne Grund")} (${esc(x.von)})`).join(" · ")}</div></div>`).join("")||`<div class="empty" style="padding:14px">Keine offenen Nacharbeiten.</div>`}</div>`;
+  if(heute.length) h+=`<div class="sec"><div class="sech"><h3>Heute abgesessen (${heute.length})</h3></div>${heute.map(x=>`<div class="psrow"><div class="psr1"><button class="nmbtn" data-open="${x.pid}">${esc(pname(P(x.pid)))}</button><span class="kl" style="margin:0">${esc(klasseOf(x.pid)?.name||"")}</span><span class="muted psmeta">${timeOf(x.erl.am)} · ${esc(x.erl.wer)}</span>${kolleg?`<button class="linkbtn" style="margin-left:auto" data-naundo="${x.id}">rückgängig</button>`:""}</div></div>`).join("")}</div>`;
+  box.innerHTML=h;
+  box.querySelectorAll("[data-nadone]").forEach(b=>b.onclick=()=>naAbsitzen(b.dataset.nadone));
+  box.querySelectorAll("[data-naundo]").forEach(b=>b.onclick=()=>naRueckgaengig(b.dataset.naundo));
+  wireSuche("naQ",pid=>naDialog(pid),()=>"");
 }
 function renderAnzeigePS(root,isPip){
   const d=todayStr(), {jetzt}=psDaten(d);
@@ -1576,12 +1647,21 @@ function renderCard(){
         <button class="prim" id="nSave" disabled>Speichern</button></div>
       <div class="nhint">Notizen verschwinden nach ${NOTE_DAYS} Tagen von selbst. Angeheftete bleiben, bis man sie löst, und stehen in allen Listen unter dem Namen.${kolleg?"":" Deine Notizen sieht auch das Kollegium."}</div></div>
     ${ns.length?ns.map(n=>noteHtml(n,{actions:true})).join(""):`<p class="muted">Keine aktuellen Notizen.</p>`}</div>`;
-  // Päd. Station
-  { const T=todayStr(), jetzt=psJetzt(p.id), heute=db.ps.filter(x=>x.pid===p.id&&x.d===T&&x.bis);
-    h+=`<div class="pc-sec"><span class="grp-label">Päd. Station</span>
-      ${jetzt?`<div class="pc-line"><b style="color:#a3271f">Ist gerade in der Päd. Station</b><span class="muted">seit ${timeOf(jetzt.von)} · von ${esc(jetzt.wer)} · geht um ${timeOf(psEnde(jetzt))} Uhr automatisch zurück</span></div>${jetzt.grund?`<div class="subinfo">${esc(jetzt.grund)}</div>`:""}`:`<div class="pc-line muted">Gerade nicht in der Päd. Station.</div>`}
-      ${heute.length?`<div class="subinfo">Heute schon: ${heute.map(x=>`${timeOf(x.von)}–${timeOf(x.bis)}`).join(", ")}</div>`:""}
-      ${kolleg?`<div style="margin-top:8px">${jetzt?`<button class="exp" id="psCardBtn">↩ zurück in die Klasse</button>`:`<button class="exp" id="psCardBtn">In die Päd. Station schicken</button>`}</div>`:""}</div>`; }
+  // PS / Nacharbeit
+  { const T=todayStr(), jetzt=psJetzt(p.id), J=semester("jahr");
+    const psJahr=db.ps.filter(x=>x.pid===p.id&&x.d>=J.von).sort((a,b)=>b.von.localeCompare(a.von));
+    const vier=addDays(T,-28), ps4=psJahr.filter(x=>x.d>=vier).length;
+    const naJahr=db.na.filter(x=>x.pid===p.id&&x.am.slice(0,10)>=J.von).sort((a,b)=>b.am.localeCompare(a.am)), naO=naJahr.filter(x=>!x.erl);
+    const sj=`${String(schoolStartYear()).slice(2)}/${String(schoolStartYear()+1).slice(2)}`;
+    h+=`<div class="pc-sec"><span class="grp-label">PS / Nacharbeit</span>
+      ${jetzt?`<div class="pc-line"><b style="color:#a3271f">Ist gerade in der Päd. Station</b><span class="muted">seit ${timeOf(jetzt.von)} · von ${esc(jetzt.wer)} · geht um ${timeOf(psEnde(jetzt))} Uhr automatisch zurück</span></div>${jetzt.grund?`<div class="subinfo">${esc(jetzt.grund)}</div>`:""}`:""}
+      ${naO.length?`<div class="pc-line"><b style="color:#7a5a12">${naO.length} offene Nacharbeit${naO.length>1?"en":""}</b><span class="muted">${naO.map(x=>esc(x.grund||"ohne Grund")).join(" · ")}</span></div>`:""}
+      <div class="pcsum"><div><b>${psJahr.length}×</b><span>in der PS<br><small>${ps4} in den letzten 4 Wochen</small></span></div>
+        <div><b>${naJahr.length}</b><span>Nacharbeit${naJahr.length===1?"":"en"}<br><small>${naJahr.length-naO.length} abgesessen · ${naO.length} offen</small></span></div></div>
+      ${psJahr.length||naJahr.length?`<details class="pcverlauf"><summary>Verlauf im Schuljahr ${sj}</summary>${[...psJahr.map(x=>({t:x.von,h:`<b>PS</b> ${shortDE(x.d)} ${timeOf(x.von)}${x.bis?"–"+timeOf(x.bis):" (jetzt)"} · ${esc(x.wer)}${x.grund?" · "+esc(x.grund):""}`})),
+        ...naJahr.map(x=>({t:x.am,h:`<b>NA</b> ${shortDE(x.am.slice(0,10))} · ${esc(x.von)}${x.grund?" · "+esc(x.grund):""} · ${x.erl?`abgesessen ${shortDE(x.erl.am.slice(0,10))}`:`<span style="color:#7a5a12">offen</span>`}`}))]
+        .sort((a,b)=>b.t.localeCompare(a.t)).map(x=>`<div>${x.h}</div>`).join("")}</details>`:""}
+      ${kolleg?`<div class="pcbtns">${jetzt?`<button class="exp" id="psCardBtn">↩ zurück in die Klasse</button>`:`<button class="exp" id="psCardBtn">In die PS schicken</button>`}<button class="exp" id="naCardBtn">+ Nacharbeit</button>${naO.length?`<button class="exp" id="naCardDone">✓ 1 abgesessen</button>`:""}</div>`:""}</div>`; }
   // Tagesstatus
   h+=`<div class="pc-sec"><span class="grp-label">${d===todayStr()?"Heute":formatDE(d)} in allen Listen</span>
     ${lists.map(l=>{ const e=entry(l.id,d,p.id); return `<div class="ct-row"><span>${esc(listLabel(l))}</span><b class="${e?.a||""}">${e&&e.a?statusText(e):"noch nicht erfasst"}</b></div>`; }).join("")}</div>`;
@@ -1599,6 +1679,8 @@ function renderCard(){
   $("cardX").onclick=closeCard;
   const ce=$("cardEdit"); if(ce) ce.onclick=()=>studentDialog(p.id);
   const pb=$("psCardBtn"); if(pb) pb.onclick=()=>psJetzt(p.id)?psZurueck(p.id,renderCard):psSchicken(p.id,renderCard);
+  const nb=$("naCardBtn"); if(nb) nb.onclick=()=>naDialog(p.id,renderCard);
+  const nd=$("naCardDone"); if(nd) nd.onclick=()=>naAbsitzen(p.id,renderCard);
   box.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.lv; p.level=p.level===n?null:n; save(); renderCard(); toast(p.level?`Level ${p.level} gespeichert`:"Level entfernt"); });
   const aw=$("awBtn"); if(aw) aw.onclick=()=>{ p.ausweis=!p.ausweis; save(); renderCard(); toast(p.ausweis?"Freizeitausweis eingetragen":"Freizeitausweis entfernt"); };
   const txt=$("nText"), kat=$("nKat"), ogs=$("nOgs"), sv=$("nSave");
