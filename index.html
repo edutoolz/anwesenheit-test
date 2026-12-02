@@ -406,6 +406,30 @@
   .psr1 .ps-back{margin-left:auto}
   .psgrund{font-size:.85rem;color:var(--ink-soft);margin-top:3px}
   .qres button[disabled]{opacity:.55}
+  .tabn{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;border-radius:9px;background:#e3e9e6;color:var(--ink-soft);font-size:.72rem;line-height:18px;text-align:center}
+  .chkcard{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:7px;color:var(--ink);font:inherit;cursor:pointer}
+  .chkcard:hover{border-color:#b9c7c2}
+  .chkcard.done{opacity:.7}
+  .chk1{display:flex;align-items:center;gap:10px}
+  .chk1 b:first-child{flex:1}
+  .chkn{font-size:.85rem;color:var(--ink-soft);font-weight:700;white-space:nowrap}
+  .chkinfo{font-size:.84rem;color:var(--ink-soft)}
+  .chkbar{display:block;flex:1;height:6px;border-radius:3px;background:#e8ece9;overflow:hidden}
+  .chkbar i{display:block;height:100%;background:var(--accent)}
+  .chkcard .chkbar{flex:none;width:100%}
+  .chkold{margin-top:14px}
+  .chkold summary{cursor:pointer;color:var(--ink-soft);font-size:.86rem;font-weight:600;margin-bottom:8px}
+  .chkhead{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  .chkhead h3{margin:0 0 3px;font-size:1.05rem}
+  .chkhead .chk1{margin-top:8px}
+  .chklist{display:flex;flex-direction:column;gap:5px}
+  .chkrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px;color:var(--ink);font:inherit;cursor:pointer;min-height:48px}
+  .chkrow .chkbox{width:24px;height:24px;border-radius:7px;border:2px solid #b9c7c2;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+  .chkrow.on{background:#f3f8f6}
+  .chkrow.on .chkbox{background:var(--accent);border-color:var(--accent)}
+  .chkwhen{margin-left:auto;font-size:.78rem}
+  @media (max-width:480px){ .tabs .tab{padding:7px 9px;font-size:.84rem} .tabn{margin-left:4px} }
+  .chkall{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700}
 </style>
 </head>
 <body>
@@ -432,7 +456,7 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_14", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_15", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
@@ -550,13 +574,16 @@ function seed(){
   const ps=[{id:"ps1",pid:k9[2],d:T,von:ago(0.5),wer:"MÜL",grund:"Stört massiv, kommt nicht zur Ruhe.",bis:null},
     {id:"ps2",pid:b3[2],d:T,von:ago(0.6),wer:"ÖZT",grund:"",bis:null},
     {id:"ps3",pid:k10[1],d:T,von:ago(2.5),wer:"KAY",grund:"Streit in der Pause.",bis:ago(1),werZ:"SCH"}];
+  const abhaken=[{id:"c1",lid:K8.id,titel:"Ausflug Zoo",info:"8 € bis Freitag",von:"STE",am:ago(48),fertig:false,haken:Object.fromEntries([k8[0],k8[2],k8[3],k8[5]].map((p,i)=>[p,{am:ago(40-i*6),von:"STE"}]))},
+    {id:"c2",lid:B2.id,titel:"Elternbrief Weihnachtsfeier zurück",info:"",von:"BER",am:ago(26),fertig:false,haken:Object.fromEntries([b2[0],b2[1],b2[4]].map(p=>[p,{am:ago(20),von:"BER"}]))},
+    {id:"c3",lid:K8.id,titel:"Kopiergeld 1. Halbjahr",info:"5 €",von:"STE",am:ago(24*40),fertig:true,haken:Object.fromEntries(k8.map(p=>[p,{am:ago(24*35),von:"STE"}]))}];
   const KL={"8a":["STE"],"9a":["MÜL"],"10a":["KAY"],"2a":["BER"],"3a":["ÖZT","WEB"]};
   listen.filter(l=>l.bereich==="klasse").forEach(l=>{ l.kl=KL[l.name]||[]; });
   const lehrkraefte=[["STE","","Lehrkraft"],["MÜL","Frau Müller","Lehrkraft"],["KAY","Herr Kaya","Lehrkraft"],["BER","Frau Berger","Lehrkraft"],["ÖZT","Frau Öztürk","Lehrkraft"],["WEB","Herr Weber","Lehrkraft"],["SCH","Frau Schmitz","Päd. Station"],["Anna","Anna","OGS"]].map(([kz,name,rolle])=>({kz,name,rolle}));
   const sp=[["STE","Zahlenraum bis 100"],["MÜL","Grundrechenarten"],["KAY","Prozent und Geld"]].map(([kz,bez],i)=>({id:"s"+(i+1),kz,bez}));
   const zu={}; [k8[0],k8[3],k9[4],k10[2]].forEach(p=>zu[p]="s1"); [k8[1],k8[5],k9[2],k9[3]].forEach(p=>zu[p]="s2"); [k9[1],k10[0],k10[3]].forEach(p=>zu[p]="s3");
   const einteilungen=[{id:"e1",titel:"Förderband Mathe 26/27",spalten:sp,zu}];
-  return {v:1,personen,listen,eintraege,notizen,visits:{},ampel,alog,asnap,akrone:{},lehrkraefte,einteilungen,ps};
+  return {v:1,personen,listen,eintraege,notizen,visits:{},ampel,alog,asnap,akrone:{},lehrkraefte,einteilungen,ps,abhaken};
 }
 
 /* ===== Speicher ===== */
@@ -572,6 +599,7 @@ function load(){
   ["ampel","asnap","akrone"].forEach(k=>Object.keys(db[k]).forEach(x=>{ if(x.split("|")[0]<alt) delete db[k][x]; }));
   db.alog=db.alog.filter(x=>x.d>=alt);
   db.ps=(db.ps||[]).filter(x=>x.d>=alt);
+  db.abhaken=db.abhaken||[];
   save();
   try{ who=JSON.parse(localStorage.getItem(WHO_KEY)); }catch(e){ who=null; }
 }
@@ -793,11 +821,12 @@ function renderList(){
     c.innerHTML=h+(st.manage?"":`<div class="empty">Hier gibt es noch keine ${lab}.<br>Lege oben über „${st.bereich==="klasse"?"Klassen und Schüler":"Gruppen"} verwalten“ eine an.</div>`);
     wireManage(lists); return;
   }
-  h+=`<div class="tabs">${[["erf","Erfassen"],["ueb","Übersicht"],["fz","Fehltage"]].map(([k,t])=>`<button class="tab" data-v="${k}" aria-pressed="${st.view===k}">${t}</button>`).join("")}</div><div id="body"></div>`;
+  const nOffen=db.abhaken.filter(x=>x.lid===l.id&&!x.fertig).length;
+  h+=`<div class="tabs">${[["erf","Erfassen"],["ueb","Übersicht"],["fz","Fehltage"],["chk","Abhaken"]].map(([k,t])=>`<button class="tab" data-v="${k}" aria-pressed="${st.view===k}">${t}${k==="chk"&&nOffen?`<span class="tabn">${nOffen}</span>`:""}</button>`).join("")}</div><div id="body"></div>`;
   c.innerHTML=h; wireDate(); wireManage(lists);
-  c.querySelectorAll(".band-btn").forEach(b=>b.onclick=()=>{ st.listId[key]=b.dataset.l; st.edit=false; st.fzSel.clear(); renderContent(); });
-  c.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ st.view=b.dataset.v; st.fzSel.clear(); renderContent(); });
-  if(st.view==="erf") renderErf(l); else if(st.view==="ueb") renderUeb(l); else renderFz(l);
+  c.querySelectorAll(".band-btn").forEach(b=>b.onclick=()=>{ st.listId[key]=b.dataset.l; st.edit=false; st.fzSel.clear(); st.chk=null; renderContent(); });
+  c.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ st.view=b.dataset.v; st.fzSel.clear(); st.chk=null; renderContent(); });
+  if(st.view==="erf") renderErf(l); else if(st.view==="ueb") renderUeb(l); else if(st.view==="chk") renderChk(l); else renderFz(l);
 }
 
 /* Klassen / Gruppen verwalten */
@@ -1232,6 +1261,58 @@ function memberPicker(l){
   $("mpQ").oninput=draw; draw();
   const fertig=()=>{ m.remove(); renderContent(); };
   $("mpOk").onclick=fertig; m.onclick=e=>{ if(e.target===m) fertig(); };
+}
+
+
+/* ===== Abhaklisten (Geld einsammeln, Zettel zurück …) – pro Klasse oder Gruppe ===== */
+function renderChk(l){
+  const b=$("body"), alle=db.abhaken.filter(x=>x.lid===l.id), ms=members(l).filter(aktiv);
+  const zahl=x=>ms.filter(p=>x.haken[p.id]).length;
+  const cur=st.chk&&alle.find(x=>x.id===st.chk);
+  if(!cur){
+    const offen=alle.filter(x=>!x.fertig).sort((a,b)=>b.am.localeCompare(a.am)), fertig=alle.filter(x=>x.fertig).sort((a,b)=>b.am.localeCompare(a.am));
+    const card=x=>{ const n=zahl(x), pct=ms.length?Math.round(n/ms.length*100):0;
+      return `<button class="chkcard ${x.fertig?"done":""}" data-chk="${x.id}"><span class="chk1"><b>${esc(x.titel)}</b><span class="chkn">${n} / ${ms.length}</span></span>
+        ${x.info?`<span class="chkinfo">${esc(x.info)}</span>`:""}<span class="chkbar"><i style="width:${pct}%"></i></span></button>`; };
+    b.innerHTML=`<div class="lbar"><span class="muted">Zum Abhaken: Geld einsammeln, Zettel zurück, Unterschriften …</span><span class="sp"></span><button class="prim" id="chkNeu">+ Neue Liste</button></div>
+      ${offen.map(card).join("")||`<div class="empty">Noch keine Abhakliste für ${esc(listLabel(l))}.</div>`}
+      ${fertig.length?`<details class="chkold"><summary>Erledigte Listen (${fertig.length})</summary>${fertig.map(card).join("")}</details>`:""}`;
+    $("chkNeu").onclick=()=>chkDialog(l);
+    b.querySelectorAll("[data-chk]").forEach(x=>x.onclick=()=>{ st.chk=x.dataset.chk; renderChk(l); });
+    return;
+  }
+  const n=zahl(cur), offen=ms.filter(p=>!cur.haken[p.id]);
+  b.innerHTML=`<div class="lbar"><button class="linkbtn" id="chkBack">‹ Alle Listen</button><span class="sp"></span><button class="linkbtn" id="chkMehr">Bearbeiten …</button></div>
+    <div class="chkhead"><h3>${esc(cur.titel)}</h3>${cur.info?`<div class="chkinfo">${esc(cur.info)}</div>`:""}
+      <div class="chk1"><span class="chkbar"><i style="width:${ms.length?Math.round(n/ms.length*100):0}%"></i></span><b class="chkn">${n} / ${ms.length}</b></div>
+      ${offen.length&&n?`<div class="muted" style="margin-top:4px">Fehlt noch: ${offen.map(p=>esc(p.vn)).join(", ")}</div>`:""}${cur.fertig?`<div class="muted" style="margin-top:4px">Diese Liste ist als erledigt abgelegt.</div>`:""}</div>
+    <div class="chklist">${ms.map(p=>{ const hk=cur.haken[p.id];
+      return `<button class="chkrow ${hk?"on":""}" data-p="${p.id}" aria-pressed="${!!hk}"><span class="chkbox">${hk?"✓":""}</span><b>${esc(pname(p))}</b>${hk?`<span class="muted chkwhen">${when(hk.am)} · ${esc(hk.von)}</span>`:""}</button>`; }).join("")||`<div class="empty">In ${esc(listLabel(l))} ist noch niemand.</div>`}</div>
+    ${!cur.fertig&&ms.length&&!offen.length?`<div class="chkall">Alle abgehakt 🎉 <button class="exp" id="chkDone">Als erledigt ablegen</button></div>`:""}`;
+  $("chkBack").onclick=()=>{ st.chk=null; renderChk(l); };
+  $("chkMehr").onclick=()=>chkDialog(l,cur);
+  if($("chkDone")) $("chkDone").onclick=()=>{ cur.fertig=true; save(); st.chk=null; renderContent(); toast("Liste abgelegt"); };
+  b.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{ const pid=x.dataset.p;
+    if(cur.haken[pid]) delete cur.haken[pid]; else cur.haken[pid]={am:new Date().toISOString(),von:who.kz};
+    save(); const y=window.scrollY; renderContent(); window.scrollTo(0,y); });
+}
+function chkDialog(l,x){
+  const neu=!x;
+  const m=openModal(`<h3>${neu?"Neue Abhakliste":"Liste bearbeiten"}</h3>
+    <div class="field"><label for="ckT">Überschrift</label><input id="ckT" type="text" maxlength="60" placeholder="z. B. Ausflug Zoo, Elternbrief zurück" value="${neu?"":esc(x.titel)}"></div>
+    <div class="field"><label for="ckI">Zusatz (freiwillig)</label><input id="ckI" type="text" maxlength="80" placeholder="z. B. 8 € bis Freitag" value="${neu?"":esc(x.info||"")}"></div>
+    ${neu?`<p class="muted" style="margin:0 0 10px">Auf der Liste stehen alle aus ${esc(listLabel(l))}.</p>`:""}
+    <div class="mbtns">${neu?"":`<button class="exp" id="ckDel" style="margin-right:auto;color:#a3271f">Löschen</button><button class="exp" id="ckFertig">${x.fertig?"Wieder öffnen":"Als erledigt ablegen"}</button>`}<button class="exp" id="ckNo">Abbrechen</button><button class="prim" id="ckOk">${neu?"Anlegen":"Speichern"}</button></div>`);
+  const T=$("ckT"), ok=$("ckOk"); const upd=()=>{ ok.disabled=!T.value.trim(); }; T.oninput=upd; upd(); T.focus();
+  $("ckNo").onclick=()=>m.remove();
+  ok.onclick=()=>{ if(neu){ const id=uid("c"); db.abhaken.push({id,lid:l.id,titel:T.value.trim(),info:$("ckI").value.trim(),von:who.kz,am:new Date().toISOString(),fertig:false,haken:{}}); st.chk=id; }
+    else { x.titel=T.value.trim(); x.info=$("ckI").value.trim(); }
+    save(); m.remove(); renderContent(); toast(neu?"Liste angelegt":"Gespeichert"); };
+  if(!neu){
+    $("ckFertig").onclick=()=>{ x.fertig=!x.fertig; save(); m.remove(); if(x.fertig) st.chk=null; renderContent(); toast(x.fertig?"Liste abgelegt":"Liste wieder offen"); };
+    $("ckDel").onclick=async()=>{ m.remove(); if(!await askConfirm("Liste löschen?",`„${esc(x.titel)}“ ist danach für alle weg.`,"Löschen")) return;
+      db.abhaken=db.abhaken.filter(y=>y.id!==x.id); st.chk=null; save(); renderContent(); toast("Liste gelöscht"); };
+  }
 }
 
 /* ===== Pädagogische Station (für beide Stufen gemeinsam) ===== */
