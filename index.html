@@ -441,6 +441,7 @@
   .pcverlauf summary{cursor:pointer;color:var(--ink-soft);font-size:.86rem;font-weight:600;margin:4px 0}
   .pcverlauf div{font-size:.84rem;padding:4px 0;border-top:1px solid var(--line)}
   .pcbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .bdg.nab{background:#fff1d6;color:#7a5a12;border:1px solid #ecd49a;font-weight:800}
 </style>
 </head>
 <body>
@@ -467,7 +468,7 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_18", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_22", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
@@ -667,6 +668,7 @@ function badges(p){
   if(S.ausweis&&p.ausweis) h+=`<span class="bdg aw ${ban?"off":""}" data-open="${p.id}" title="${ban?"Freizeitausweis ausgesetzt (Pausenverbot)":"hat Freizeitausweis"}">${AW_ICON}${ban?" ausgesetzt":""}</span>`;
   if(ban) h+=`<span class="bdg nt warn" data-open="${p.id}">Pausenverbot</span>`;
   if(db.ps&&psJetzt(p.id)) h+=`<span class="bdg psb" data-open="${p.id}" title="gerade in der Päd. Station">PS</span>`;
+  if(db.na&&db.na.some(x=>x.pid===p.id&&!x.erl)) h+=`<span class="bdg nab" data-open="${p.id}" title="hat noch offene Nacharbeit">NA</span>`;
   const other=notesOf(p.id).filter(n=>n.kat!=="Pausenverbot"&&!n.pin);   // angeheftete stehen als Info-Zeile unter dem Namen
   if(other.length) h+=`<span class="bdg nt" data-open="${p.id}" title="${other.length} Notiz(en)">📝 ${other.length}</span>`;
   return h;
@@ -812,13 +814,7 @@ function renderHeute(){
       tiles.push({k:"aw",t:"Freizeitausweis",icon:AW_ICON,n:aw.length,prev:ab.length?`${ab.length} ausgesetzt: ${ab.map(p=>esc(p.vn)).join(", ")}`:"alle gültig",
         body:`<div class="hnames">${aw.map(p=>`<button class="hname ${hasBan(p.id)?"off":""}" data-open="${p.id}" title="${hasBan(p.id)?"ausgesetzt wegen Pausenverbot":""}">${esc(pname(p))} <span class="kl">${klN(p)}</span></button>`).join("")||"<span class='muted'>Niemand.</span>"}</div>`});
     }
-    // Level
-    if(S.level){
-      const by=lv=>db.personen.filter(p=>aktiv(p)&&p.stufe===s&&p.level===lv).sort(klSort);
-      tiles.push({k:"lv",t:"Level",n:null,prev:[6,5,4,3,2,1].map(lv=>`L${lv}: ${by(lv).length}`).join(" · "),
-        body:[6,5,4,3,2,1].map(lv=>`<div class="hlv"><b>L${lv}</b><div class="hnames">${by(lv).map(p=>`<button class="hname" data-open="${p.id}">${esc(pname(p))} <span class="kl">${klN(p)}</span></button>`).join("")||"<span class='muted'>–</span>"}</div></div>`).join("")});
-    }
-
+    const ORDER=["fehlt","no","ps","na","aw"]; tiles.sort((a,b)=>ORDER.indexOf(a.k)-ORDER.indexOf(b.k));
     h+=`<div class="hacc">${tiles.map(t=>{ const key=s+"|"+t.k, open=st.hOpen===key;
       return `<button class="htile ${open?"open":""} ${t.n===0?"leer":""}" data-h="${key}" aria-expanded="${open}">
         <span class="ht1"><span class="htt">${t.icon||""}${t.t}</span>${t.neu?`<span class="hneu">${t.neu} neu</span>`:""}${t.n!=null?`<b class="hn ${t.alarm?"alarm":""}">${t.n}</b>`:""}<span class="hchev">›</span></span>
@@ -1387,7 +1383,7 @@ function psRowHtml(x,mitKnopf){
       ${mitKnopf?`<button class="exp ps-back" data-psback="${p.id}">↩ zurück in die Klasse</button>`:""}</div>
     ${grund?`<div class="psgrund">${esc(grund)}</div>`:""}</div>`;
 }
-/* ===== Nacharbeit (NA): wird gesammelt, bleibt offen bis abgesessen ===== */
+/* ===== Nacharbeit (NA): wird gesammelt, bleibt offen bis erledigt ===== */
 const naOffen=pid=>db.na.filter(x=>x.pid===pid&&!x.erl).sort((a,b)=>a.am.localeCompare(b.am));
 function naDialog(pid,fertig){
   const p=P(pid); let anz=1;
@@ -1405,7 +1401,7 @@ function naDialog(pid,fertig){
 }
 function naAbsitzen(pid,fertig){
   const x=naOffen(pid)[0]; if(!x) return; x.erl={am:new Date().toISOString(),wer:who.kz}; save();
-  const rest=naOffen(pid).length; toast(`${P(pid).vn}: Nacharbeit abgesessen${rest?` – noch ${rest} offen`:""}`); (fertig||renderContent)();
+  const rest=naOffen(pid).length; toast(`${P(pid).vn}: Nacharbeit erledigt${rest?` – noch ${rest} offen`:""}`); (fertig||renderContent)();
 }
 function naRueckgaengig(id,fertig){ const x=db.na.find(y=>y.id===id); if(!x) return; x.erl=null; save(); toast("Wieder offen"); (fertig||renderContent)(); }
 function renderPS(){
@@ -1436,11 +1432,11 @@ function renderPS(){
   const offen=[...byP.entries()].map(([pid,arr])=>({p:P(pid),arr:arr.sort((a,b)=>a.am.localeCompare(b.am))})).filter(x=>x.p&&aktiv(x.p)).sort((a,b)=>b.arr.length-a.arr.length||klSort(a.p,b.p));
   const T=todayStr(), heute=db.na.filter(x=>x.erl&&x.erl.am.slice(0,10)===T&&aktiv(P(x.pid))).sort((a,b)=>b.erl.am.localeCompare(a.erl.am));
   let h=suche("Nacharbeit eintragen","naQ");
-  h+=`<div class="sec"><div class="sech"><h3>Offene Nacharbeiten (${offen.length} ${offen.length===1?"Kind":"Kinder"}, ${offen.reduce((n,x)=>n+x.arr.length,0)} insgesamt)</h3><span class="muted" style="font-size:.8rem">bleiben offen, bis sie abgesessen sind</span></div>
+  h+=`<div class="sec"><div class="sech"><h3>Offene Nacharbeiten (${offen.length} ${offen.length===1?"Kind":"Kinder"}, ${offen.reduce((n,x)=>n+x.arr.length,0)} insgesamt)</h3><span class="muted" style="font-size:.8rem">bleiben offen, bis sie erledigt sind</span></div>
     ${offen.map(({p,arr})=>`<div class="psrow"><div class="psr1"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0">${esc(klasseOf(p.id)?.name||"")}</span><b class="nacnt ${arr.length>=3?"viel":""}">${arr.length}×</b>
-        <span class="muted psmeta">seit ${shortDE(arr[0].am.slice(0,10))}</span>${kolleg?`<button class="exp ps-back" data-nadone="${p.id}">✓ 1 abgesessen</button>`:""}</div>
+        <span class="muted psmeta">seit ${shortDE(arr[0].am.slice(0,10))}</span>${kolleg?`<button class="exp ps-back" data-nadone="${p.id}">✓ 1 erledigt</button>`:""}</div>
       <div class="psgrund">${arr.map(x=>`${shortDE(x.am.slice(0,10))} ${esc(x.grund||"ohne Grund")} (${esc(x.von)})`).join(" · ")}</div></div>`).join("")||`<div class="empty" style="padding:14px">Keine offenen Nacharbeiten.</div>`}</div>`;
-  if(heute.length) h+=`<div class="sec"><div class="sech"><h3>Heute abgesessen (${heute.length})</h3></div>${heute.map(x=>`<div class="psrow"><div class="psr1"><button class="nmbtn" data-open="${x.pid}">${esc(pname(P(x.pid)))}</button><span class="kl" style="margin:0">${esc(klasseOf(x.pid)?.name||"")}</span><span class="muted psmeta">${timeOf(x.erl.am)} · ${esc(x.erl.wer)}</span>${kolleg?`<button class="linkbtn" style="margin-left:auto" data-naundo="${x.id}">rückgängig</button>`:""}</div></div>`).join("")}</div>`;
+  if(heute.length) h+=`<div class="sec"><div class="sech"><h3>Heute erledigt (${heute.length})</h3></div>${heute.map(x=>`<div class="psrow"><div class="psr1"><button class="nmbtn" data-open="${x.pid}">${esc(pname(P(x.pid)))}</button><span class="kl" style="margin:0">${esc(klasseOf(x.pid)?.name||"")}</span><span class="muted psmeta">${timeOf(x.erl.am)} · ${esc(x.erl.wer)}</span>${kolleg?`<button class="linkbtn" style="margin-left:auto" data-naundo="${x.id}">rückgängig</button>`:""}</div></div>`).join("")}</div>`;
   box.innerHTML=h;
   box.querySelectorAll("[data-nadone]").forEach(b=>b.onclick=()=>naAbsitzen(b.dataset.nadone));
   box.querySelectorAll("[data-naundo]").forEach(b=>b.onclick=()=>naRueckgaengig(b.dataset.naundo));
@@ -1657,11 +1653,11 @@ function renderCard(){
       ${jetzt?`<div class="pc-line"><b style="color:#a3271f">Ist gerade in der Päd. Station</b><span class="muted">seit ${timeOf(jetzt.von)} · von ${esc(jetzt.wer)} · geht um ${timeOf(psEnde(jetzt))} Uhr automatisch zurück</span></div>${jetzt.grund?`<div class="subinfo">${esc(jetzt.grund)}</div>`:""}`:""}
       ${naO.length?`<div class="pc-line"><b style="color:#7a5a12">${naO.length} offene Nacharbeit${naO.length>1?"en":""}</b><span class="muted">${naO.map(x=>esc(x.grund||"ohne Grund")).join(" · ")}</span></div>`:""}
       <div class="pcsum"><div><b>${psJahr.length}×</b><span>in der PS<br><small>${ps4} in den letzten 4 Wochen</small></span></div>
-        <div><b>${naJahr.length}</b><span>Nacharbeit${naJahr.length===1?"":"en"}<br><small>${naJahr.length-naO.length} abgesessen · ${naO.length} offen</small></span></div></div>
+        <div><b>${naJahr.length}</b><span>Nacharbeit${naJahr.length===1?"":"en"}<br><small>${naJahr.length-naO.length} erledigt · ${naO.length} offen</small></span></div></div>
       ${psJahr.length||naJahr.length?`<details class="pcverlauf"><summary>Verlauf im Schuljahr ${sj}</summary>${[...psJahr.map(x=>({t:x.von,h:`<b>PS</b> ${shortDE(x.d)} ${timeOf(x.von)}${x.bis?"–"+timeOf(x.bis):" (jetzt)"} · ${esc(x.wer)}${x.grund?" · "+esc(x.grund):""}`})),
-        ...naJahr.map(x=>({t:x.am,h:`<b>NA</b> ${shortDE(x.am.slice(0,10))} · ${esc(x.von)}${x.grund?" · "+esc(x.grund):""} · ${x.erl?`abgesessen ${shortDE(x.erl.am.slice(0,10))}`:`<span style="color:#7a5a12">offen</span>`}`}))]
+        ...naJahr.map(x=>({t:x.am,h:`<b>NA</b> ${shortDE(x.am.slice(0,10))} · ${esc(x.von)}${x.grund?" · "+esc(x.grund):""} · ${x.erl?`erledigt ${shortDE(x.erl.am.slice(0,10))}`:`<span style="color:#7a5a12">offen</span>`}`}))]
         .sort((a,b)=>b.t.localeCompare(a.t)).map(x=>`<div>${x.h}</div>`).join("")}</details>`:""}
-      ${kolleg?`<div class="pcbtns">${jetzt?`<button class="exp" id="psCardBtn">↩ zurück in die Klasse</button>`:`<button class="exp" id="psCardBtn">In die PS schicken</button>`}<button class="exp" id="naCardBtn">+ Nacharbeit</button>${naO.length?`<button class="exp" id="naCardDone">✓ 1 abgesessen</button>`:""}</div>`:""}</div>`; }
+      ${kolleg?`<div class="pcbtns">${jetzt?`<button class="exp" id="psCardBtn">↩ zurück in die Klasse</button>`:`<button class="exp" id="psCardBtn">In die PS schicken</button>`}<button class="exp" id="naCardBtn">+ Nacharbeit</button>${naO.length?`<button class="exp" id="naCardDone">✓ 1 erledigt</button>`:""}</div>`:""}</div>`; }
   // Tagesstatus
   h+=`<div class="pc-sec"><span class="grp-label">${d===todayStr()?"Heute":formatDE(d)} in allen Listen</span>
     ${lists.map(l=>{ const e=entry(l.id,d,p.id); return `<div class="ct-row"><span>${esc(listLabel(l))}</span><b class="${e?.a||""}">${e&&e.a?statusText(e):"noch nicht erfasst"}</b></div>`; }).join("")}</div>`;
