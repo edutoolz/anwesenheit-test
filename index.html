@@ -457,7 +457,7 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_16", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_17", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
@@ -574,7 +574,8 @@ function seed(){
   [...k8,...k9].forEach(pid=>{ const a=ampel[`${T}|${pid}`]; asnap[`${T}|${pid}`]={z1:pid===k8[2]?6:pid===k9[2]?5:(a?Math.min(a.s+1,10):7)}; });
   const ps=[{id:"ps1",pid:k9[2],d:T,von:ago(0.5),wer:"MÜL",grund:"Stört massiv, kommt nicht zur Ruhe.",bis:null},
     {id:"ps2",pid:b3[2],d:T,von:ago(0.6),wer:"ÖZT",grund:"",bis:null},
-    {id:"ps3",pid:k10[1],d:T,von:ago(2.5),wer:"KAY",grund:"Streit in der Pause.",bis:ago(1),werZ:"SCH"}];
+    {id:"ps3",pid:k10[1],d:T,von:ago(1.6),wer:"KAY",grund:"Streit in der Pause.",bis:ago(1),werZ:"SCH"},
+    {id:"ps4",pid:k8[1],d:T,von:ago(3),wer:"STE",grund:"",bis:ago(2),werZ:"auto"}];
   const abhaken=[{id:"c1",lid:K8.id,titel:"Ausflug Zoo",info:"8 € bis Freitag",von:"STE",am:ago(48),fertig:false,haken:Object.fromEntries([k8[0],k8[2],k8[3],k8[5]].map((p,i)=>[p,{am:ago(40-i*6),von:"STE"}]))},
     {id:"c2",lid:B2.id,titel:"Elternbrief Weihnachtsfeier zurück",info:"",von:"BER",am:ago(26),fertig:false,haken:Object.fromEntries([b2[0],b2[1],b2[4]].map(p=>[p,{am:ago(20),von:"BER"}]))},
     {id:"c3",lid:K8.id,titel:"Kopiergeld 1. Halbjahr",info:"5 €",von:"STE",am:ago(24*40),fertig:true,haken:Object.fromEntries(k8.map(p=>[p,{am:ago(24*35),von:"STE"}]))}];
@@ -601,6 +602,7 @@ function load(){
   db.alog=db.alog.filter(x=>x.d>=alt);
   db.ps=(db.ps||[]).filter(x=>x.d>=alt);
   db.abhaken=db.abhaken||[];
+  psAuto();
   save();
   try{ who=JSON.parse(localStorage.getItem(WHO_KEY)); }catch(e){ who=null; }
 }
@@ -1317,6 +1319,16 @@ function chkDialog(l,x){
 }
 
 /* ===== Pädagogische Station (für beide Stufen gemeinsam) ===== */
+/* Nach spätestens einer Stunde geht ein Kind automatisch in die Klasse zurück. */
+const PS_MAX_MIN=60;
+const psEnde=x=>new Date(new Date(x.von).getTime()+PS_MAX_MIN*60e3);
+function psAuto(){
+  let n=0; const jetzt=Date.now();
+  (db.ps||[]).forEach(x=>{ if(!x.bis&&(psEnde(x).getTime()<=jetzt||x.d<todayStr())){ x.bis=psEnde(x).toISOString(); x.werZ="auto"; n++; } });
+  if(n) save(); return n;
+}
+const psZurueckTxt=x=>x.werZ==="auto"?"automatisch nach 1 Std.":x.werZ?"zurück durch "+esc(x.werZ):"";
+const psRest=x=>Math.max(1,Math.ceil((psEnde(x).getTime()-Date.now())/60e3));
 const psJetzt=pid=>db.ps.find(x=>x.pid===pid&&x.d===todayStr()&&!x.bis);
 function psDaten(d){
   const jetzt=db.ps.filter(x=>x.d===d&&!x.bis).map(x=>({...x,p:P(x.pid),seit:x.von})).filter(x=>x.p&&aktiv(x.p)).sort((a,b)=>a.von.localeCompare(b.von));
@@ -1327,7 +1339,7 @@ function psDaten(d){
 function psSchicken(pid,fertig){
   const p=P(pid); if(psJetzt(pid)){ toast(`${p.vn} ist schon in der Päd. Station`); return; }
   const m=openModal(`<h3>${esc(pname(p))} in die Päd. Station schicken</h3>
-    <div class="field"><label for="psGr">Grund (freiwillig)</label><input id="psGr" type="text" maxlength="120" placeholder="z. B. stört massiv, Streit in der Pause"></div>
+    <div class="field"><label for="psGr">Grund (freiwillig)</label><div class="nhint" style="margin:-2px 0 6px">Nach spätestens ${PS_MAX_MIN} Minuten geht ${esc(p.vn)} automatisch in die Klasse zurück.</div><input id="psGr" type="text" maxlength="120" placeholder="z. B. stört massiv, Streit in der Pause"></div>
     <div class="mbtns"><button class="exp" id="psNo">Abbrechen</button><button class="prim" id="psOk">Hinschicken</button></div>`);
   $("psNo").onclick=()=>m.remove();
   $("psOk").onclick=()=>{ db.ps.push({id:uid("ps"),pid,d:todayStr(),von:new Date().toISOString(),wer:who.kz,grund:$("psGr").value.trim(),bis:null}); save(); m.remove();
@@ -1343,7 +1355,7 @@ function psZurueck(pid,fertig){
 function psRowHtml(x,mitKnopf){
   const {p,seit,wer,grund}=x, k=klasseOf(p.id);
   return `<div class="psrow"><div class="psr1"><button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0">${esc(k?k.name:"")}</span>
-      <span class="muted psmeta">${seit?`seit ${timeOf(seit)}`:""}${wer?` · von ${esc(wer)}`:""}</span>
+      <span class="muted psmeta">${seit?`seit ${timeOf(seit)}`:""}${wer?` · von ${esc(wer)}`:""}${seit?` · <span title="geht um ${timeOf(psEnde(x))} Uhr automatisch zurück">noch ${psRest(x)} Min.</span>`:""}</span>
       ${mitKnopf?`<button class="exp ps-back" data-psback="${p.id}">↩ zurück in die Klasse</button>`:""}</div>
     ${grund?`<div class="psgrund">${esc(grund)}</div>`:""}</div>`;
 }
@@ -1351,8 +1363,8 @@ function renderPS(){
   const c=$("content"), d=todayStr(), {jetzt,zurueck}=psDaten(d), kolleg=who.rolle==="kollegium";
   let h=`<div class="controls">
     ${kolleg?`<div class="grp" style="flex:1 1 260px"><span class="grp-label">Kind in die Päd. Station schicken</span><div class="search"><input type="text" id="psQ" placeholder="Name eingeben …" autocomplete="off"><div id="psQr" class="qres"></div></div></div>`:""}</div>`;
-  h+=`<div class="sec"><div class="sech"><h3>Gerade in der Päd. Station (${jetzt.length})</h3><span class="muted" style="font-size:.8rem">Basisstufe und Berufspraxisstufe</span></div>${jetzt.map(x=>psRowHtml(x,kolleg)).join("")||`<div class="empty" style="padding:14px">Gerade ist niemand in der Päd. Station.</div>`}</div>`;
-  if(zurueck.length) h+=`<div class="sec"><div class="sech"><h3>Heute schon wieder zurück (${zurueck.length})</h3></div>${zurueck.map(x=>`<div class="psrow"><div class="psr1"><button class="nmbtn" data-open="${x.p.id}">${esc(pname(x.p))}</button><span class="kl" style="margin:0">${esc(klasseOf(x.p.id)?.name||"")}</span><span class="muted psmeta">${timeOf(x.von)}–${timeOf(x.bis)} Uhr${x.werZ?` · zurück durch ${esc(x.werZ)}`:""}</span></div></div>`).join("")}</div>`;
+  h+=`<div class="sec"><div class="sech"><h3>Gerade in der Päd. Station (${jetzt.length})</h3><span class="muted" style="font-size:.8rem">beide Stufen · nach spätestens 1 Std. automatisch zurück</span></div>${jetzt.map(x=>psRowHtml(x,kolleg)).join("")||`<div class="empty" style="padding:14px">Gerade ist niemand in der Päd. Station.</div>`}</div>`;
+  if(zurueck.length) h+=`<div class="sec"><div class="sech"><h3>Heute schon wieder zurück (${zurueck.length})</h3></div>${zurueck.map(x=>`<div class="psrow"><div class="psr1"><button class="nmbtn" data-open="${x.p.id}">${esc(pname(x.p))}</button><span class="kl" style="margin:0">${esc(klasseOf(x.p.id)?.name||"")}</span><span class="muted psmeta">${timeOf(x.von)}–${timeOf(x.bis)} Uhr${psZurueckTxt(x)?` · ${psZurueckTxt(x)}`:""}</span></div></div>`).join("")}</div>`;
   c.innerHTML=h;
   c.querySelectorAll("[data-psback]").forEach(x=>x.onclick=()=>psZurueck(x.dataset.psback));
   const q=$("psQ"), qr=$("psQr"); if(!q) return;
@@ -1567,7 +1579,7 @@ function renderCard(){
   // Päd. Station
   { const T=todayStr(), jetzt=psJetzt(p.id), heute=db.ps.filter(x=>x.pid===p.id&&x.d===T&&x.bis);
     h+=`<div class="pc-sec"><span class="grp-label">Päd. Station</span>
-      ${jetzt?`<div class="pc-line"><b style="color:#a3271f">Ist gerade in der Päd. Station</b><span class="muted">seit ${timeOf(jetzt.von)} · von ${esc(jetzt.wer)}</span></div>${jetzt.grund?`<div class="subinfo">${esc(jetzt.grund)}</div>`:""}`:`<div class="pc-line muted">Gerade nicht in der Päd. Station.</div>`}
+      ${jetzt?`<div class="pc-line"><b style="color:#a3271f">Ist gerade in der Päd. Station</b><span class="muted">seit ${timeOf(jetzt.von)} · von ${esc(jetzt.wer)} · geht um ${timeOf(psEnde(jetzt))} Uhr automatisch zurück</span></div>${jetzt.grund?`<div class="subinfo">${esc(jetzt.grund)}</div>`:""}`:`<div class="pc-line muted">Gerade nicht in der Päd. Station.</div>`}
       ${heute.length?`<div class="subinfo">Heute schon: ${heute.map(x=>`${timeOf(x.von)}–${timeOf(x.bis)}`).join(", ")}</div>`:""}
       ${kolleg?`<div style="margin-top:8px">${jetzt?`<button class="exp" id="psCardBtn">↩ zurück in die Klasse</button>`:`<button class="exp" id="psCardBtn">In die Päd. Station schicken</button>`}</div>`:""}</div>`; }
   // Tagesstatus
@@ -1899,6 +1911,8 @@ window.addEventListener("storage",e=>{
   if(ANZ_LID){ renderAnzeige(ANZ_LID,$("anzView")); return; }
   if(who&&(st.bereich==="ps"||st.bereich==="heute")&&!aDrag&&!document.querySelector(".modal-back")) renderContent();
 });
+setInterval(()=>{ if(!db) return; const n=psAuto();
+  if(who&&!document.querySelector(".modal-back:not(#cardBack)")&&(n||st.bereich==="ps")){ if(st.cardPid) renderCard(); else renderContent(); } },30000);
 load();
 const ANZ_LID=(location.hash.match(/anzeige=([^&]+)/)||[])[1]||null;
 if(ANZ_LID) startAnzeige(ANZ_LID); else render();
