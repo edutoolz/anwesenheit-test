@@ -92,7 +92,8 @@
   .opt[data-k=f][aria-pressed=true]{background:var(--u-bg);border-color:var(--u);color:var(--u)}
   .seg.mit .opt{min-width:40px;padding:0 6px}
   .seg.mit .opt[aria-pressed=true],.seg.lvl .opt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-  .seg.lvl .opt{min-width:48px;padding:0 8px}
+  .seg.lvl .opt{min-width:40px;padding:0 6px}
+  #sdLv .opt{min-width:40px;padding:0 6px}
   .chip{height:40px;border:1px solid var(--line);background:#fbfdfc;border-radius:9px;font-weight:700;color:var(--ink-soft);font-size:.9rem;padding:0 16px}
   .chip[aria-pressed=true]{background:var(--e-bg);border-color:var(--e);color:#3f5a86}
   .chip.aus[aria-pressed=true]{background:#fff7e6;border-color:#d9b75a;color:#7a5a12}
@@ -107,7 +108,7 @@
 
   .bdg{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;border:1px solid;line-height:1.5;cursor:pointer;white-space:nowrap}
   .bdg.lv{background:#eef2f0;border-color:#cdd6d2;color:var(--ink-soft)}
-  .bdg.lv4{background:#e3f1f3;border-color:var(--accent);color:var(--accent-d)}
+  .bdg.lv6{background:#e3f1f3;border-color:var(--accent);color:var(--accent-d)}
   .bdg.aw{background:#e3f4ea;border-color:#9fd3b5;color:#1d7a4c}
   .awi{width:1.2em;height:1.2em;vertical-align:-.25em;color:#1d9a5e;flex:none}
   .bdg .awi{width:1.15em;height:1.15em}
@@ -456,12 +457,12 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_15", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_16", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
-  bs: {label:"Basisstufe",        bereiche:["heute","klasse","ps","angebote","ag","schueler"], level:false, ausweis:false, mitarbeit:false},
-  bps:{label:"Berufspraxisstufe", bereiche:["heute","klasse","ps","foerderband","ag","praxistag","sport","einteilung","schueler"], level:true, ausweis:true, mitarbeit:true}
+  bs: {label:"Basisstufe",        bereiche:["heute","klasse","angebote","ag","ps","schueler"], level:false, ausweis:false, mitarbeit:false},
+  bps:{label:"Berufspraxisstufe", bereiche:["heute","klasse","foerderband","ag","praxistag","sport","einteilung","ps","schueler"], level:true, ausweis:true, mitarbeit:true}
 };
 const BEREICH_LABEL={heute:"Heute",klasse:"Klasse",ps:"Päd. Station",angebote:"Angebote",foerderband:"Förderbänder",ag:"AGs",praxistag:"Praxistag",sport:"Sport",einteilung:"Einteilung",schueler:"Verwaltung"};
 
@@ -505,9 +506,9 @@ function seed(){
   const T=todayStr(), personen=[], listen=[], eintraege={}, notizen=[];
   const mkP=(vn,nk,stufe,level,ausweis)=>{ const id="p"+(personen.length+1); personen.push({id,vn,nk,stufe,level:level||null,ausweis:!!ausweis}); return id; };
   const mkL=(name,stufe,bereich,mitglieder)=>{ const l={id:"l"+(listen.length+1),name,stufe,bereich,mitglieder:[...mitglieder]}; listen.push(l); return l; };
-  const k8 =[["Elias","Kl",2],["Mia","Sc",3],["Leon","Ha",1],["Aylin","Ye",2],["Finn","Br",3],["Sara","Ok",2]].map(([v,n,l])=>mkP(v,n,"bps",l,false));
-  const k9 =[["Ben","Kr",3,1],["Lina","Wo",4,1],["Emir","Ça",2,0],["Jana","Pe",3,1],["Luca","Ro",1,0],["Zoe","Ma",4,1]].map(([v,n,l,a])=>mkP(v,n,"bps",l,a));
-  const k10=[["Noah","Fr",4,1],["Elif","Ak",3,1],["Tim","Ba",2,0],["Lea","Gr",4,1],["Mats","He",3,1],["Nele","Do",4,1]].map(([v,n,l,a])=>mkP(v,n,"bps",l,a));
+  const k8 =[["Elias","Kl",2],["Mia","Sc",3],["Leon","Ha",1],["Aylin","Ye",2],["Finn","Br",4],["Sara","Ok",2]].map(([v,n,l])=>mkP(v,n,"bps",l,false));
+  const k9 =[["Ben","Kr",3,1],["Lina","Wo",5,1],["Emir","Ça",2,0],["Jana","Pe",4,1],["Luca","Ro",1,0],["Zoe","Ma",5,1]].map(([v,n,l,a])=>mkP(v,n,"bps",l,a));
+  const k10=[["Noah","Fr",6,1],["Elif","Ak",4,1],["Tim","Ba",3,0],["Lea","Gr",6,1],["Mats","He",5,1],["Nele","Do",5,1]].map(([v,n,l,a])=>mkP(v,n,"bps",l,a));
   const b2 =[["Emma","Lu"],["Paul","Ri"],["Hanna","Sö"],["Ali","De"],["Mila","Ke"]].map(([v,n])=>mkP(v,n,"bs"));
   const b3 =[["Jonas","We"],["Lara","Bü"],["Yusuf","Ar"],["Ida","No"],["Max","St"]].map(([v,n])=>mkP(v,n,"bs"));
   const K8=mkL("8a","bps","klasse",k8), K9=mkL("9a","bps","klasse",k9); mkL("10a","bps","klasse",k10);
@@ -784,8 +785,8 @@ function renderHeute(){
     // Level
     if(S.level){
       const by=lv=>db.personen.filter(p=>aktiv(p)&&p.stufe===s&&p.level===lv).sort(klSort);
-      tiles.push({k:"lv",t:"Level",n:null,prev:[4,3,2,1].map(lv=>`L${lv}: ${by(lv).length}`).join(" · "),
-        body:[4,3,2,1].map(lv=>`<div class="hlv"><b>L${lv}</b><div class="hnames">${by(lv).map(p=>`<button class="hname" data-open="${p.id}">${esc(pname(p))} <span class="kl">${klN(p)}</span></button>`).join("")||"<span class='muted'>–</span>"}</div></div>`).join("")});
+      tiles.push({k:"lv",t:"Level",n:null,prev:[6,5,4,3,2,1].map(lv=>`L${lv}: ${by(lv).length}`).join(" · "),
+        body:[6,5,4,3,2,1].map(lv=>`<div class="hlv"><b>L${lv}</b><div class="hnames">${by(lv).map(p=>`<button class="hname" data-open="${p.id}">${esc(pname(p))} <span class="kl">${klN(p)}</span></button>`).join("")||"<span class='muted'>–</span>"}</div></div>`).join("")});
     }
 
     h+=`<div class="hacc">${tiles.map(t=>{ const key=s+"|"+t.k, open=st.hOpen===key;
@@ -1151,7 +1152,7 @@ function studentDialog(pid,presetK){
       <div class="field" style="width:110px"><label for="sdN">Nachname</label><input id="sdN" type="text" maxlength="3" placeholder="z. B. Sc" value="${esc(p.nk)}"></div></div>
     <div class="field"><label for="sdK">Klasse (mit Klassenlehrkraft)</label><select id="sdK">${klOptions(kl0,true)}</select><div class="nhint" id="sdKh"></div></div>
     <div id="sdBps" class="pc-line" style="gap:22px;align-items:flex-start;margin-bottom:12px">
-      <div class="grp"><span class="grp-label">Level</span><div class="seg" id="sdLv">${[1,2,3,4].map(n=>`<button class="opt" type="button" data-lv="${n}" aria-pressed="${p.level===n}">${n}</button>`).join("")}</div></div>
+      <div class="grp"><span class="grp-label">Level</span><div class="seg" id="sdLv">${[1,2,3,4,5,6].map(n=>`<button class="opt" type="button" data-lv="${n}" aria-pressed="${p.level===n}">${n}</button>`).join("")}</div></div>
       <div class="grp"><span class="grp-label">Freizeitausweis</span><label class="ck"><input type="checkbox" id="sdAw" ${p.ausweis?"checked":""}> ${AW_ICON} hat Ausweis</label></div></div>
     <div id="sdWarn"></div>
     <div class="mbtns">${neu?"":`<button class="exp" id="sdAb" style="margin-right:auto;color:#a3271f">Abmelden …</button>`}<button class="exp" id="sdNo">Abbrechen</button><button class="prim" id="sdOk">${neu?"Anlegen":"Speichern"}</button></div>`,"wide");
@@ -1546,7 +1547,7 @@ function renderCard(){
   if(S.level||S.ausweis){
     h+=`<div class="pc-sec pc-line" style="gap:22px;align-items:flex-start">`;
     if(S.level) h+=`<div class="grp"><span class="grp-label">Level</span>${kolleg
-      ?`<div class="seg lvl">${[1,2,3,4].map(n=>`<button class="opt" data-lv="${n}" aria-pressed="${p.level===n}">${n}</button>`).join("")}</div>`
+      ?`<div class="seg lvl">${[1,2,3,4,5,6].map(n=>`<button class="opt" data-lv="${n}" aria-pressed="${p.level===n}">${n}</button>`).join("")}</div>`
       :`<b>${p.level?"Level "+p.level:"–"}</b>`}</div>`;
     if(S.ausweis) h+=`<div class="grp"><span class="grp-label">Freizeitausweis</span>${kolleg
       ?`<button class="chip aus" id="awBtn" aria-pressed="${!!p.ausweis}">${p.ausweis?AW_ICON+" hat Ausweis":"kein Ausweis"}</button>`
