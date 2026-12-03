@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Anwesenheit – Prototyp 34</title>
+<title>Anwesenheit – Prototyp 35</title>
 <style>
   :root{
     --ink:#16323a; --ink-soft:#46606a; --line:#dfe5e3; --bg:#f4f6f4; --card:#ffffff;
@@ -453,7 +453,7 @@
     <div class="spacer"></div>
     <button class="ghost" id="menuBtn" aria-haspopup="true"><span id="whoami"></span> ☰</button>
   </header>
-  <div class="protobar">Prototyp 34 · alle Namen erfunden, bitte keine echten Schülernamen eintragen</div>
+  <div class="protobar">Prototyp 35 · alle Namen erfunden, bitte keine echten Schülernamen eintragen</div>
   <main>
     <div id="nav"></div>
     <div id="content"></div>
@@ -1214,6 +1214,10 @@ function studentDialog(pid,presetK){
     <div id="sdBps" class="pc-line" style="gap:22px;align-items:flex-start;margin-bottom:12px">
       <div class="grp"><span class="grp-label">Level</span><div class="seg" id="sdLv">${[1,2,3,4,5,6].map(n=>`<button class="opt" type="button" data-lv="${n}" aria-pressed="${p.level===n}">${n}</button>`).join("")}</div></div>
       <div class="grp"><span class="grp-label">Freizeitausweis</span><label class="ck"><input type="checkbox" id="sdAw" ${p.ausweis?"checked":""}> ${AW_ICON} hat Ausweis</label><span class="subinfo">${AW_TEXT}</span></div></div>
+    <div class="field"><label for="sdNote">Wichtige Info (freiwillig)</label>
+      ${neu?"":notesOf(pid).filter(n=>n.pin).map(n=>`<div class="subinfo" style="margin:0 0 6px">📌 ${esc(n.text)}</div>`).join("")}
+      <textarea id="sdNote" rows="2" maxlength="500" placeholder="z. B. Nussallergie, Unverträglichkeit, Notfallmedikament"></textarea>
+      <label class="ck" style="margin-top:6px;align-items:flex-start"><input type="checkbox" id="sdPin" checked style="margin-top:3px"> <span>📌 anheften – bleibt dauerhaft und steht in allen Listen unter dem Namen. Ohne Haken verschwindet die Notiz nach ${NOTE_DAYS} Tagen.</span></label></div>
     <div id="sdWarn"></div>
     <div class="mbtns">${neu?"":`<button class="exp" id="sdAb" style="margin-right:auto;color:#a3271f">Abmelden …</button>`}<button class="exp" id="sdNo">Abbrechen</button><button class="prim" id="sdOk">${neu?"Anlegen":"Speichern"}</button></div>`,"wide");
   let lv=p.level;
@@ -1243,7 +1247,9 @@ function studentDialog(pid,presetK){
     if(STUFEN[t.stufe].level){ t.level=lv||null; t.ausweis=$("sdAw").checked; } else { t.level=t.level||null; t.ausweis=!!t.ausweis; }
     save(); return t;
   };
-  ok.onclick=()=>{ const t=store(); m.remove(); renderContent(); if(st.cardPid) renderCard(); toast(neu?`${pname(t)} angelegt`:"Gespeichert"); };
+  ok.onclick=()=>{ const t=store(), nt=$("sdNote").value.trim();
+    if(nt){ db.notizen.push({id:uid("n"),pid:t.id,text:nt,von:who.kz,rolle:who.rolle,am:new Date().toISOString(),pin:$("sdPin").checked}); save(); }
+    m.remove(); renderContent(); if(st.cardPid) renderCard(); toast(neu?`${pname(t)} angelegt`:"Gespeichert"); };
   (neu?V:ok).focus();
   const abB=$("sdAb"); if(abB) abB.onclick=async()=>{
     const ok2=await askConfirm(`${pname(p)} abmelden?`,`Zum Beispiel wenn ${esc(p.vn)} die Schule verlässt. ${esc(p.vn)} verschwindet aus der Klasse und allen Gruppen. Bisherige Fehltage bleiben gespeichert, unter „Abgemeldete“ kann man ${esc(p.vn)} wieder anmelden.`,"Abmelden");
