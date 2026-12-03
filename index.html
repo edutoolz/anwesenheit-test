@@ -442,6 +442,8 @@
   .pcverlauf div{font-size:.84rem;padding:4px 0;border-top:1px solid var(--line)}
   .pcbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .bdg.nab{background:#fde8e6;color:#a3271f;border:1px solid #f3c2bc;font-weight:800}
+  .pcgr{display:flex;gap:10px;padding:3px 0;font-size:.92rem}
+  .pcgr span{color:var(--ink-soft);min-width:110px}
 </style>
 </head>
 <body>
@@ -468,7 +470,7 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_24", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_25", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
@@ -1659,6 +1661,9 @@ function renderCard(){
       :`<b>${p.ausweis?AW_ICON+" hat Ausweis":"kein Ausweis"}</b>`}${p.ausweis&&ban?`<span class="subinfo" style="color:#a3271f">ausgesetzt wegen Pausenverbot</span>`:""}</div>`;
     h+=`</div>`;
   }
+  // Gruppen (nur wenn vorhanden)
+  { const gr=lists.filter(l=>l.bereich!=="klasse"), ber=S.bereiche.filter(b=>gr.some(l=>l.bereich===b));
+    if(gr.length) h+=`<div class="pc-sec"><span class="grp-label">Gruppen</span>${ber.map(b=>`<div class="pcgr"><span>${BEREICH_LABEL[b]}</span><b>${gr.filter(l=>l.bereich===b).map(l=>esc(l.name)).join(", ")}</b></div>`).join("")}</div>`; }
   // Notizen
   const ns=notesOf(p.id);
   h+=`<div class="pc-sec"><span class="grp-label">Notizen</span>
