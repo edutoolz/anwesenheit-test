@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Anwesenheit – Prototyp 29</title>
+<title>Anwesenheit – Prototyp 30</title>
 <style>
   :root{
     --ink:#16323a; --ink-soft:#46606a; --line:#dfe5e3; --bg:#f4f6f4; --card:#ffffff;
@@ -19,8 +19,8 @@
   button{font-family:inherit;cursor:pointer}
   .hidden{display:none !important}
 
-  header{background:var(--ink);color:#eaf2f1;padding:9px 14px;padding-top:calc(9px + env(safe-area-inset-top));display:flex;align-items:center;
-    gap:10px;position:sticky;top:0;z-index:20;transform:translateZ(0);-webkit-transform:translateZ(0)}
+  header{background:var(--ink);color:#eaf2f1;padding:9px 14px;display:flex;align-items:center;
+    gap:10px;position:sticky;top:0;z-index:20}
   header .brand{font-weight:700;letter-spacing:.2px;font-size:1.02rem}
   header .stufesel{appearance:none;-webkit-appearance:none;background:#1d3f48 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23bcd6d6' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center;
     border:1px solid #3a5a62;color:#eaf2f1;border-radius:8px;padding:6px 26px 6px 10px;font-size:.84rem;font-weight:600;max-width:46vw}
@@ -95,8 +95,7 @@
     .bereiche .bx[aria-pressed=true]{background:var(--a-bg);color:var(--accent-d);box-shadow:none}
     .bxn{position:absolute;top:3px;left:calc(50% + 6px)}
     main{min-height:calc(100vh + 90px);min-height:calc(100lvh + 90px)}
-    .bereiche{transform:translateZ(0);-webkit-transform:translateZ(0)}
-    body.has-nav main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+    body.has-nav main{padding-bottom:150px}
     body.has-nav .toast{bottom:calc(74px + env(safe-area-inset-bottom))}
   }
   /* Datum: ‹ Heute › */
@@ -451,7 +450,7 @@
     <div class="spacer"></div>
     <button class="ghost" id="menuBtn" aria-haspopup="true"><span id="whoami"></span> ☰</button>
   </header>
-  <div class="protobar">Prototyp 29 · alle Namen erfunden, bitte keine echten Schülernamen eintragen</div>
+  <div class="protobar">Prototyp 30 · alle Namen erfunden, bitte keine echten Schülernamen eintragen</div>
   <main>
     <div id="nav"></div>
     <div id="content"></div>
