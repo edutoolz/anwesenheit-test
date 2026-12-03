@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Anwesenheit – Prototyp 32</title>
+<title>Anwesenheit – Prototyp 33</title>
 <style>
   :root{
     --ink:#16323a; --ink-soft:#46606a; --line:#dfe5e3; --bg:#f4f6f4; --card:#ffffff;
@@ -272,8 +272,6 @@
   /* Notizen */
   .note{background:#fff;border:1px solid var(--line);border-left:4px solid #d9c27a;border-radius:10px;padding:9px 12px;margin-bottom:8px}
   .note.pin{border-left-color:var(--accent)}
-  .note.k-Pausenverbot,.note.k-Vorfall{border-left-color:var(--u)}
-  .note.k-Abholung{border-left-color:var(--e)}
   .note .nh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .note .ntext{margin:3px 0 2px;font-size:.94rem}
   .note .nmeta{font-size:.76rem;color:var(--ink-soft)}
@@ -281,7 +279,6 @@
   .note .nacts .linkbtn{font-size:.78rem;padding:2px 4px}
   .note .nacts .rm{color:var(--u)}
   .kat{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:1px 7px;border-radius:6px;background:#eef2f0;color:var(--ink-soft)}
-  .kat.ogs{background:#efe9f7;color:#5d4a86}
   .kat.neu{background:var(--accent);color:#fff}
   .nform{background:#f7f9f8;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
   .nopts{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin-top:8px}
@@ -455,7 +452,7 @@
     <div class="spacer"></div>
     <button class="ghost" id="menuBtn" aria-haspopup="true"><span id="whoami"></span> ☰</button>
   </header>
-  <div class="protobar">Prototyp 32 · alle Namen erfunden, bitte keine echten Schülernamen eintragen</div>
+  <div class="protobar">Prototyp 33 · alle Namen erfunden, bitte keine echten Schülernamen eintragen</div>
   <main>
     <div id="nav"></div>
     <div id="content"></div>
@@ -485,7 +482,6 @@ const NAV_ICON={
 };
 // Freizeitausweis: eigenes grünes Ticket-Symbol statt des gelben Emojis
 const AW_ICON=`<svg class="awi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.4a2.6 2.6 0 0 0 0 5.2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.4a2.6 2.6 0 0 0 0-5.2Z"/><path d="M15 6.5v11" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 2"/></svg>`;
-const KATS=["Info","Abholung","Pausenverbot","Vorfall"];
 
 /* ===== Hilfen ===== */
 const $=id=>document.getElementById(id);
@@ -567,7 +563,7 @@ function seed(){
   void DA;
 
   const ago=(hours)=>new Date(Date.now()-hours*3600e3).toISOString();
-  const N=(pid,kat,text,von,rolle,hours,ogs,pin)=>notizen.push({id:uid("n"),pid,kat,text,von,rolle,am:ago(hours),ogs:!!ogs,pin:!!pin});
+  const N=(pid,kat,text,von,rolle,hours,ogs,pin)=>notizen.push({id:uid("n"),pid,text,von,rolle,am:ago(hours),pin:!!pin});
   N(k9[0],"Abholung","Wird heute um 12:00 Uhr von der Oma abgeholt.","MÜL","kollegium",1,true);
   N(k10[4],"Pausenverbot","Pausenverbot bis einschließlich Freitag (Vorfall auf dem Schulhof). Bleibt in den Pausen bei der Aufsicht.","KAY","kollegium",50,false);
   N(b2[0],"Info","Hat am Nachmittag über Bauchschmerzen geklagt, Mutter ist informiert.","Anna","ogs",20,true);
@@ -643,20 +639,17 @@ function statusText(e){
 
 const ageDays=n=>(Date.now()-new Date(n.am).getTime())/DAY;
 const isActive=n=>n.pin||ageDays(n)<NOTE_DAYS;
-const canSee=n=>who&&(who.rolle==="kollegium"||n.ogs||n.rolle==="ogs");
+const canSee=n=>!!who;   // Kollegium und OGS sehen alle Notizen
 const noteSort=(a,b)=>(b.pin-a.pin)||b.am.localeCompare(a.am);
 const notesOf=pid=>db.notizen.filter(n=>n.pid===pid&&isActive(n)&&canSee(n)).sort(noteSort);
-const hasBan=pid=>db.notizen.some(n=>n.pid===pid&&isActive(n)&&n.kat==="Pausenverbot");
 
 function badges(p){
   const S=STUFEN[p.stufe]; let h="";
   if(S.level&&p.level) h+=`<span class="bdg lv lv${p.level}" data-open="${p.id}" title="Level ${p.level}">L${p.level}</span>`;
-  const ban=hasBan(p.id);
-  if(S.ausweis&&p.ausweis) h+=`<span class="bdg aw ${ban?"off":""}" data-open="${p.id}" title="${ban?"Freizeitausweis ausgesetzt (Pausenverbot)":"hat Freizeitausweis"}">${AW_ICON}${ban?" ausgesetzt":""}</span>`;
-  if(ban) h+=`<span class="bdg nt warn" data-open="${p.id}">Pausenverbot</span>`;
+  if(S.ausweis&&p.ausweis) h+=`<span class="bdg aw" data-open="${p.id}" title="hat Freizeitausweis">${AW_ICON}</span>`;
   if(db.ps&&psJetzt(p.id)) h+=`<span class="bdg psb" data-open="${p.id}" title="gerade in der Päd. Station">PS</span>`;
   if(db.na&&db.na.some(x=>x.pid===p.id&&!x.erl)) h+=`<span class="bdg nab" data-open="${p.id}" title="hat noch offene Nacharbeit">NA</span>`;
-  const other=notesOf(p.id).filter(n=>n.kat!=="Pausenverbot"&&!n.pin);   // angeheftete stehen als Info-Zeile unter dem Namen
+  const other=notesOf(p.id).filter(n=>!n.pin);   // angeheftete stehen als Info-Zeile unter dem Namen
   if(other.length) h+=`<span class="bdg nt" data-open="${p.id}" title="${other.length} Notiz(en)">📝 ${other.length}</span>`;
   return h;
 }
@@ -765,9 +758,9 @@ function noteHtml(n,opts={}){
   const canEdit=who.rolle==="kollegium"||mine;
   const left=NOTE_DAYS-ageDays(n);
   const exp=n.pin?"📌 angeheftet":(left<1?"verschwindet heute":`verschwindet in ${Math.ceil(left)} Tagen`);
-  return `<div class="note k-${n.kat} ${n.pin?"pin":""}">
+  return `<div class="note ${n.pin?"pin":""}">
     <div class="nh">${opts.name?`<button class="nmbtn" data-open="${p.id}">${esc(pname(p))}</button><span class="kl" style="margin:0 4px 0 0">${esc(kl?kl.name:"")}</span>`:""}
-      ${opts.neu?`<span class="kat neu">neu</span>`:""}<span class="kat">${esc(n.kat)}</span>${(n.ogs||n.rolle==="ogs")?`<span class="kat ogs">OGS sieht das</span>`:""}</div>
+      ${opts.neu?`<span class="kat neu">neu</span>`:""}</div>
     <div class="ntext">${esc(n.text)}</div>
     <div class="nmeta">${esc(n.von)}${n.rolle==="ogs"?" (OGS)":""} · ${when(n.am)} · ${exp}</div>
     ${opts.actions&&canEdit?`<div class="nacts"><button class="linkbtn" data-pin="${n.id}">${n.pin?"Lösen":"📌 Anheften"}</button><button class="linkbtn rm" data-del="${n.id}">Löschen</button></div>`:""}
@@ -792,7 +785,7 @@ function renderHeute(){
   const klN=p=>esc(klasseOf(p.id)?.name||"");
   const hrow=(p,txt)=>`<button class="hrow" data-open="${p.id}"><b>${esc(pname(p))}</b><span class="kl">${klN(p)}</span><span class="hx">${txt||""}</span></button>`;
   const leer=t=>`<div class="hleer">${t}</div>`;
-  const noteRow=n=>{ const p=P(n.pid); return `<button class="hrow hnote" data-open="${p.id}"><span class="hl1">${isNeu(n)?`<span class="hdot" title="neu"></span>`:""}<b>${esc(pname(p))}</b><span class="kl">${klN(p)}</span><span class="hk">${n.pin?"📌 ":""}${esc(n.kat)}</span><span class="hm">${esc(n.von)} · ${when(n.am)}</span></span><span class="hl2">${esc(n.text)}</span></button>`; };
+  const noteRow=n=>{ const p=P(n.pid); return `<button class="hrow hnote" data-open="${p.id}"><span class="hl1">${isNeu(n)?`<span class="hdot" title="neu"></span>`:""}<b>${esc(pname(p))}</b><span class="kl">${klN(p)}</span>${n.pin?`<span class="hk">📌</span>`:""}<span class="hm">${esc(n.von)} · ${when(n.am)}</span></span><span class="hl2">${esc(n.text)}</span></button>`; };
   let h=`<div class="controls"><div style="flex:1 1 170px;min-width:0"><div class="search"><input type="text" id="q" placeholder="Schüler suchen …" autocomplete="off" aria-label="Schüler suchen"><div id="qres" class="qres"></div></div></div>${dateNav()}</div>
     <div class="scope" role="group" aria-label="Was zeigen?">${scopes.map(k=>`<button class="band-btn" data-sc="${k}" aria-pressed="${scope===k}">${k==="all"?"Ganze Schule":STUFEN[k].kurz}</button>`).join("")}</div>`;
 
@@ -826,14 +819,14 @@ function renderHeute(){
     // Notizen
     const ns=db.notizen.filter(n=>isActive(n)&&canSee(n)&&aktiv(P(n.pid))&&P(n.pid).stufe===s).sort((a,b)=>isNeu(b)-isNeu(a)||noteSort(a,b));
     const nNeu=ns.filter(isNeu).length;
-    tiles.push({k:"no",t:"Notizen",n:ns.length,neu:nNeu,prev:ns.length?ns.slice(0,2).map(n=>`${esc(P(n.pid).vn)}: ${esc(n.kat)}`).join(" · ")+(ns.length>2?" …":""):"keine",
+    tiles.push({k:"no",t:"Notizen",n:ns.length,neu:nNeu,prev:ns.length?ns.slice(0,2).map(n=>`${esc(P(n.pid).vn)}: ${esc(n.text.length>34?n.text.slice(0,32)+"…":n.text)}`).join(" · ")+(ns.length>2?" …":""):"keine",
       body:(nNeu?`<div class="hbar"><span class="muted">${nNeu} neu seit deinem letzten Besuch</span><button class="linkbtn" data-seen>Gelesen ✓</button></div>`:"")+(ns.map(noteRow).join("")||leer("Keine aktuellen Notizen."))});
 
     // Freizeitausweis
     if(S.ausweis){
-      const aw=db.personen.filter(p=>aktiv(p)&&p.stufe===s&&p.ausweis).sort(klSort), ab=aw.filter(p=>hasBan(p.id));
-      tiles.push({k:"aw",t:"Freizeitausweis",icon:AW_ICON,n:aw.length,prev:ab.length?`${ab.length} ausgesetzt: ${ab.map(p=>esc(p.vn)).join(", ")}`:"alle gültig",
-        body:`<div class="hnames">${aw.map(p=>`<button class="hname ${hasBan(p.id)?"off":""}" data-open="${p.id}" title="${hasBan(p.id)?"ausgesetzt wegen Pausenverbot":""}">${esc(pname(p))} <span class="kl">${klN(p)}</span></button>`).join("")||"<span class='muted'>Niemand.</span>"}</div>`});
+      const aw=db.personen.filter(p=>aktiv(p)&&p.stufe===s&&p.ausweis).sort(klSort);
+      tiles.push({k:"aw",t:"Freizeitausweis",icon:AW_ICON,n:aw.length,prev:aw.slice(0,5).map(p=>esc(p.vn)).join(" · ")+(aw.length>5?" …":"")||"niemand",
+        body:`<div class="hnames">${aw.map(p=>`<button class="hname" data-open="${p.id}">${esc(pname(p))} <span class="kl">${klN(p)}</span></button>`).join("")||"<span class='muted'>Niemand.</span>"}</div>`});
     }
     const ORDER=["fehlt","no","ps","na","aw"]; tiles.sort((a,b)=>ORDER.indexOf(a.k)-ORDER.indexOf(b.k));
     h+=`<div class="hacc">${tiles.map(t=>{ const key=s+"|"+t.k, open=st.hOpen===key;
@@ -1674,7 +1667,7 @@ function openCard(pid){
 function closeCard(){ const b=$("cardBack"); if(b) b.remove(); st.cardPid=null; renderContent(); }
 function renderCard(){
   const p=P(st.cardPid); if(!p){ closeCard(); return; }
-  const S=STUFEN[p.stufe], kl=klasseOf(p.id), kolleg=who.rolle==="kollegium", d=st.datum, ban=hasBan(p.id);
+  const S=STUFEN[p.stufe], kl=klasseOf(p.id), kolleg=who.rolle==="kollegium", d=st.datum;
   const lists=db.listen.filter(l=>l.mitglieder.includes(p.id)).sort((a,b)=>(b.bereich==="klasse")-(a.bereich==="klasse")||a.name.localeCompare(b.name,"de"));
   let h=`<div class="pc-head"><div><h3>${esc(pname(p))}</h3><div class="pc-sub">${S.label} · Klasse ${esc(kl?kl.name:"–")}${kl&&klTxt(kl)?" · Klassenlehrkraft "+esc(klTxt(kl)):""}${kolleg?` · <button class="linkbtn" id="cardEdit" style="padding:0;font-size:inherit">Daten ändern</button>`:""}</div></div><button class="x" id="cardX" aria-label="Schließen">✕</button></div><div class="pc-body">`;
   if(S.level||S.ausweis){
@@ -1684,7 +1677,7 @@ function renderCard(){
       :`<b>${p.level?"Level "+p.level:"–"}</b>`}</div>`;
     if(S.ausweis) h+=`<div class="grp"><span class="grp-label">Freizeitausweis</span>${kolleg
       ?`<button class="chip aus" id="awBtn" aria-pressed="${!!p.ausweis}">${p.ausweis?AW_ICON+" hat Ausweis":"kein Ausweis"}</button>`
-      :`<b>${p.ausweis?AW_ICON+" hat Ausweis":"kein Ausweis"}</b>`}${p.ausweis&&ban?`<span class="subinfo" style="color:#a3271f">ausgesetzt wegen Pausenverbot</span>`:""}</div>`;
+      :`<b>${p.ausweis?AW_ICON+" hat Ausweis":"kein Ausweis"}</b>`}</div>`;
     h+=`</div>`;
   }
   // Gruppen (nur wenn vorhanden)
@@ -1696,11 +1689,10 @@ function renderCard(){
   h+=`<div class="pc-sec"><span class="grp-label">Notizen</span>
     ${ns.map(n=>noteHtml(n,{actions:true})).join("")}
     ${st.cardNote?`<div class="nform"><textarea id="nText" rows="2" maxlength="500" placeholder="z. B. Wird heute um 12 Uhr abgeholt."></textarea>
-      <div class="nopts"><select id="nKat" aria-label="Art">${KATS.map(k=>`<option>${k}</option>`).join("")}</select>
+      <div class="nopts">
         <label class="ck"><input type="checkbox" id="nPin"> 📌 anheften</label>
-        ${kolleg?`<label class="ck"><input type="checkbox" id="nOgs"> OGS darf das sehen</label>`:""}
         <button class="linkbtn" id="nNo" type="button" style="margin-left:auto">Abbrechen</button><button class="prim" id="nSave" style="margin-left:0" disabled>Speichern</button></div>
-      <div class="nhint">Notizen verschwinden nach ${NOTE_DAYS} Tagen von selbst. Angeheftete bleiben, bis man sie löst, und stehen in allen Listen unter dem Namen.${kolleg?"":" Deine Notizen sieht auch das Kollegium."}</div></div>`
+      <div class="nhint">Notizen verschwinden nach ${NOTE_DAYS} Tagen von selbst. Angeheftete bleiben, bis man sie löst, und stehen in allen Listen unter dem Namen. Notizen sehen Kollegium und OGS.</div></div>`
     :`<div class="pc-line">${ns.length?"":`<span class="muted">Keine aktuellen Notizen.</span>`}<button class="exp" id="nAdd" type="button">+ Notiz schreiben</button></div>`}</div>`;
   // Tagesstatus
   h+=`<div class="pc-sec"><span class="grp-label">${d===todayStr()?"Heute":formatDE(d)} in allen Listen</span>
@@ -1741,13 +1733,12 @@ function renderCard(){
   box.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.lv; p.level=p.level===n?null:n; save(); renderCard(); toast(p.level?`Level ${p.level} gespeichert`:"Level entfernt"); });
   const aw=$("awBtn"); if(aw) aw.onclick=()=>{ p.ausweis=!p.ausweis; save(); renderCard(); toast(p.ausweis?"Freizeitausweis eingetragen":"Freizeitausweis entfernt"); };
   const nAdd=$("nAdd"); if(nAdd) nAdd.onclick=()=>{ st.cardNote=true; renderCard(); const t=$("nText"); if(t) t.focus(); };
-  const txt=$("nText"), kat=$("nKat"), ogs=$("nOgs"), sv=$("nSave");
+  const txt=$("nText"), sv=$("nSave");
   if(txt){
   $("nNo").onclick=()=>{ st.cardNote=false; renderCard(); };
   txt.oninput=()=>{ sv.disabled=!txt.value.trim(); };
-  kat.onchange=()=>{ if(ogs&&kat.value==="Abholung") ogs.checked=true; };
   sv.onclick=()=>{ st.cardNote=false;
-    db.notizen.push({id:uid("n"),pid:p.id,kat:kat.value,text:txt.value.trim(),von:who.kz,rolle:who.rolle,am:new Date().toISOString(),ogs:kolleg?!!(ogs&&ogs.checked):true,pin:$("nPin").checked});
+    db.notizen.push({id:uid("n"),pid:p.id,text:txt.value.trim(),von:who.kz,rolle:who.rolle,am:new Date().toISOString(),pin:$("nPin").checked});
     save(); renderCard(); toast("Notiz gespeichert");
   };
   }
