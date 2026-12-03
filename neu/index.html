@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Anwesenheit – Prototyp 30</title>
+<title>Anwesenheit – Prototyp 31</title>
 <style>
   :root{
     --ink:#16323a; --ink-soft:#46606a; --line:#dfe5e3; --bg:#f4f6f4; --card:#ffffff;
@@ -110,6 +110,11 @@
   .scope .band-btn{padding:6px 12px;font-size:.82rem}
   .bandgrp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
   .bandgrp>span{font-size:.68rem;text-transform:uppercase;letter-spacing:.6px;color:#9aa8a4;font-weight:700;min-width:86px}
+  .gchips{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+  .glab{font-size:.68rem;text-transform:uppercase;letter-spacing:.6px;color:#9aa8a4;font-weight:700;padding-top:9px}
+  .glines{display:flex;flex-direction:column;gap:6px}
+  .gchips .band-btn{padding:6px 12px;font-size:.85rem;background:#fbfdfc}
+  .gchips .band-btn[aria-pressed=true]{background:var(--ink)}
   .gsel{display:none;width:100%;padding:9px 10px;font-weight:700;font-size:.92rem}
   @media (max-width:640px){ .gchips{display:none} .gsel{display:block} }
   .prog{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--ink-soft);margin-bottom:8px}
@@ -450,7 +455,7 @@
     <div class="spacer"></div>
     <button class="ghost" id="menuBtn" aria-haspopup="true"><span id="whoami"></span> ☰</button>
   </header>
-  <div class="protobar">Prototyp 30 · alle Namen erfunden, bitte keine echten Schülernamen eintragen</div>
+  <div class="protobar">Prototyp 31 · alle Namen erfunden, bitte keine echten Schülernamen eintragen</div>
   <main>
     <div id="nav"></div>
     <div id="content"></div>
@@ -862,7 +867,11 @@ function renderList(){
   const btn=x=>`<button class="band-btn" data-l="${x.id}" aria-pressed="${x.id===lid}">${esc(x.name)}</button>`;
   const mitG=isG?S.gruppen.filter(b=>lists.some(x=>x.bereich===b)):[];
   // Gruppen: am Rechner als Knöpfe, am Handy als eine Auswahlzeile (spart Platz bei vielen Gruppen)
-  const pick=isG?`<div class="gchips">${mitG.map(b=>`<div class="bandgrp"><span>${BEREICH_LABEL[b]}</span>${lists.filter(x=>x.bereich===b).map(btn).join("")}</div>`).join("")}</div>
+  // Am Rechner: Tabelle mit fester Beschriftungsspalte; gleiche Anfänge (Deutsch …, Mathe …) bekommen je eine eigene Zeile
+  const zeilen=b=>{ const ls=lists.filter(x=>x.bereich===b), by=new Map(); ls.forEach(x=>{ const k=x.name.split(/[\s-]/)[0]; if(!by.has(k)) by.set(k,[]); by.get(k).push(x); });
+    const gs=[...by.values()], mehr=gs.filter(g=>g.length>1), einzeln=gs.filter(g=>g.length===1).flat();
+    return mehr.length>1?[...mehr,...(einzeln.length?[einzeln]:[])]:[ls]; };
+  const pick=isG?`<div class="gchips">${mitG.map(b=>`<span class="glab">${BEREICH_LABEL[b]}</span><div class="glines">${zeilen(b).map(g=>`<div class="bands">${g.map(btn).join("")}</div>`).join("")}</div>`).join("")}</div>
       ${lists.length?`<select class="gsel" id="gSel" aria-label="Gruppe wählen">${mitG.map(b=>`<optgroup label="${BEREICH_LABEL[b]}">${lists.filter(x=>x.bereich===b).map(x=>`<option value="${x.id}" ${x.id===lid?"selected":""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select>`:""}`
     :`<div class="bands">${lists.map(btn).join("")}</div>`;
   let h=`<div class="controls" style="align-items:flex-start"><div style="flex:1 1 150px;min-width:0">${pick}</div>${st.view==="erf"&&l?dateNav():""}</div>`;
