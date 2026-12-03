@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Anwesenheit – Prototyp 31</title>
+<title>Anwesenheit – Prototyp 32</title>
 <style>
   :root{
     --ink:#16323a; --ink-soft:#46606a; --line:#dfe5e3; --bg:#f4f6f4; --card:#ffffff;
@@ -29,7 +29,7 @@
   .umenu button{text-align:left;background:none;border:0;border-radius:8px;padding:10px;font-size:.92rem;font-weight:600;color:var(--ink)}
   .umenu button:hover{background:#f1f5f3}
   .umenu hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
-  .umenu .sub{font-weight:500;color:var(--ink-soft)}
+  .umenu .sub{font-weight:500;color:var(--ink-soft);font-size:.82rem}
   .pghead{display:flex;align-items:center;gap:10px;margin:0 0 12px}
   .pghead h2{margin:0;font-size:1.1rem}
   header .brand small{display:block;font-weight:400;font-size:.74rem;color:#9fc0c2;letter-spacing:.3px;text-transform:uppercase}
@@ -455,7 +455,7 @@
     <div class="spacer"></div>
     <button class="ghost" id="menuBtn" aria-haspopup="true"><span id="whoami"></span> ☰</button>
   </header>
-  <div class="protobar">Prototyp 31 · alle Namen erfunden, bitte keine echten Schülernamen eintragen</div>
+  <div class="protobar">Prototyp 32 · alle Namen erfunden, bitte keine echten Schülernamen eintragen</div>
   <main>
     <div id="nav"></div>
     <div id="content"></div>
@@ -735,7 +735,7 @@ function toggleMenu(){
   const old=$("umenu"); if(old){ old.remove(); return; }
   const og=who.rolle==="ogs", m=document.createElement("div"); m.className="umenu"; m.id="umenu";
   m.innerHTML=`<div class="uwho">Angemeldet: ${og?"OGS":"Kollegium"} · ${esc(who.kz)}</div>
-    ${og?"":`<button data-m="sus">Schüler verwalten</button><button data-m="kl">Klassen</button><button data-m="lk">Lehrkräfte</button>${who.stufe==="bps"?`<button data-m="et">Einteilung <span class="sub">· Förderband planen</span></button>`:""}<hr>`}
+    ${og?"":`<button data-m="sus">Verwaltung <span class="sub">· Schüler, Klassen, Lehrkräfte</span></button>${who.stufe==="bps"?`<button data-m="et">Einteilung <span class="sub">· Gruppen planen</span></button>`:""}<hr>`}
     <button data-m="reset" class="sub">Testdaten zurücksetzen</button><button data-m="out">Abmelden</button>`;
   document.body.appendChild(m);
   m.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ m.remove(); const k=b.dataset.m;
