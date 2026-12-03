@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Anwesenheit – Prototyp 33</title>
+<title>Anwesenheit – Prototyp 34</title>
 <style>
   :root{
     --ink:#16323a; --ink-soft:#46606a; --line:#dfe5e3; --bg:#f4f6f4; --card:#ffffff;
@@ -154,6 +154,7 @@
   #sdLv .opt{min-width:40px;padding:0 6px}
   .chip{height:40px;border:1px solid var(--line);background:#fbfdfc;border-radius:9px;font-weight:700;color:var(--ink-soft);font-size:.9rem;padding:0 16px}
   .chip[aria-pressed=true]{background:var(--e-bg);border-color:var(--e);color:#3f5a86}
+  .chip.aus{align-self:flex-start}
   .chip.aus[aria-pressed=true]{background:#fff7e6;border-color:#d9b75a;color:#7a5a12}
   .saved{position:absolute;right:10px;top:-8px;font-size:.68rem;color:var(--a);background:#fff;border:1px solid #bfe3d1;border-radius:999px;padding:0 7px;opacity:0;transition:opacity .2s;pointer-events:none}
   .saved.show{opacity:1}
@@ -452,7 +453,7 @@
     <div class="spacer"></div>
     <button class="ghost" id="menuBtn" aria-haspopup="true"><span id="whoami"></span> ☰</button>
   </header>
-  <div class="protobar">Prototyp 33 · alle Namen erfunden, bitte keine echten Schülernamen eintragen</div>
+  <div class="protobar">Prototyp 34 · alle Namen erfunden, bitte keine echten Schülernamen eintragen</div>
   <main>
     <div id="nav"></div>
     <div id="content"></div>
@@ -481,6 +482,7 @@ const NAV_ICON={
   ps:ico('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.3"/>')
 };
 // Freizeitausweis: eigenes grünes Ticket-Symbol statt des gelben Emojis
+const AW_TEXT="darf in der Freizeit das Schulgelände verlassen";
 const AW_ICON=`<svg class="awi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.4a2.6 2.6 0 0 0 0 5.2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.4a2.6 2.6 0 0 0 0-5.2Z"/><path d="M15 6.5v11" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 2"/></svg>`;
 
 /* ===== Hilfen ===== */
@@ -646,7 +648,7 @@ const notesOf=pid=>db.notizen.filter(n=>n.pid===pid&&isActive(n)&&canSee(n)).sor
 function badges(p){
   const S=STUFEN[p.stufe]; let h="";
   if(S.level&&p.level) h+=`<span class="bdg lv lv${p.level}" data-open="${p.id}" title="Level ${p.level}">L${p.level}</span>`;
-  if(S.ausweis&&p.ausweis) h+=`<span class="bdg aw" data-open="${p.id}" title="hat Freizeitausweis">${AW_ICON}</span>`;
+  if(S.ausweis&&p.ausweis) h+=`<span class="bdg aw" data-open="${p.id}" title="Freizeitausweis: ${AW_TEXT}">${AW_ICON}</span>`;
   if(db.ps&&psJetzt(p.id)) h+=`<span class="bdg psb" data-open="${p.id}" title="gerade in der Päd. Station">PS</span>`;
   if(db.na&&db.na.some(x=>x.pid===p.id&&!x.erl)) h+=`<span class="bdg nab" data-open="${p.id}" title="hat noch offene Nacharbeit">NA</span>`;
   const other=notesOf(p.id).filter(n=>!n.pin);   // angeheftete stehen als Info-Zeile unter dem Namen
@@ -826,7 +828,7 @@ function renderHeute(){
     if(S.ausweis){
       const aw=db.personen.filter(p=>aktiv(p)&&p.stufe===s&&p.ausweis).sort(klSort);
       tiles.push({k:"aw",t:"Freizeitausweis",icon:AW_ICON,n:aw.length,prev:aw.slice(0,5).map(p=>esc(p.vn)).join(" · ")+(aw.length>5?" …":"")||"niemand",
-        body:`<div class="hnames">${aw.map(p=>`<button class="hname" data-open="${p.id}">${esc(pname(p))} <span class="kl">${klN(p)}</span></button>`).join("")||"<span class='muted'>Niemand.</span>"}</div>`});
+        body:`<div class="hleer" style="padding-bottom:0">Wer hier steht, ${AW_TEXT}.</div><div class="hnames">${aw.map(p=>`<button class="hname" data-open="${p.id}">${esc(pname(p))} <span class="kl">${klN(p)}</span></button>`).join("")||"<span class='muted'>Niemand.</span>"}</div>`});
     }
     const ORDER=["fehlt","no","ps","na","aw"]; tiles.sort((a,b)=>ORDER.indexOf(a.k)-ORDER.indexOf(b.k));
     h+=`<div class="hacc">${tiles.map(t=>{ const key=s+"|"+t.k, open=st.hOpen===key;
@@ -1211,7 +1213,7 @@ function studentDialog(pid,presetK){
     <div class="field"><label for="sdK">Klasse (mit Klassenlehrkraft)</label><select id="sdK">${klOptions(kl0,true)}</select><div class="nhint" id="sdKh"></div></div>
     <div id="sdBps" class="pc-line" style="gap:22px;align-items:flex-start;margin-bottom:12px">
       <div class="grp"><span class="grp-label">Level</span><div class="seg" id="sdLv">${[1,2,3,4,5,6].map(n=>`<button class="opt" type="button" data-lv="${n}" aria-pressed="${p.level===n}">${n}</button>`).join("")}</div></div>
-      <div class="grp"><span class="grp-label">Freizeitausweis</span><label class="ck"><input type="checkbox" id="sdAw" ${p.ausweis?"checked":""}> ${AW_ICON} hat Ausweis</label></div></div>
+      <div class="grp"><span class="grp-label">Freizeitausweis</span><label class="ck"><input type="checkbox" id="sdAw" ${p.ausweis?"checked":""}> ${AW_ICON} hat Ausweis</label><span class="subinfo">${AW_TEXT}</span></div></div>
     <div id="sdWarn"></div>
     <div class="mbtns">${neu?"":`<button class="exp" id="sdAb" style="margin-right:auto;color:#a3271f">Abmelden …</button>`}<button class="exp" id="sdNo">Abbrechen</button><button class="prim" id="sdOk">${neu?"Anlegen":"Speichern"}</button></div>`,"wide");
   let lv=p.level;
@@ -1677,7 +1679,7 @@ function renderCard(){
       :`<b>${p.level?"Level "+p.level:"–"}</b>`}</div>`;
     if(S.ausweis) h+=`<div class="grp"><span class="grp-label">Freizeitausweis</span>${kolleg
       ?`<button class="chip aus" id="awBtn" aria-pressed="${!!p.ausweis}">${p.ausweis?AW_ICON+" hat Ausweis":"kein Ausweis"}</button>`
-      :`<b>${p.ausweis?AW_ICON+" hat Ausweis":"kein Ausweis"}</b>`}</div>`;
+      :`<b>${p.ausweis?AW_ICON+" hat Ausweis":"kein Ausweis"}</b>`}<span class="subinfo">${p.ausweis?cap(AW_TEXT):"Bleibt in der Freizeit auf dem Schulgelände"}</span></div>`;
     h+=`</div>`;
   }
   // Gruppen (nur wenn vorhanden)
@@ -1731,7 +1733,7 @@ function renderCard(){
   const nb=$("naCardBtn"); if(nb) nb.onclick=()=>naDialog(p.id,renderCard);
   const nd=$("naCardDone"); if(nd) nd.onclick=()=>naAbsitzen(p.id,renderCard);
   box.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.lv; p.level=p.level===n?null:n; save(); renderCard(); toast(p.level?`Level ${p.level} gespeichert`:"Level entfernt"); });
-  const aw=$("awBtn"); if(aw) aw.onclick=()=>{ p.ausweis=!p.ausweis; save(); renderCard(); toast(p.ausweis?"Freizeitausweis eingetragen":"Freizeitausweis entfernt"); };
+  const aw=$("awBtn"); if(aw) aw.onclick=()=>{ p.ausweis=!p.ausweis; save(); renderCard(); toast(p.ausweis?"Freizeitausweis eingetragen – "+AW_TEXT:"Freizeitausweis entfernt"); };
   const nAdd=$("nAdd"); if(nAdd) nAdd.onclick=()=>{ st.cardNote=true; renderCard(); const t=$("nText"); if(t) t.focus(); };
   const txt=$("nText"), sv=$("nSave");
   if(txt){
