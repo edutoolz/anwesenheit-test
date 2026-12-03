@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Anwesenheit – Prototyp</title>
 <style>
@@ -30,7 +30,7 @@
   .protobar{background:#fff7e6;border-bottom:1px solid #f0dcab;color:#7a5a12;font-size:.8rem;padding:6px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .protobar button{background:none;border:0;color:#7a5a12;text-decoration:underline;font-size:.8rem;padding:0}
 
-  main{max-width:880px;margin:0 auto;padding:18px}
+  main{max-width:880px;margin:0 auto;padding:18px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
   textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.95rem;background:#fbfdfc;color:var(--ink);resize:vertical}
   textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
 
@@ -284,7 +284,7 @@
   .legend b{color:var(--ink)}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:.85rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s;z-index:500}
   .toast.show{opacity:1}
-  @media (max-width:560px){ main{padding:12px} .date-field{margin-left:0} .pc-body{padding:12px 14px 16px} .pc-head{padding:14px}
+  @media (max-width:560px){ main{padding:12px;padding-bottom:calc(90px + env(safe-area-inset-bottom))} .date-field{margin-left:0} .pc-body{padding:12px 14px 16px} .pc-head{padding:14px}
     /* Personenkarte am Handy als Blatt von unten */
     #cardBack{padding:0;place-items:end center} #cardBack .pcard{border-radius:16px 16px 0 0;max-height:92vh;max-height:92dvh} }
 
@@ -377,9 +377,9 @@
   .selbar .selchip:disabled{opacity:.4}
   .selbar .selchip.pool{background:#fbf1c9}
   .selbar .selx{background:none;border:0;color:#cfe3e3;font-size:.82rem;text-decoration:underline}
-  body.has-sel main{padding-bottom:140px}
+  body.has-sel main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
   @media (max-width:560px){ .ar-l{flex-basis:108px;font-size:.74rem;padding:3px 6px} .ac{font-size:.84rem;padding:4px 10px}
-    .selbar{left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:8px 10px;gap:6px 8px} .selbar .selto{display:none}
+    .selbar{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));transform:none;width:auto;padding:8px 10px;gap:6px 8px} .selbar .selto{display:none}
     .selbar .selchip{padding:8px 10px;font-size:.84rem} }
 
   /* Anzeige auf dem Bildschirm in der Klasse */
@@ -470,7 +470,7 @@
 
 <script>
 /* ===== Einstellungen ===== */
-const STORE="anw_prototyp_25", WHO_KEY="anw_prototyp_1_who";
+const STORE="anw_prototyp_26", WHO_KEY="anw_prototyp_1_who";
 const NOTE_DAYS=7;                                   // Notizen verschwinden nach 7 Tagen (außer angeheftet)
 const KUERZEL=["STE","MÜL","KAY","BER","ÖZT","WEB"];  // Beispiel-Kürzel fürs Kollegium
 const STUFEN={
